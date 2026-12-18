@@ -11,8 +11,8 @@ export function SiteFooter({ settings }: { settings: BusinessSettings }) {
               Amanah Selaras Karya
             </p>
             <p className="text-xs leading-relaxed text-seafoam-light">
-              Jasa jual, beli, sewa, dan perantara properti dengan informasi
-              transparan serta pendampingan transaksi dan legalitas.
+              {settings.siteContent?.footerDescription?.trim() ||
+                "Jasa jual, beli, sewa, dan perantara properti dengan informasi transparan serta pendampingan transaksi dan legalitas."}
             </p>
             {settings.address ? (
               <p className="text-xs text-seafoam-light">{settings.address}</p>
@@ -32,17 +32,19 @@ export function SiteFooter({ settings }: { settings: BusinessSettings }) {
             <Link to="/tentang-kami" className="min-h-11 inline-flex items-center hover:text-white">
               Tentang Kami
             </Link>
-            <Link to="/faq" className="min-h-11 inline-flex items-center hover:text-white">
-              FAQ
+            <Link to="/artikel" className="min-h-11 inline-flex items-center hover:text-white">
+              Artikel
             </Link>
             <Link to="/kontak" className="min-h-11 inline-flex items-center hover:text-white">
-              Kontak
+              FAQ & Kontak
             </Link>
           </nav>
         </div>
 
         <div className="mt-8 border-t border-seafoam/20 pt-6 text-xs text-seafoam-light">
-          © {new Date().getFullYear()} Amanah Selaras Karya. Hak Cipta Dilindungi.
+          © {new Date().getFullYear()}{" "}
+          {settings.siteContent?.copyrightText?.trim() ||
+            "Amanah Selaras Karya. Hak Cipta Dilindungi."}
         </div>
       </div>
     </footer>

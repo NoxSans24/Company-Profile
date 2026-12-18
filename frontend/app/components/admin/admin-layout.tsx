@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router";
 import {
+  BookOpen,
   Building2,
   ExternalLink,
   FileEdit,
+  HelpCircle,
   Inbox,
   LogOut,
   Menu,
@@ -23,6 +25,8 @@ const ADMIN_NAV = [
   { to: "/admin", label: "Daftar Properti", icon: Building2, end: true },
   { to: "/admin/permintaan", label: "Survei & Titip Jual", icon: Inbox },
   { to: "/admin/konten", label: "Editor Konten Web", icon: FileEdit },
+  { to: "/admin/artikel", label: "Kelola Artikel", icon: BookOpen },
+  { to: "/admin/faq", label: "Kelola FAQ", icon: HelpCircle },
   { to: "/admin/pengaturan", label: "Pengaturan Kontak", icon: Settings },
 ];
 
@@ -199,7 +203,16 @@ export function AdminLayout({
               </h1>
             </div>
           </div>
-          {actions ? <div className="flex items-center gap-2">{actions}</div> : null}
+          <div className="flex items-center gap-3">
+            <span className="hidden items-center gap-2 rounded-full border border-seafoam/60 bg-seafoam-soft px-3 py-1.5 text-xs font-semibold text-petrol sm:inline-flex">
+              <span
+                aria-hidden="true"
+                className="h-2 w-2 rounded-full bg-emerald-600"
+              />
+              {preview ? "Mode Pratinjau" : "Publik Aktif"}
+            </span>
+            {actions ? <div className="flex items-center gap-2">{actions}</div> : null}
+          </div>
         </header>
 
         <main className="flex-1 p-4 sm:p-8">{children}</main>

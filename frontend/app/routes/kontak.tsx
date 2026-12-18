@@ -1,26 +1,87 @@
 import { useState } from "react";
-import { useOutletContext } from "react-router";
+import { useLoaderData, useOutletContext } from "react-router";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CheckCircle2, Clock, Mail, MapPin, MessageCircle } from "lucide-react";
-import { submitInquiry, type BusinessSettings } from "~/lib/wp-api";
+import {
+  CheckCircle2,
+  Clock,
+  ExternalLink,
+  Mail,
+  MapPin,
+  MessageCircle,
+} from "lucide-react";
+import {
+  fetchFaqs,
+  submitInquiry,
+  type BusinessSettings,
+  type FaqItem,
+} from "~/lib/wp-api";
 import { surveiSchema, type SurveiFormValues } from "~/lib/validation";
 import { buildWhatsAppUrl } from "~/lib/utils";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "~/components/ui/accordion";
 import { Button } from "~/components/ui/button";
 
 export function meta() {
   return [
-    { title: "Kontak Kami | Amanah Selaras Karya" },
+    { title: "FAQ & Kontak | Amanah Selaras Karya" },
     {
       name: "description",
       content:
-        "Hubungi tim Amanah Selaras Karya untuk konsultasi properti, jadwal survei lokasi, atau titip jual/sewa properti.",
+        "Pertanyaan umum seputar alur transaksi, survei, legalitas, KPR, serta saluran kontak resmi Amanah Selaras Karya.",
     },
   ];
 }
 
-export default function KontakPage() {
+const DEFAULT_FAQS: FaqItem[] = [
+  {
+    id: 1,
+    category: "Alur Transaksi",
+    question:
+      "Bagaimana alur pembelian atau penyewaan properti melalui Amanah Selaras Karya?",
+    answer:
+      "Anda dapat memilih unit dari katalog atau menyampaikan kebutuhan kepada tim kami. Selanjutnya kami menjadwalkan survei lokasi, memfasilitasi negosiasi langsung dengan pemilik, serta mendampingi koordinasi dokumen transaksi dan legalitas sesuai ketentuan yang berlaku.",
+  },
+  {
+    id: 2,
+    category: "Legalitas & KPR",
+    question:
+      "Apakah Amanah Selaras Karya membantu koordinasi legalitas dan proses KPR?",
+    answer:
+      "Ya. Tim kami membantu pendampingan koordinasi dokumen legalitas (SHM, AJB, balik nama) dan proses pemberkasan KPR. Keputusan persetujuan KPR serta penerbitan dokumen legal tetap mengikuti ketentuan bank dan instansi terkait.",
+  },
+  {
+    id: 3,
+    category: "Alur Transaksi",
+    question: "Apakah ada biaya tersembunyi dalam proses transaksi?",
+    answer:
+      "Tidak. Ketentuan biaya, pajak transaksi, serta komisi jasa broker disampaikan secara terbuka di awal sebelum Anda mengambil keputusan.",
+  },
+  {
+    id: 4,
+    category: "Titip Jual",
+    question:
+      "Bagaimana cara menitipkan properti untuk dijual atau disewakan?",
+    answer:
+      "Anda dapat mengisi formulir singkat di halaman Titip Jual / Sewa atau menghubungi tim kami via WhatsApp. Tim akan menindaklanjuti untuk verifikasi data unit dan kesepakatan pemasaran.",
+  },
+];
+
+export async function loader() {
+  const res = await fetchFaqs();
+  const faqItems =
+    res.data && res.data.items.length > 0 ? res.data.items : DEFAULT_FAQS;
+  return { faqItems };
+}
+
+export default function KontakFaqPage() {
+  const { faqItems } = useLoaderData<typeof loader>();
   const { settings } = useOutletContext<{ settings: BusinessSettings }>();
+  const [activeCategory, setActiveCategory] = useState("Semua");
   const [submitState, setSubmitState] = useState<{
     status: "idle" | "submitting" | "success" | "error";
     message?: string;
@@ -40,6 +101,24 @@ export default function KontakPage() {
     settings.whatsappNumber,
     settings.whatsappDefaultMessage
   );
+
+  const categories = [
+    "Semua",
+    ...Array.from(
+      new Set(faqItems.map((item) => item.category || "Umum").filter(Boolean))
+    ),
+  ];
+
+  const filteredFaqs =
+    activeCategory === "Semua"
+      ? faqItems
+      : faqItems.filter((item) => (item.category || "Umum") === activeCategory);
+
+  const socialLinks = [
+    { label: "Instagram", url: settings.instagramUrl },
+    { label: "Facebook", url: settings.facebookUrl },
+    { label: "YouTube / TikTok", url: settings.youtubeUrl },
+  ].filter((s) => Boolean(s.url));
 
   const onSubmit = async (values: SurveiFormValues) => {
     setSubmitState({ status: "submitting" });
@@ -65,21 +144,41 @@ export default function KontakPage() {
   return (
     <div className="pb-16">
       <section className="border-b border-seafoam/40 bg-canvas">
-        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
-          <p className="text-xs font-semibold uppercase tracking-widest text-crimson">
-            Kontak & Layanan Klien
-          </p>
-          <h1 className="mt-2 font-serif text-3xl font-medium text-petrol sm:text-4xl">
-            Hubungi Tim Amanah Selaras Karya
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm text-petrol-muted">
-            Sampaikan pertanyaan seputar katalog properti, jadwal survei lokasi,
-            konsultasi KPR, atau titip jual/sewa properti Anda.
-          </p>
+        <div className="mx-auto flex max-w-6xl flex-col justify-between gap-4 px-4 py-10 sm:px-6 lg:flex-row lg:items-end lg:px-8">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-widest text-crimson">
+              FAQ & Kontak • Layanan Klien
+            </p>
+            <h1 className="mt-2 font-serif text-3xl font-medium text-petrol sm:text-4xl">
+              Pertanyaan Umum & Hubungi Tim Kami
+            </h1>
+            <p className="mt-2 max-w-2xl text-sm text-petrol-muted">
+              Temukan jawaban seputar alur transaksi, survei, KPR, dan legalitas,
+              atau hubungi tim Amanah Selaras Karya secara langsung.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <a
+              href="#faq"
+              className="inline-flex min-h-11 items-center rounded border border-seafoam/60 bg-surface px-4 text-xs font-semibold text-petrol hover:bg-seafoam-soft"
+            >
+              Lihat FAQ
+            </a>
+            <a
+              href="#hubungi-kami"
+              className="inline-flex min-h-11 items-center rounded bg-petrol px-4 text-xs font-semibold text-white hover:bg-petrol-dark"
+            >
+              Kirim Pesan
+            </a>
+          </div>
         </div>
       </section>
 
-      <div className="mx-auto max-w-6xl px-4 pt-10 sm:px-6 lg:px-8">
+      {/* Section 1: Kontak & Form Konsultasi */}
+      <section
+        id="hubungi-kami"
+        className="mx-auto max-w-6xl px-4 pt-10 sm:px-6 lg:px-8"
+      >
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
           {/* Left Info */}
           <div className="space-y-4 lg:col-span-5">
@@ -143,6 +242,28 @@ export default function KontakPage() {
                 <p className="mt-2 text-sm text-petrol">
                   {settings.officeHours}
                 </p>
+              </div>
+            ) : null}
+
+            {socialLinks.length > 0 ? (
+              <div className="rounded-lg border border-seafoam/50 bg-surface p-5">
+                <p className="text-xs font-semibold uppercase tracking-wider text-crimson">
+                  Media Sosial Resmi
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {socialLinks.map((s) => (
+                    <a
+                      key={s.label}
+                      href={s.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-10 items-center gap-1.5 rounded border border-seafoam/60 bg-canvas px-3 text-xs font-semibold text-petrol hover:bg-seafoam-soft"
+                    >
+                      <span>{s.label}</span>
+                      <ExternalLink aria-hidden="true" className="h-3.5 w-3.5" />
+                    </a>
+                  ))}
+                </div>
               </div>
             ) : null}
           </div>
@@ -275,7 +396,58 @@ export default function KontakPage() {
             )}
           </div>
         </div>
-      </div>
+      </section>
+
+      {/* Section 2: FAQ Terintegrasi */}
+      <section
+        id="faq"
+        aria-labelledby="heading-faq"
+        className="mx-auto mt-16 max-w-6xl border-t border-seafoam/40 px-4 pt-12 sm:px-6 lg:px-8"
+      >
+        <div className="max-w-4xl">
+          <p className="text-xs font-semibold uppercase tracking-widest text-crimson">
+            Pertanyaan Umum (FAQ)
+          </p>
+          <h2
+            id="heading-faq"
+            className="mt-2 font-serif text-2xl font-medium text-petrol sm:text-3xl"
+          >
+            Seputar Alur Transaksi, Survei, Legalitas & KPR
+          </h2>
+
+          {/* Category Pills */}
+          <div className="mt-6 flex flex-wrap gap-2">
+            {categories.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setActiveCategory(cat)}
+                className={`min-h-11 rounded px-4 text-xs font-semibold transition-colors ${
+                  activeCategory === cat
+                    ? "bg-petrol text-white"
+                    : "border border-seafoam/60 bg-surface text-petrol hover:bg-seafoam-soft"
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+
+          <Accordion
+            type="single"
+            collapsible
+            defaultValue={filteredFaqs[0] ? String(filteredFaqs[0].id) : undefined}
+            className="mt-6 space-y-3"
+          >
+            {filteredFaqs.map((item) => (
+              <AccordionItem key={item.id} value={String(item.id)}>
+                <AccordionTrigger>{item.question}</AccordionTrigger>
+                <AccordionContent>{item.answer}</AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        </div>
+      </section>
     </div>
   );
 }

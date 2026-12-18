@@ -1,7 +1,10 @@
 import {
   getWpBaseUrl,
+  type ArticleItem,
   type BusinessSettings,
+  type FaqItem,
   type PropertyItem,
+  type TestimonialItem,
 } from "~/lib/wp-api";
 import { DUMMY_PROPERTIES } from "~/lib/dummy-data";
 
@@ -24,8 +27,16 @@ export interface SiteContentData {
   heroEyebrow: string;
   heroHeadline: string;
   heroSubtitle: string;
+  heroCtaPrimary: string;
+  heroCtaSecondary: string;
+  heroImageUrl: string;
+  featuredPropertyId: string;
   aboutIntro: string;
   vision: string;
+  aboutImageUrl: string;
+  testimonials: TestimonialItem[];
+  footerDescription: string;
+  copyrightText: string;
 }
 
 const TOKEN_KEY = "ask_admin_token";
@@ -33,12 +44,17 @@ const USER_KEY = "ask_admin_user";
 
 export function getAdminToken(): string | null {
   if (typeof window === "undefined") return null;
-  return window.sessionStorage.getItem(TOKEN_KEY);
+  return (
+    window.localStorage.getItem(TOKEN_KEY) ||
+    window.sessionStorage.getItem(TOKEN_KEY)
+  );
 }
 
 export function getAdminUser(): AdminUser | null {
   if (typeof window === "undefined") return null;
-  const raw = window.sessionStorage.getItem(USER_KEY);
+  const raw =
+    window.localStorage.getItem(USER_KEY) ||
+    window.sessionStorage.getItem(USER_KEY);
   if (!raw) return null;
   try {
     return JSON.parse(raw) as AdminUser;
@@ -48,11 +64,15 @@ export function getAdminUser(): AdminUser | null {
 }
 
 export function saveAdminSession(token: string, user: AdminUser) {
+  window.localStorage.setItem(TOKEN_KEY, token);
+  window.localStorage.setItem(USER_KEY, JSON.stringify(user));
   window.sessionStorage.setItem(TOKEN_KEY, token);
   window.sessionStorage.setItem(USER_KEY, JSON.stringify(user));
 }
 
 export function clearAdminSession() {
+  window.localStorage.removeItem(TOKEN_KEY);
+  window.localStorage.removeItem(USER_KEY);
   window.sessionStorage.removeItem(TOKEN_KEY);
   window.sessionStorage.removeItem(USER_KEY);
 }
@@ -202,10 +222,19 @@ export const DEFAULT_SITE_CONTENT: SiteContentData = {
   heroHeadline: "Temukan properti tepat dengan transaksi amanah",
   heroSubtitle:
     "Layanan jual, beli, sewa, dan perantara rumah tinggal, tanah kavling, ruko, apartemen, hingga properti komersial untuk keluarga maupun pelaku usaha.",
+  heroCtaPrimary: "Cari Properti",
+  heroCtaSecondary: "Titip Jual / Sewa Properti",
+  heroImageUrl: "/images/hero-villa.jpg",
+  featuredPropertyId: "",
   aboutIntro:
     "Amanah Selaras Karya adalah perusahaan jasa jual, beli, sewa, dan perantara (broker) properti untuk klien individu maupun pelaku usaha.",
   vision:
     "Menjadi mitra perantara properti yang dipercaya melalui proses transaksi yang amanah, transparan, dan terstruktur.",
+  aboutImageUrl: "/images/about-interior.jpg",
+  testimonials: [],
+  footerDescription:
+    "Jasa jual, beli, sewa, dan perantara properti dengan informasi transparan serta pendampingan transaksi dan legalitas.",
+  copyrightText: "Amanah Selaras Karya. Hak Cipta Dilindungi.",
 };
 
 export async function adminGetContent(): Promise<{
@@ -213,8 +242,11 @@ export async function adminGetContent(): Promise<{
   error: string | null;
 }> {
   if (isPreviewSession()) return { data: DEFAULT_SITE_CONTENT, error: null };
-  const res = await adminFetch<SiteContentData>("/admin/content");
-  return { data: res.data ?? DEFAULT_SITE_CONTENT, error: res.error };
+  const res = await adminFetch<Partial<SiteContentData>>("/admin/content");
+  return {
+    data: { ...DEFAULT_SITE_CONTENT, ...(res.data ?? {}) },
+    error: res.error,
+  };
 }
 
 export async function adminSaveContent(payload: SiteContentData) {
@@ -230,5 +262,132 @@ export async function adminSaveSettings(payload: Partial<BusinessSettings>) {
   return adminFetch<BusinessSettings>("/admin/settings", {
     method: "PUT",
     body: JSON.stringify(payload),
+  });
+}
+
+export async function adminUploadMedia(
+  file: File
+): Promise<{ data: { id: number; url: string } | null; error: string | null }> {
+  if (isPreviewSession()) {
+    return {
+      data: null,
+      error: "Unggah foto membutuhkan login WordPress aktif (bukan Mode Pratinjau).",
+    };
+  }
+  const base = getWpBaseUrl();
+  if (!base) {
+    return { data: null, error: "URL API WordPress belum dikonfigurasi." };
+  }
+  const token = getAdminToken();
+  const body = new FormData();
+  body.append("file", file);
+  try {
+    const res = await fetch(`${base}/wp-json/ask/v1/admin/media`, {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+        ...(token && token !== "PREVIEW_MODE"
+          ? { Authorization: `Bearer ${token}` }
+          : {}),
+      },
+      body,
+    });
+    const json = (await res.json()) as {
+      id?: number;
+      url?: string;
+      error?: string;
+      message?: string;
+    };
+    if (!res.ok || !json.url) {
+      return {
+        data: null,
+        error: json.error || json.message || `Unggah gagal (${res.status})`,
+      };
+    }
+    return { data: { id: json.id ?? 0, url: json.url }, error: null };
+  } catch {
+    return { data: null, error: "Tidak dapat terhubung ke server WordPress." };
+  }
+}
+
+export async function adminListFaqs(): Promise<{
+  items: FaqItem[];
+  error: string | null;
+}> {
+  if (isPreviewSession()) return { items: [], error: null };
+  const res = await adminFetch<{ items: FaqItem[] }>("/admin/faqs");
+  return { items: res.data?.items ?? [], error: res.error };
+}
+
+export async function adminCreateFaq(payload: {
+  question: string;
+  answer: string;
+  category: string;
+}) {
+  if (isPreviewSession()) {
+    return {
+      data: { id: Date.now(), ...payload },
+      error: null,
+    };
+  }
+  return adminFetch<FaqItem>("/admin/faqs", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function adminDeleteFaq(id: number) {
+  if (isPreviewSession()) return { data: { ok: true }, error: null };
+  return adminFetch<{ ok: boolean }>(`/admin/faqs/${id}`, {
+    method: "DELETE",
+  });
+}
+
+export async function adminListArticles(): Promise<{
+  items: ArticleItem[];
+  error: string | null;
+}> {
+  if (isPreviewSession()) return { items: [], error: null };
+  const res = await adminFetch<{ items: ArticleItem[] }>("/admin/articles");
+  return { items: res.data?.items ?? [], error: res.error };
+}
+
+export async function adminSaveArticle(
+  id: number | null,
+  payload: {
+    title: string;
+    category: string;
+    excerpt: string;
+    content: string;
+    coverUrl: string;
+  }
+) {
+  if (isPreviewSession()) {
+    return {
+      data: {
+        id: id ?? Date.now(),
+        slug: "contoh-artikel",
+        publishedAt: new Date().toISOString(),
+        ...payload,
+      } as ArticleItem,
+      error: null,
+    };
+  }
+  if (id) {
+    return adminFetch<ArticleItem>(`/admin/articles/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    });
+  }
+  return adminFetch<ArticleItem>("/admin/articles", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function adminDeleteArticle(id: number) {
+  if (isPreviewSession()) return { data: { ok: true }, error: null };
+  return adminFetch<{ ok: boolean }>(`/admin/articles/${id}`, {
+    method: "DELETE",
   });
 }

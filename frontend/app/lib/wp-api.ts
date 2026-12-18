@@ -27,6 +27,8 @@ export interface PropertyItem {
   fasilitasSekitar: string[];
   petaEmbedUrl: string;
   unggulan: boolean;
+  enableKpr?: boolean;
+  brochureUrl?: string;
   imageUrls?: string[];
   gallery: PropertyImage[];
   updatedAt: string;
@@ -49,12 +51,26 @@ export interface PropertyListResponse {
   availableFilters: AvailableFilters;
 }
 
+export interface TestimonialItem {
+  name: string;
+  role: string;
+  quote: string;
+}
+
 export interface SiteContentSettings {
   heroEyebrow?: string;
   heroHeadline?: string;
   heroSubtitle?: string;
+  heroCtaPrimary?: string;
+  heroCtaSecondary?: string;
+  heroImageUrl?: string;
+  featuredPropertyId?: string;
   aboutIntro?: string;
   vision?: string;
+  aboutImageUrl?: string;
+  testimonials?: TestimonialItem[];
+  footerDescription?: string;
+  copyrightText?: string;
 }
 
 export interface BusinessSettings {
@@ -64,6 +80,10 @@ export interface BusinessSettings {
   address: string;
   officeHours: string;
   privacyNotice: string;
+  instagramUrl?: string;
+  facebookUrl?: string;
+  youtubeUrl?: string;
+  logoUrl?: string;
   siteContent?: SiteContentSettings;
 }
 
@@ -71,6 +91,19 @@ export interface FaqItem {
   id: number;
   question: string;
   answer: string;
+  category?: string;
+}
+
+export interface ArticleItem {
+  id: number;
+  slug: string;
+  title: string;
+  excerpt: string;
+  content: string;
+  category: string;
+  coverUrl: string;
+  publishedAt: string;
+  isExample?: boolean;
 }
 
 export interface ApiResult<T> {
@@ -183,6 +216,71 @@ export async function fetchPropertyBySlug(
 
 export async function fetchFaqs(): Promise<ApiResult<{ items: FaqItem[] }>> {
   return fetchWpJson<{ items: FaqItem[] }>("/faqs");
+}
+
+export const SAMPLE_ARTICLES: ArticleItem[] = [
+  {
+    id: 901,
+    slug: "contoh-panduan-cek-legalitas-shm-ajb",
+    title: "[CONTOH] Panduan Memeriksa Legalitas SHM & AJB Sebelum Membeli Rumah",
+    excerpt:
+      "Ringkasan langkah dasar memeriksa kecocokan sertifikat, IMB/PBG, dan pajak bumi bangunan agar transaksi properti lebih tenang.",
+    content:
+      "<p><em>Catatan: Ini adalah artikel contoh sementara hingga artikel resmi dipublikasikan melalui WordPress CMS.</em></p><p>Sebelum menandatangani perjanjian jual beli properti, pastikan kelengkapan dokumen dasar seperti Sertifikat Hak Milik (SHM) atau HGB, bukti pembayaran PBB tahun berjalan, serta kesesuaian identitas pemilik di sertifikat.</p><p>Tim Amanah Selaras Karya membantu mendampingi proses koordinasi verifikasi dokumen bersama notaris/PPAT sesuai ketentuan hukum yang berlaku.</p>",
+    category: "Legalitas",
+    coverUrl: "/images/about-interior.jpg",
+    publishedAt: "2026-12-18T08:00:00+07:00",
+    isExample: true,
+  },
+  {
+    id: 902,
+    slug: "contoh-persiapan-dokumen-pengajuan-kpr",
+    title: "[CONTOH] Persiapan Dokumen Awal untuk Pengajuan KPR Rumah Pertama",
+    excerpt:
+      "Daftar berkas umum yang biasanya diminta bank rekanan saat calon pembeli mengajukan pembiayaan KPR.",
+    content:
+      "<p><em>Catatan: Ini adalah artikel contoh sementara hingga artikel resmi dipublikasikan melalui WordPress CMS.</em></p><p>Bagi keluarga muda atau pencari rumah pertama, menyiapkan dokumen identitas, bukti penghasilan, dan rekening koran sejak awal akan mempercepat proses evaluasi bank.</p><p>Persetujuan KPR sepenuhnya mengikuti hasil analisis dan ketentuan masing-masing bank. Anda dapat berkonsultasi dengan tim kami untuk memahami alur pemberkasannya.</p>",
+    category: "Panduan KPR",
+    coverUrl: "/images/hero-villa.jpg",
+    publishedAt: "2026-12-16T08:00:00+07:00",
+    isExample: true,
+  },
+  {
+    id: 903,
+    slug: "contoh-tips-survei-lokasi-properti",
+    title: "[CONTOH] Checklist Praktis Saat Survei Lokasi Rumah atau Ruko",
+    excerpt:
+      "Hal-hal teknis yang perlu diamati langsung di lapangan, mulai dari akses jalan, pencahayaan, hingga kondisi bangunan.",
+    content:
+      "<p><em>Catatan: Ini adalah artikel contoh sementara hingga artikel resmi dipublikasikan melalui WordPress CMS.</em></p><p>Survei lokasi adalah tahap penting untuk memastikan kondisi fisik properti sesuai informasi penawaran. Perhatikan akses jalan di jam sibuk, saluran drainase, ventilasi udara, serta jarak ke fasilitas harian.</p><p>Jadwalkan survei bersama tim Amanah Selaras Karya agar Anda dapat melihat kondisi unit secara jujur dan berdiskusi langsung dengan pemilik.</p>",
+    category: "Tips Membeli",
+    coverUrl: "/images/property-1.jpg",
+    publishedAt: "2026-12-14T08:00:00+07:00",
+    isExample: true,
+  },
+];
+
+export async function fetchArticles(): Promise<{
+  items: ArticleItem[];
+  isSample: boolean;
+}> {
+  const res = await fetchWpJson<{ items: ArticleItem[] }>("/articles");
+  if (res.data && res.data.items.length > 0) {
+    return { items: res.data.items, isSample: false };
+  }
+  return { items: SAMPLE_ARTICLES, isSample: true };
+}
+
+export async function fetchArticleBySlug(
+  slug: string
+): Promise<ApiResult<ArticleItem>> {
+  const res = await fetchWpJson<ArticleItem>(
+    `/articles/${encodeURIComponent(slug)}`
+  );
+  if (res.data) return res;
+  const sample = SAMPLE_ARTICLES.find((a) => a.slug === slug) ?? null;
+  if (sample) return { data: sample, error: null };
+  return res;
 }
 
 export async function submitInquiry(payload: {

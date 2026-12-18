@@ -267,20 +267,60 @@ export default function KatalogPage() {
     setSearchParams(next);
   };
 
+  const handleModeTab = (nextTujuan: string) => {
+    const next = new URLSearchParams(params);
+    if (nextTujuan) next.set("tujuan", nextTujuan);
+    else next.delete("tujuan");
+    setSearchParams(next);
+  };
+
   return (
     <div className="pb-16">
       <section className="border-b border-seafoam/40 bg-canvas">
-        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
-          <p className="text-xs font-semibold uppercase tracking-widest text-crimson">
-            Katalog Listing Terkurasi
-          </p>
-          <h1 className="mt-2 font-serif text-3xl font-medium text-petrol sm:text-4xl">
-            Katalog Properti Dijual & Disewa
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm text-petrol-muted">
-            Saring daftar properti berdasarkan tujuan transaksi, lokasi, tipe,
-            dan rentang harga yang sesuai kebutuhan Anda.
-          </p>
+        <div className="mx-auto flex max-w-6xl flex-col justify-between gap-6 px-4 py-10 sm:px-6 lg:flex-row lg:items-end lg:px-8">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-widest text-crimson">
+              Katalog Listing Terkurasi
+            </p>
+            <h1 className="mt-2 font-serif text-3xl font-medium text-petrol sm:text-4xl">
+              Katalog Properti Dijual & Disewa
+            </h1>
+            <p className="mt-2 max-w-2xl text-sm text-petrol-muted">
+              Saring daftar properti berdasarkan tujuan transaksi, lokasi, tipe,
+              dan rentang harga yang sesuai kebutuhan Anda.
+            </p>
+          </div>
+
+          {/* Mode Tabs (matching FigCraft Frame 11) */}
+          <div
+            role="tablist"
+            aria-label="Filter status jual atau sewa"
+            className="inline-flex shrink-0 rounded-lg border border-seafoam/60 bg-surface p-1"
+          >
+            {[
+              { value: "", label: "Semua" },
+              { value: "jual", label: "Dijual" },
+              { value: "sewa", label: "Disewa" },
+            ].map((tab) => {
+              const active = (params.tujuan || "") === tab.value;
+              return (
+                <button
+                  key={tab.label}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => handleModeTab(tab.value)}
+                  className={`min-h-11 rounded-md px-4 text-xs font-semibold transition-colors ${
+                    active
+                      ? "bg-petrol text-white"
+                      : "text-petrol-muted hover:text-petrol"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </section>
 

@@ -20,6 +20,8 @@ export default function AdminPropertiesPage() {
   const [items, setItems] = useState<PropertyItem[]>([]);
   const [leadCount, setLeadCount] = useState(0);
   const [search, setSearch] = useState("");
+  const [regionFilter, setRegionFilter] = useState("");
+  const [tujuanFilter, setTujuanFilter] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -39,14 +41,20 @@ export default function AdminPropertiesPage() {
     void loadData();
   }, []);
 
+  const locations = Array.from(
+    new Set(items.map((p) => p.lokasi).filter(Boolean))
+  );
+
   const filtered = items.filter((p) => {
     const q = search.toLowerCase();
-    return (
+    const matchSearch =
       !q ||
       p.title.toLowerCase().includes(q) ||
       p.lokasi.toLowerCase().includes(q) ||
-      p.tipe.toLowerCase().includes(q)
-    );
+      p.tipe.toLowerCase().includes(q);
+    const matchRegion = !regionFilter || p.lokasi === regionFilter;
+    const matchTujuan = !tujuanFilter || p.tujuan === tujuanFilter;
+    return matchSearch && matchRegion && matchTujuan;
   });
 
   const totalValue = items.reduce((acc, p) => acc + (p.harga ?? 0), 0);
@@ -115,22 +123,53 @@ export default function AdminPropertiesPage() {
         </div>
       </div>
 
-      {/* Search Bar */}
+      {/* Search & Filter Bar (matching FigCraft Frame 06) */}
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-        <div className="relative w-full max-w-sm">
-          <Search
-            aria-hidden="true"
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-petrol-muted"
-          />
-          <input
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Cari nama properti, lokasi, atau tipe"
-            aria-label="Cari properti"
-            className="min-h-11 w-full rounded border border-seafoam/60 bg-surface pl-9 pr-3 text-sm text-petrol"
-          />
+        <div className="flex flex-1 flex-wrap items-center gap-3">
+          <div className="relative w-full max-w-sm">
+            <Search
+              aria-hidden="true"
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-petrol-muted"
+            />
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Cari nama properti, lokasi, atau tipe"
+              aria-label="Cari properti"
+              className="min-h-11 w-full rounded border border-seafoam/60 bg-surface pl-9 pr-3 text-sm text-petrol"
+            />
+          </div>
+
+          <select
+            aria-label="Filter lokasi"
+            value={regionFilter}
+            onChange={(e) => setRegionFilter(e.target.value)}
+            className="min-h-11 rounded border border-seafoam/60 bg-surface px-3 text-sm text-petrol"
+          >
+            <option value="">Semua Wilayah</option>
+            {locations.map((loc) => (
+              <option key={loc} value={loc}>
+                {loc}
+              </option>
+            ))}
+          </select>
+
+          <select
+            aria-label="Filter tujuan transaksi"
+            value={tujuanFilter}
+            onChange={(e) => setTujuanFilter(e.target.value)}
+            className="min-h-11 rounded border border-seafoam/60 bg-surface px-3 text-sm text-petrol"
+          >
+            <option value="">Dijual & Disewa</option>
+            <option value="jual">Dijual</option>
+            <option value="sewa">Disewa</option>
+          </select>
         </div>
+
+        <p className="text-xs text-petrol-muted">
+          Menampilkan {filtered.length} dari {items.length} unit aktif
+        </p>
       </div>
 
       {/* Property Table */}
@@ -138,9 +177,15 @@ export default function AdminPropertiesPage() {
         {loading ? (
           <p className="p-6 text-sm text-petrol-muted">Memuat properti...</p>
         ) : error ? (
-          <p role="alert" className="p-6 text-sm text-crimson">
-            {error}
-          </p>
+          <div role="alert" className="space-y-2 p-6 text-sm text-crimson">
+            <p>{error}</p>
+            <Link
+              to="/admin/login"
+              className="inline-block text-xs font-semibold text-petrol underline"
+            >
+              Sesi kedaluwarsa? Klik di sini untuk login ulang
+            </Link>
+          </div>
         ) : filtered.length === 0 ? (
           <p className="p-6 text-sm text-petrol-muted">
             Belum ada properti yang cocok.
@@ -151,6 +196,7 @@ export default function AdminPropertiesPage() {
               <tr className="border-b border-seafoam/40 bg-canvas text-[11px] font-semibold uppercase tracking-wider text-petrol-muted">
                 <th className="px-5 py-3.5">Properti</th>
                 <th className="px-4 py-3.5">Tipe</th>
+                <th className="px-4 py-3.5">Status</th>
                 <th className="px-4 py-3.5">Harga</th>
                 <th className="px-4 py-3.5">Sorotan</th>
                 <th className="px-4 py-3.5">Aksi</th>
@@ -167,6 +213,7 @@ export default function AdminPropertiesPage() {
                           alt={item.title}
                           width={48}
                           height={36}
+                          referrerPolicy="no-referrer"
                           className="h-10 w-12 shrink-0 rounded object-cover"
                         />
                       ) : (
@@ -182,6 +229,11 @@ export default function AdminPropertiesPage() {
                   </td>
                   <td className="px-4 py-4 text-xs text-petrol-muted">
                     {propertyTypeLabel(item.tipe)}
+                  </td>
+                  <td className="px-4 py-4">
+                    <span className="rounded bg-seafoam-soft px-2.5 py-1 text-[11px] font-semibold uppercase text-petrol">
+                      {item.status || "tersedia"}
+                    </span>
                   </td>
                   <td className="px-4 py-4 font-serif font-semibold text-crimson">
                     {formatRupiah(item.harga)}

@@ -61,9 +61,10 @@ export function FloatingActions({ settings }: { settings: BusinessSettings }) {
   const waUrl = buildWhatsAppUrl(settings.whatsappNumber, fullMessage);
 
   return (
-    <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3">
-      {/* WhatsApp Quick Popup */}
-      <AnimatePresence>
+    <>
+      {/* Left: WhatsApp Quick Popup & Trigger */}
+      <div className="fixed bottom-5 left-5 z-50 flex flex-col items-start gap-3">
+        <AnimatePresence>
         {waOpen ? (
           <motion.div
             role="dialog"
@@ -173,37 +174,40 @@ export function FloatingActions({ settings }: { settings: BusinessSettings }) {
         ) : null}
       </AnimatePresence>
 
-      {/* Scroll-to-Top Popup Button */}
-      <AnimatePresence>
-        {showTop ? (
-          <motion.button
-            type="button"
-            onClick={scrollToTop}
-            aria-label="Kembali ke atas"
-            initial={{ opacity: 0, y: 10, scale: 0.9 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 10, scale: 0.9 }}
-            transition={{ duration: 0.18 }}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-seafoam/70 bg-petrol text-white shadow-md transition-colors hover:bg-petrol-dark"
-          >
-            <ArrowUp aria-hidden="true" className="h-5 w-5" />
-          </motion.button>
-        ) : null}
-      </AnimatePresence>
+        {/* Floating WhatsApp Trigger Button */}
+        <motion.button
+          type="button"
+          onClick={() => setWaOpen((prev) => !prev)}
+          aria-expanded={waOpen}
+          aria-label="Buka konsultasi WhatsApp"
+          whileHover={{ scale: 1.04 }}
+          whileTap={{ scale: 0.97 }}
+          className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#1E7A52] px-4 text-sm font-semibold text-white shadow-lg transition-colors hover:bg-[#176242]"
+        >
+          <MessageCircle aria-hidden="true" className="h-5 w-5" />
+          <span className="hidden sm:inline">WhatsApp</span>
+        </motion.button>
+      </div>
 
-      {/* Floating WhatsApp Trigger Button */}
-      <motion.button
-        type="button"
-        onClick={() => setWaOpen((prev) => !prev)}
-        aria-expanded={waOpen}
-        aria-label="Buka konsultasi WhatsApp"
-        whileHover={{ scale: 1.04 }}
-        whileTap={{ scale: 0.97 }}
-        className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#1E7A52] px-4 text-sm font-semibold text-white shadow-lg transition-colors hover:bg-[#176242]"
-      >
-        <MessageCircle aria-hidden="true" className="h-5 w-5" />
-        <span className="hidden sm:inline">WhatsApp</span>
-      </motion.button>
-    </div>
+      {/* Right: Scroll-to-Top Popup Button */}
+      <div className="fixed bottom-5 right-5 z-50">
+        <AnimatePresence>
+          {showTop ? (
+            <motion.button
+              type="button"
+              onClick={scrollToTop}
+              aria-label="Kembali ke atas"
+              initial={{ opacity: 0, y: 10, scale: 0.9 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 10, scale: 0.9 }}
+              transition={{ duration: 0.18 }}
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-seafoam/70 bg-petrol text-white shadow-md transition-colors hover:bg-petrol-dark"
+            >
+              <ArrowUp aria-hidden="true" className="h-5 w-5" />
+            </motion.button>
+          ) : null}
+        </AnimatePresence>
+      </div>
+    </>
   );
 }

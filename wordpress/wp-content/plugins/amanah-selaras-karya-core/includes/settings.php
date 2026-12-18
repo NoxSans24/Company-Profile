@@ -21,6 +21,10 @@ function ask_get_business_settings(): array {
         'privacy_notice' => isset($saved['privacy_notice']) && $saved['privacy_notice'] !== ''
             ? sanitize_textarea_field((string) $saved['privacy_notice'])
             : 'Data Anda hanya digunakan oleh tim Amanah Selaras Karya untuk menindaklanjuti konsultasi, jadwal survei, atau pemasaran properti yang Anda ajukan.',
+        'instagram_url' => isset($saved['instagram_url']) ? esc_url_raw((string) $saved['instagram_url'], ['http', 'https']) : '',
+        'facebook_url' => isset($saved['facebook_url']) ? esc_url_raw((string) $saved['facebook_url'], ['http', 'https']) : '',
+        'youtube_url' => isset($saved['youtube_url']) ? esc_url_raw((string) $saved['youtube_url'], ['http', 'https']) : '',
+        'logo_url' => isset($saved['logo_url']) ? esc_url_raw((string) $saved['logo_url'], ['http', 'https']) : '',
     ];
 }
 
@@ -88,6 +92,10 @@ add_action('admin_init', function () {
                 'office_hours' => sanitize_text_field((string) ($input['office_hours'] ?? '')),
                 'frontend_origin' => esc_url_raw((string) ($input['frontend_origin'] ?? '')),
                 'privacy_notice' => sanitize_textarea_field((string) ($input['privacy_notice'] ?? '')),
+                'instagram_url' => esc_url_raw((string) ($input['instagram_url'] ?? ''), ['http', 'https']),
+                'facebook_url' => esc_url_raw((string) ($input['facebook_url'] ?? ''), ['http', 'https']),
+                'youtube_url' => esc_url_raw((string) ($input['youtube_url'] ?? ''), ['http', 'https']),
+                'logo_url' => esc_url_raw((string) ($input['logo_url'] ?? ''), ['http', 'https']),
             ];
         },
     ]);

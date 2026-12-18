@@ -28,6 +28,18 @@ add_action('rest_api_init', function () {
         'permission_callback' => '__return_true',
     ]);
 
+    register_rest_route('ask/v1', '/articles', [
+        'methods' => 'GET',
+        'callback' => 'ask_rest_get_articles',
+        'permission_callback' => '__return_true',
+    ]);
+
+    register_rest_route('ask/v1', '/articles/(?P<slug>[a-zA-Z0-9-]+)', [
+        'methods' => 'GET',
+        'callback' => 'ask_rest_get_article_by_slug',
+        'permission_callback' => '__return_true',
+    ]);
+
     register_rest_route('ask/v1', '/inquiries', [
         'methods' => 'POST',
         'callback' => 'ask_rest_create_inquiry',
@@ -114,6 +126,8 @@ function ask_format_property(WP_Post $post): array {
         'fasilitasSekitar' => $split_lines($meta('_ask_fasilitas_sekitar')),
         'petaEmbedUrl' => (string) $meta('_ask_peta_embed_url'),
         'unggulan' => (bool) $meta('_ask_unggulan'),
+        'enableKpr' => $meta('_ask_enable_kpr') === '' ? true : (bool) $meta('_ask_enable_kpr'),
+        'brochureUrl' => (string) $meta('_ask_brochure_url'),
         'imageUrls' => $image_urls,
         'gallery' => $gallery,
         'updatedAt' => get_the_modified_date('c', $post),
@@ -276,6 +290,10 @@ function ask_rest_get_settings(): WP_REST_Response {
         'address' => $s['address'],
         'officeHours' => $s['office_hours'],
         'privacyNotice' => $s['privacy_notice'],
+        'instagramUrl' => (string) ($s['instagram_url'] ?? ''),
+        'facebookUrl' => (string) ($s['facebook_url'] ?? ''),
+        'youtubeUrl' => (string) ($s['youtube_url'] ?? ''),
+        'logoUrl' => (string) ($s['logo_url'] ?? ''),
         'siteContent' => $content,
     ], 200);
     $response->header('Cache-Control', 'public, max-age=60');
@@ -295,10 +313,65 @@ function ask_rest_get_faqs(): WP_REST_Response {
         'id' => $p->ID,
         'question' => html_entity_decode(get_the_title($p), ENT_QUOTES, 'UTF-8'),
         'answer' => wp_strip_all_tags($p->post_content),
+        'category' => (string) (get_post_meta($p->ID, '_ask_faq_category', true) ?: 'Umum'),
     ], $posts);
 
     $response = new WP_REST_Response(['items' => $items], 200);
     $response->header('Cache-Control', 'public, max-age=300');
+    return $response;
+}
+
+function ask_format_article(WP_Post $post): array {
+    $thumb_url = get_the_post_thumbnail_url($post->ID, 'large') ?: '';
+    if ($thumb_url === '') {
+        $thumb_url = esc_url_raw((string) get_post_meta($post->ID, '_ask_article_cover_url', true), ['http', 'https']);
+    }
+    $meta_cat = trim((string) get_post_meta($post->ID, '_ask_article_category', true));
+    $cats = get_the_category($post->ID);
+    $category = $meta_cat !== '' ? $meta_cat : (!empty($cats) ? $cats[0]->name : 'Panduan Properti');
+    $excerpt = $post->post_excerpt
+        ? wp_strip_all_tags($post->post_excerpt)
+        : wp_trim_words(wp_strip_all_tags($post->post_content), 28, '...');
+
+    return [
+        'id' => $post->ID,
+        'slug' => $post->post_name,
+        'title' => html_entity_decode(get_the_title($post), ENT_QUOTES, 'UTF-8'),
+        'excerpt' => $excerpt,
+        'content' => wp_kses_post(apply_filters('the_content', $post->post_content)),
+        'category' => $category,
+        'coverUrl' => $thumb_url,
+        'publishedAt' => get_the_date('c', $post),
+    ];
+}
+
+function ask_rest_get_articles(): WP_REST_Response {
+    $posts = get_posts([
+        'post_type' => 'post',
+        'post_status' => 'publish',
+        'posts_per_page' => 24,
+        'orderby' => 'date',
+        'order' => 'DESC',
+    ]);
+    $items = array_map('ask_format_article', $posts);
+    $response = new WP_REST_Response(['items' => $items], 200);
+    $response->header('Cache-Control', 'public, max-age=120');
+    return $response;
+}
+
+function ask_rest_get_article_by_slug(WP_REST_Request $request): WP_REST_Response {
+    $slug = sanitize_title((string) $request->get_param('slug'));
+    $posts = get_posts([
+        'post_type' => 'post',
+        'post_status' => 'publish',
+        'name' => $slug,
+        'posts_per_page' => 1,
+    ]);
+    if (empty($posts)) {
+        return new WP_REST_Response(['error' => 'Artikel tidak ditemukan.'], 404);
+    }
+    $response = new WP_REST_Response(ask_format_article($posts[0]), 200);
+    $response->header('Cache-Control', 'public, max-age=120');
     return $response;
 }
 

@@ -83,6 +83,57 @@ add_action('rest_api_init', function () {
         'callback' => 'ask_admin_update_settings',
         'permission_callback' => 'ask_admin_permission',
     ]);
+
+    register_rest_route('ask/v1', '/admin/media', [
+        'methods' => 'POST',
+        'callback' => 'ask_admin_upload_media',
+        'permission_callback' => 'ask_admin_permission',
+    ]);
+
+    register_rest_route('ask/v1', '/admin/faqs', [
+        [
+            'methods' => 'GET',
+            'callback' => 'ask_admin_get_faqs',
+            'permission_callback' => 'ask_admin_permission',
+        ],
+        [
+            'methods' => 'POST',
+            'callback' => 'ask_admin_create_faq',
+            'permission_callback' => 'ask_admin_permission',
+        ],
+    ]);
+
+    register_rest_route('ask/v1', '/admin/faqs/(?P<id>\d+)', [
+        'methods' => 'DELETE',
+        'callback' => 'ask_admin_delete_faq',
+        'permission_callback' => 'ask_admin_permission',
+    ]);
+
+    register_rest_route('ask/v1', '/admin/articles', [
+        [
+            'methods' => 'GET',
+            'callback' => 'ask_admin_get_articles',
+            'permission_callback' => 'ask_admin_permission',
+        ],
+        [
+            'methods' => 'POST',
+            'callback' => 'ask_admin_create_article',
+            'permission_callback' => 'ask_admin_permission',
+        ],
+    ]);
+
+    register_rest_route('ask/v1', '/admin/articles/(?P<id>\d+)', [
+        [
+            'methods' => 'PUT',
+            'callback' => 'ask_admin_update_article',
+            'permission_callback' => 'ask_admin_permission',
+        ],
+        [
+            'methods' => 'DELETE',
+            'callback' => 'ask_admin_delete_article',
+            'permission_callback' => 'ask_admin_permission',
+        ],
+    ]);
 });
 
 function ask_extract_bearer_token(WP_REST_Request $request): string {
@@ -110,24 +161,32 @@ function ask_admin_permission(WP_REST_Request $request): bool {
         'number' => 1,
     ]);
 
-    if (empty($users)) {
-        return false;
+    if (!empty($users)) {
+        $user = $users[0];
+        $expires = (int) get_user_meta($user->ID, '_ask_api_token_exp', true);
+        if ($expires >= time() && user_can($user, 'edit_posts')) {
+            wp_set_current_user($user->ID);
+            return true;
+        }
     }
 
-    $user = $users[0];
-    $expires = (int) get_user_meta($user->ID, '_ask_api_token_exp', true);
-    if ($expires < time()) {
-        delete_user_meta($user->ID, '_ask_api_token_hash');
-        delete_user_meta($user->ID, '_ask_api_token_exp');
-        return false;
+    // Fallback: check multi-session token list so login in another tab doesn't break active sessions.
+    $multi_users = get_users([
+        'meta_key' => '_ask_api_tokens',
+        'number' => 20,
+    ]);
+    foreach ($multi_users as $u) {
+        $tokens = get_user_meta($u->ID, '_ask_api_tokens', true);
+        if (!is_array($tokens)) {
+            continue;
+        }
+        if (isset($tokens[$hash]) && (int) $tokens[$hash] >= time() && user_can($u, 'edit_posts')) {
+            wp_set_current_user($u->ID);
+            return true;
+        }
     }
 
-    if (!user_can($user, 'edit_posts')) {
-        return false;
-    }
-
-    wp_set_current_user($user->ID);
-    return true;
+    return false;
 }
 
 function ask_admin_login(WP_REST_Request $request): WP_REST_Response {
@@ -154,8 +213,22 @@ function ask_admin_login(WP_REST_Request $request): WP_REST_Response {
 
     delete_transient($rate_key);
     $token = bin2hex(random_bytes(32));
-    update_user_meta($user->ID, '_ask_api_token_hash', hash('sha256', $token));
-    update_user_meta($user->ID, '_ask_api_token_exp', time() + DAY_IN_SECONDS);
+    $hash = hash('sha256', $token);
+    $exp = time() + DAY_IN_SECONDS;
+    update_user_meta($user->ID, '_ask_api_token_hash', $hash);
+    update_user_meta($user->ID, '_ask_api_token_exp', $exp);
+
+    $existing_tokens = get_user_meta($user->ID, '_ask_api_tokens', true);
+    if (!is_array($existing_tokens)) {
+        $existing_tokens = [];
+    }
+    $now = time();
+    $existing_tokens = array_filter($existing_tokens, fn($e) => (int) $e >= $now);
+    $existing_tokens[$hash] = $exp;
+    if (count($existing_tokens) > 5) {
+        $existing_tokens = array_slice($existing_tokens, -5, 5, true);
+    }
+    update_user_meta($user->ID, '_ask_api_tokens', $existing_tokens);
 
     return new WP_REST_Response([
         'token' => $token,
@@ -206,7 +279,7 @@ function ask_admin_get_property(WP_REST_Request $request): WP_REST_Response {
 
 function ask_save_property_from_json(int $post_id, array $p): void {
     $tujuan = in_array(($p['tujuan'] ?? 'jual'), ['jual', 'sewa'], true) ? $p['tujuan'] : 'jual';
-    $status = in_array(($p['status'] ?? 'tersedia'), ['tersedia', 'terjual', 'tersewa'], true) ? $p['status'] : 'tersedia';
+    $status = in_array(($p['status'] ?? 'tersedia'), ['tersedia', 'siap_huni', 'terjual', 'tersewa'], true) ? $p['status'] : 'tersedia';
     update_post_meta($post_id, '_ask_tujuan', $tujuan);
     update_post_meta($post_id, '_ask_status', $status);
     update_post_meta($post_id, '_ask_tipe', sanitize_text_field((string) ($p['tipe'] ?? 'rumah_primary')));
@@ -216,6 +289,12 @@ function ask_save_property_from_json(int $post_id, array $p): void {
     update_post_meta($post_id, '_ask_legalitas_terverifikasi', sanitize_text_field((string) ($p['legalitasTerverifikasi'] ?? '')));
     update_post_meta($post_id, '_ask_peta_embed_url', esc_url_raw((string) ($p['petaEmbedUrl'] ?? '')));
     update_post_meta($post_id, '_ask_unggulan', !empty($p['unggulan']));
+    if (array_key_exists('enableKpr', $p)) {
+        update_post_meta($post_id, '_ask_enable_kpr', !empty($p['enableKpr']) ? '1' : '0');
+    }
+    if (array_key_exists('brochureUrl', $p)) {
+        update_post_meta($post_id, '_ask_brochure_url', esc_url_raw((string) $p['brochureUrl'], ['http', 'https']));
+    }
 
     if (isset($p['fasilitas']) && is_array($p['fasilitas'])) {
         update_post_meta($post_id, '_ask_fasilitas', sanitize_textarea_field(implode("\n", $p['fasilitas'])));
@@ -352,12 +431,38 @@ function ask_get_site_content(): array {
     if (!is_array($saved)) {
         $saved = [];
     }
+    $testimonials = [];
+    if (!empty($saved['testimonials']) && is_array($saved['testimonials'])) {
+        foreach ($saved['testimonials'] as $t) {
+            if (!is_array($t)) {
+                continue;
+            }
+            $name = sanitize_text_field((string) ($t['name'] ?? ''));
+            $quote = sanitize_textarea_field((string) ($t['quote'] ?? ''));
+            if ($name !== '' && $quote !== '') {
+                $testimonials[] = [
+                    'name' => $name,
+                    'role' => sanitize_text_field((string) ($t['role'] ?? '')),
+                    'quote' => $quote,
+                ];
+            }
+        }
+    }
+
     return [
         'heroEyebrow' => (string) ($saved['heroEyebrow'] ?? 'Amanah Selaras Karya • Broker Properti'),
         'heroHeadline' => (string) ($saved['heroHeadline'] ?? 'Temukan properti tepat dengan transaksi amanah'),
         'heroSubtitle' => (string) ($saved['heroSubtitle'] ?? 'Layanan jual, beli, sewa, dan perantara rumah tinggal, tanah kavling, ruko, apartemen, hingga properti komersial untuk keluarga maupun pelaku usaha.'),
+        'heroCtaPrimary' => (string) ($saved['heroCtaPrimary'] ?? 'Cari Properti'),
+        'heroCtaSecondary' => (string) ($saved['heroCtaSecondary'] ?? 'Titip Jual / Sewa Properti'),
+        'heroImageUrl' => (string) ($saved['heroImageUrl'] ?? '/images/hero-villa.jpg'),
+        'featuredPropertyId' => (string) ($saved['featuredPropertyId'] ?? ''),
         'aboutIntro' => (string) ($saved['aboutIntro'] ?? 'Amanah Selaras Karya adalah perusahaan jasa jual, beli, sewa, dan perantara (broker) properti untuk klien individu maupun pelaku usaha.'),
         'vision' => (string) ($saved['vision'] ?? 'Menjadi mitra perantara properti yang dipercaya melalui proses transaksi yang amanah, transparan, dan terstruktur.'),
+        'aboutImageUrl' => (string) ($saved['aboutImageUrl'] ?? '/images/about-interior.jpg'),
+        'testimonials' => $testimonials,
+        'footerDescription' => (string) ($saved['footerDescription'] ?? 'Jasa jual, beli, sewa, dan perantara properti dengan informasi transparan serta pendampingan transaksi dan legalitas.'),
+        'copyrightText' => (string) ($saved['copyrightText'] ?? 'Amanah Selaras Karya. Hak Cipta Dilindungi.'),
     ];
 }
 
@@ -370,12 +475,51 @@ function ask_admin_update_content(WP_REST_Request $request): WP_REST_Response {
     if (!is_array($p)) {
         return new WP_REST_Response(['error' => 'Payload tidak valid.'], 400);
     }
+
+    $sanitize_media_path = function (string $val, string $fallback): string {
+        $v = trim($val);
+        if ($v === '') {
+            return $fallback;
+        }
+        if (str_starts_with($v, '/images/')) {
+            return sanitize_text_field($v);
+        }
+        $clean = esc_url_raw($v, ['http', 'https']);
+        return $clean !== '' ? $clean : $fallback;
+    };
+
+    $testimonials = [];
+    if (!empty($p['testimonials']) && is_array($p['testimonials'])) {
+        foreach (array_slice($p['testimonials'], 0, 12) as $t) {
+            if (!is_array($t)) {
+                continue;
+            }
+            $name = sanitize_text_field((string) ($t['name'] ?? ''));
+            $quote = sanitize_textarea_field((string) ($t['quote'] ?? ''));
+            if ($name !== '' && $quote !== '') {
+                $testimonials[] = [
+                    'name' => $name,
+                    'role' => sanitize_text_field((string) ($t['role'] ?? '')),
+                    'quote' => $quote,
+                ];
+            }
+        }
+    }
+
     $clean = [
         'heroEyebrow' => sanitize_text_field((string) ($p['heroEyebrow'] ?? '')),
         'heroHeadline' => sanitize_text_field((string) ($p['heroHeadline'] ?? '')),
         'heroSubtitle' => sanitize_textarea_field((string) ($p['heroSubtitle'] ?? '')),
+        'heroCtaPrimary' => sanitize_text_field((string) ($p['heroCtaPrimary'] ?? 'Cari Properti')),
+        'heroCtaSecondary' => sanitize_text_field((string) ($p['heroCtaSecondary'] ?? 'Titip Jual / Sewa Properti')),
+        'heroImageUrl' => $sanitize_media_path((string) ($p['heroImageUrl'] ?? ''), '/images/hero-villa.jpg'),
+        'featuredPropertyId' => sanitize_text_field((string) ($p['featuredPropertyId'] ?? '')),
         'aboutIntro' => sanitize_textarea_field((string) ($p['aboutIntro'] ?? '')),
         'vision' => sanitize_textarea_field((string) ($p['vision'] ?? '')),
+        'aboutImageUrl' => $sanitize_media_path((string) ($p['aboutImageUrl'] ?? ''), '/images/about-interior.jpg'),
+        'testimonials' => $testimonials,
+        'footerDescription' => sanitize_textarea_field((string) ($p['footerDescription'] ?? '')),
+        'copyrightText' => sanitize_text_field((string) ($p['copyrightText'] ?? '')),
     ];
     update_option('ask_site_content', $clean);
     return new WP_REST_Response($clean, 200);
@@ -398,7 +542,167 @@ function ask_admin_update_settings(WP_REST_Request $request): WP_REST_Response {
         'office_hours' => sanitize_text_field((string) ($p['officeHours'] ?? $existing['office_hours'])),
         'frontend_origin' => $existing['frontend_origin'],
         'privacy_notice' => sanitize_textarea_field((string) ($p['privacyNotice'] ?? $existing['privacy_notice'])),
+        'instagram_url' => esc_url_raw((string) ($p['instagramUrl'] ?? ($existing['instagram_url'] ?? '')), ['http', 'https']),
+        'facebook_url' => esc_url_raw((string) ($p['facebookUrl'] ?? ($existing['facebook_url'] ?? '')), ['http', 'https']),
+        'youtube_url' => esc_url_raw((string) ($p['youtubeUrl'] ?? ($existing['youtube_url'] ?? '')), ['http', 'https']),
+        'logo_url' => esc_url_raw((string) ($p['logoUrl'] ?? ($existing['logo_url'] ?? '')), ['http', 'https']),
     ];
     update_option('ask_business_settings', $updated);
     return new WP_REST_Response(ask_rest_get_settings()->get_data(), 200);
+}
+
+function ask_admin_upload_media(WP_REST_Request $request): WP_REST_Response {
+    if (empty($_FILES['file'])) {
+        return new WP_REST_Response(['error' => 'File foto belum dipilih.'], 400);
+    }
+
+    $file = $_FILES['file'];
+    if (!empty($file['size']) && (int) $file['size'] > 10 * 1024 * 1024) {
+        return new WP_REST_Response(['error' => 'Ukuran file maksimal 10 MB.'], 422);
+    }
+
+    $allowed = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
+    $checked = wp_check_filetype_and_ext($file['tmp_name'], $file['name']);
+    if (empty($checked['type']) || !in_array($checked['type'], $allowed, true)) {
+        return new WP_REST_Response(['error' => 'Format file harus JPG, PNG, WebP, atau PDF.'], 422);
+    }
+
+    require_once ABSPATH . 'wp-admin/includes/image.php';
+    require_once ABSPATH . 'wp-admin/includes/file.php';
+    require_once ABSPATH . 'wp-admin/includes/media.php';
+
+    $attachment_id = media_handle_upload('file', 0);
+    if (is_wp_error($attachment_id)) {
+        return new WP_REST_Response(['error' => $attachment_id->get_error_message()], 500);
+    }
+
+    $url = wp_get_attachment_url($attachment_id);
+    return new WP_REST_Response([
+        'id' => $attachment_id,
+        'url' => $url,
+    ], 201);
+}
+
+function ask_admin_get_faqs(): WP_REST_Response {
+    return ask_rest_get_faqs();
+}
+
+function ask_admin_create_faq(WP_REST_Request $request): WP_REST_Response {
+    $p = $request->get_json_params();
+    $q = sanitize_text_field((string) ($p['question'] ?? ''));
+    $a = sanitize_textarea_field((string) ($p['answer'] ?? ''));
+    $cat = sanitize_text_field((string) ($p['category'] ?? 'Alur Transaksi'));
+
+    if ($q === '' || $a === '') {
+        return new WP_REST_Response(['error' => 'Pertanyaan dan jawaban wajib diisi.'], 422);
+    }
+
+    $post_id = wp_insert_post([
+        'post_type' => 'ask_faq',
+        'post_status' => 'publish',
+        'post_title' => $q,
+        'post_content' => $a,
+    ], true);
+
+    if (is_wp_error($post_id)) {
+        return new WP_REST_Response(['error' => 'Gagal menyimpan FAQ.'], 500);
+    }
+
+    update_post_meta($post_id, '_ask_faq_category', $cat ?: 'Umum');
+    return new WP_REST_Response([
+        'id' => $post_id,
+        'question' => $q,
+        'answer' => $a,
+        'category' => $cat ?: 'Umum',
+    ], 201);
+}
+
+function ask_admin_delete_faq(WP_REST_Request $request): WP_REST_Response {
+    $post_id = (int) $request->get_param('id');
+    $post = get_post($post_id);
+    if (!$post || $post->post_type !== 'ask_faq') {
+        return new WP_REST_Response(['error' => 'FAQ tidak ditemukan.'], 404);
+    }
+    wp_trash_post($post_id);
+    return new WP_REST_Response(['ok' => true, 'id' => $post_id], 200);
+}
+
+function ask_admin_get_articles(): WP_REST_Response {
+    return ask_rest_get_articles();
+}
+
+function ask_admin_create_article(WP_REST_Request $request): WP_REST_Response {
+    $p = $request->get_json_params();
+    $title = sanitize_text_field((string) ($p['title'] ?? ''));
+    $content = wp_kses_post((string) ($p['content'] ?? ''));
+    $excerpt = sanitize_textarea_field((string) ($p['excerpt'] ?? ''));
+    $category = sanitize_text_field((string) ($p['category'] ?? 'Tips Membeli'));
+    $cover_url = esc_url_raw((string) ($p['coverUrl'] ?? ''), ['http', 'https']);
+
+    if ($title === '' || trim(wp_strip_all_tags($content)) === '') {
+        return new WP_REST_Response(['error' => 'Judul dan isi artikel wajib diisi.'], 422);
+    }
+
+    $post_id = wp_insert_post([
+        'post_type' => 'post',
+        'post_status' => 'publish',
+        'post_title' => $title,
+        'post_excerpt' => $excerpt,
+        'post_content' => $content,
+    ], true);
+
+    if (is_wp_error($post_id)) {
+        return new WP_REST_Response(['error' => 'Gagal menyimpan artikel.'], 500);
+    }
+
+    update_post_meta($post_id, '_ask_article_category', $category ?: 'Panduan Properti');
+    if ($cover_url !== '') {
+        update_post_meta($post_id, '_ask_article_cover_url', $cover_url);
+    }
+
+    return new WP_REST_Response(ask_format_article(get_post($post_id)), 201);
+}
+
+function ask_admin_update_article(WP_REST_Request $request): WP_REST_Response {
+    $post_id = (int) $request->get_param('id');
+    $post = get_post($post_id);
+    if (!$post || $post->post_type !== 'post') {
+        return new WP_REST_Response(['error' => 'Artikel tidak ditemukan.'], 404);
+    }
+
+    $p = $request->get_json_params();
+    if (!is_array($p)) {
+        return new WP_REST_Response(['error' => 'Payload tidak valid.'], 400);
+    }
+
+    wp_update_post([
+        'ID' => $post_id,
+        'post_title' => isset($p['title']) ? sanitize_text_field((string) $p['title']) : $post->post_title,
+        'post_excerpt' => isset($p['excerpt']) ? sanitize_textarea_field((string) $p['excerpt']) : $post->post_excerpt,
+        'post_content' => isset($p['content']) ? wp_kses_post((string) $p['content']) : $post->post_content,
+    ]);
+
+    if (isset($p['category'])) {
+        update_post_meta($post_id, '_ask_article_category', sanitize_text_field((string) $p['category']));
+    }
+    if (array_key_exists('coverUrl', $p)) {
+        $cover_url = esc_url_raw((string) $p['coverUrl'], ['http', 'https']);
+        if ($cover_url !== '') {
+            update_post_meta($post_id, '_ask_article_cover_url', $cover_url);
+        } else {
+            delete_post_meta($post_id, '_ask_article_cover_url');
+        }
+    }
+
+    return new WP_REST_Response(ask_format_article(get_post($post_id)), 200);
+}
+
+function ask_admin_delete_article(WP_REST_Request $request): WP_REST_Response {
+    $post_id = (int) $request->get_param('id');
+    $post = get_post($post_id);
+    if (!$post || $post->post_type !== 'post') {
+        return new WP_REST_Response(['error' => 'Artikel tidak ditemukan.'], 404);
+    }
+    wp_trash_post($post_id);
+    return new WP_REST_Response(['ok' => true, 'id' => $post_id], 200);
 }

@@ -21,6 +21,8 @@ export default function TentangKamiPage() {
   const vision =
     settings.siteContent?.vision?.trim() ||
     "Menjadi mitra perantara properti yang dipercaya melalui proses transaksi yang amanah, transparan, dan terstruktur.";
+  const aboutImageUrl =
+    settings.siteContent?.aboutImageUrl?.trim() || "/images/about-interior.jpg";
 
   return (
     <div className="pb-16">
@@ -39,11 +41,12 @@ export default function TentangKamiPage() {
         <section className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
           <div className="overflow-hidden rounded-lg border border-seafoam/50 bg-seafoam-soft lg:col-span-5">
             <img
-              src="/images/about-interior.jpg"
+              src={aboutImageUrl}
               alt="Detail arsitektur interior properti"
               width={382}
               height={512}
               loading="lazy"
+              referrerPolicy="no-referrer"
               className="aspect-[4/3] h-full w-full object-cover lg:aspect-[4/5]"
             />
           </div>

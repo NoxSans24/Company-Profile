@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   Form,
   Link,
@@ -6,10 +7,24 @@ import {
   useOutletContext,
   useRevalidator,
 } from "react-router";
-import { Search, ShieldCheck, Landmark, Eye, Clock } from "lucide-react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import {
+  CheckCircle2,
+  Clock,
+  Eye,
+  Landmark,
+  Search,
+  ShieldCheck,
+} from "lucide-react";
 import { motion } from "motion/react";
 import type { Route } from "./+types/home";
-import { fetchProperties, type BusinessSettings } from "~/lib/wp-api";
+import {
+  fetchProperties,
+  submitInquiry,
+  type BusinessSettings,
+} from "~/lib/wp-api";
+import { surveiSchema, type SurveiFormValues } from "~/lib/validation";
 import { buildWhatsAppUrl } from "~/lib/utils";
 import { Button } from "~/components/ui/button";
 import { Reveal } from "~/components/ui/reveal";
@@ -84,6 +99,55 @@ export default function HomePage() {
   const heroSubtitle =
     settings.siteContent?.heroSubtitle?.trim() ||
     "Layanan jual, beli, sewa, dan perantara rumah tinggal, tanah kavling, ruko, apartemen, hingga properti komersial untuk keluarga maupun pelaku usaha.";
+  const heroCtaPrimary =
+    settings.siteContent?.heroCtaPrimary?.trim() || "Cari Properti";
+  const heroCtaSecondary =
+    settings.siteContent?.heroCtaSecondary?.trim() ||
+    "Titip Jual / Sewa Properti";
+  const heroImageUrl =
+    settings.siteContent?.heroImageUrl?.trim() || "/images/hero-villa.jpg";
+  const testimonials = settings.siteContent?.testimonials ?? [];
+
+  const [visitState, setVisitState] = useState<{
+    status: "idle" | "submitting" | "success" | "error";
+    message?: string;
+  }>({ status: "idle" });
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<SurveiFormValues>({
+    resolver: zodResolver(surveiSchema),
+    defaultValues: { nama: "", whatsapp: "", catatan: "", website: "" },
+  });
+
+  const onVisitSubmit = async (values: SurveiFormValues) => {
+    setVisitState({ status: "submitting" });
+    const res = await submitInquiry({
+      jenis: "survei",
+      nama: values.nama,
+      whatsapp: values.whatsapp,
+      catatan: values.catatan,
+      persetujuan: values.persetujuan,
+      website: values.website,
+    });
+    if (res.error || !res.data?.ok) {
+      setVisitState({
+        status: "error",
+        message:
+          res.error ||
+          "Permintaan belum dapat dikirim. Silakan coba lagi atau hubungi via WhatsApp.",
+      });
+      return;
+    }
+    setVisitState({ status: "success", message: res.data.message });
+    reset();
+  };
+
+  const activeListingCount =
+    result.data && !result.data.isDummy ? result.data.total : null;
 
   return (
     <div className="pb-16">
@@ -91,11 +155,12 @@ export default function HomePage() {
       <section className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 lg:px-8">
         <div className="relative overflow-hidden rounded-xl bg-petrol px-6 py-12 text-canvas sm:px-10 lg:px-14 lg:py-20">
           <img
-            src="/images/hero-villa.jpg"
+            src={heroImageUrl}
             alt="Ilustrasi hunian properti Amanah Selaras Karya"
             width={512}
             height={382}
             fetchPriority="high"
+            referrerPolicy="no-referrer"
             className="absolute inset-0 h-full w-full object-cover"
           />
           <div
@@ -128,7 +193,7 @@ export default function HomePage() {
 
             <div className="mt-7 flex flex-wrap gap-3">
               <Button asChild variant="primary" size="lg">
-                <Link to="/katalog">Cari Properti</Link>
+                <Link to="/katalog">{heroCtaPrimary}</Link>
               </Button>
               <Button
                 asChild
@@ -136,7 +201,7 @@ export default function HomePage() {
                 size="lg"
                 className="border-white/70 bg-surface text-petrol hover:bg-seafoam-soft"
               >
-                <Link to="/titip-jual">Titip Jual / Sewa Properti</Link>
+                <Link to="/titip-jual">{heroCtaSecondary}</Link>
               </Button>
             </div>
           </div>
@@ -216,6 +281,44 @@ export default function HomePage() {
             </Button>
           </div>
         </Form>
+        {/* Ringkasan Kepercayaan (matching FigCraft Frame 01, honest data only) */}
+        <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div className="rounded-lg border border-seafoam/50 bg-surface p-5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-petrol-muted">
+              Listing Aktif di Katalog
+            </p>
+            <p className="mt-1 font-serif text-2xl font-semibold text-petrol">
+              {activeListingCount !== null
+                ? `${activeListingCount} Properti`
+                : "Diperbarui Berkala"}
+            </p>
+            <p className="mt-1 text-xs text-petrol-muted">
+              Tersinkron langsung dari database WordPress CMS.
+            </p>
+          </div>
+          <div className="rounded-lg border border-seafoam/50 bg-surface p-5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-petrol-muted">
+              Cakupan Properti
+            </p>
+            <p className="mt-1 font-serif text-2xl font-semibold text-petrol">
+              B2C & B2B
+            </p>
+            <p className="mt-1 text-xs text-petrol-muted">
+              Rumah tinggal, tanah kavling, ruko, apartemen, dan komersial.
+            </p>
+          </div>
+          <div className="rounded-lg border border-seafoam/50 bg-surface p-5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-petrol-muted">
+              Prinsip Transaksi
+            </p>
+            <p className="mt-1 font-serif text-2xl font-semibold text-crimson">
+              Transparan
+            </p>
+            <p className="mt-1 text-xs text-petrol-muted">
+              Informasi kondisi fisik jujur dan tanpa biaya tersembunyi.
+            </p>
+          </div>
+        </div>
       </section>
 
       {/* Keunggulan Layanan */}
@@ -277,6 +380,54 @@ export default function HomePage() {
               </Reveal>
             );
           })}
+        </div>
+      </section>
+
+      {/* Filosofi Kami (matching FigCraft Frame 01 Section 3) */}
+      <section
+        aria-labelledby="heading-filosofi"
+        className="mt-16 bg-petrol py-14 text-canvas"
+      >
+        <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
+          <div className="lg:col-span-7">
+            <p className="text-xs font-semibold uppercase tracking-widest text-seafoam-light">
+              Filosofi Kami
+            </p>
+            <h2
+              id="heading-filosofi"
+              className="mt-2 font-serif text-2xl font-medium leading-snug text-white sm:text-3xl"
+            >
+              Menghubungkan pembeli dan pemilik aset dengan informasi yang jujur
+              dan pendampingan penuh
+            </h2>
+            <p className="mt-4 text-sm leading-relaxed text-seafoam-light">
+              {settings.siteContent?.aboutIntro?.trim() ||
+                "Amanah Selaras Karya mendampingi setiap tahap transaksi properti, mulai dari kurasi unit, penjadwalan survei lokasi, negosiasi langsung bersama pemilik, hingga koordinasi legalitas dan KPR sesuai ketentuan."}
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Button
+                asChild
+                variant="outline"
+                className="border-white/70 bg-surface text-petrol hover:bg-seafoam-soft"
+              >
+                <Link to="/tentang-kami">Pelajari Tentang Kami</Link>
+              </Button>
+              <Button asChild variant="primary">
+                <Link to="/artikel">Baca Panduan Properti</Link>
+              </Button>
+            </div>
+          </div>
+          <div className="rounded-lg border border-seafoam/30 bg-petrol-dark p-6 lg:col-span-5">
+            <p className="text-xs font-semibold uppercase tracking-widest text-seafoam-light">
+              Visi Layanan
+            </p>
+            <p className="mt-3 font-serif text-lg leading-relaxed text-white">
+              &ldquo;
+              {settings.siteContent?.vision?.trim() ||
+                "Menjadi mitra perantara properti yang dipercaya melalui proses transaksi yang amanah, transparan, dan terstruktur."}
+              &rdquo;
+            </p>
+          </div>
         </div>
       </section>
 
@@ -342,41 +493,216 @@ export default function HomePage() {
         )}
       </section>
 
-      {/* CTA Konsultasi & Titip Properti */}
-      <section className="mx-auto mt-16 max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col justify-between gap-6 rounded-xl bg-petrol p-8 text-canvas md:flex-row md:items-center lg:p-12">
-          <div className="max-w-xl">
-            <p className="text-xs font-semibold uppercase tracking-widest text-seafoam-light">
-              Konsultasi & Pemasaran Aset
+      {/* Area Testimoni Klien (matching FigCraft Frame 01, honest placeholder) */}
+      <section
+        aria-labelledby="heading-testimoni"
+        className="mx-auto mt-16 max-w-6xl px-4 sm:px-6 lg:px-8"
+      >
+        <div className="rounded-xl border border-seafoam/50 bg-surface p-7 sm:p-10">
+          <p className="text-xs font-semibold uppercase tracking-widest text-crimson">
+            Testimoni Klien
+          </p>
+          <h2
+            id="heading-testimoni"
+            className="mt-1 font-serif text-2xl font-medium text-petrol sm:text-3xl"
+          >
+            Pengalaman Klien Bersama Amanah Selaras Karya
+          </h2>
+          {testimonials.length > 0 ? (
+            <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {testimonials.map((t, idx) => (
+                <blockquote
+                  key={`${t.name}-${idx}`}
+                  className="flex flex-col justify-between rounded-lg border border-seafoam/50 bg-canvas p-5"
+                >
+                  <p className="text-sm leading-relaxed text-petrol">
+                    &ldquo;{t.quote}&rdquo;
+                  </p>
+                  <footer className="mt-4 border-t border-seafoam/30 pt-3">
+                    <p className="text-xs font-semibold text-petrol">
+                      {t.name}
+                    </p>
+                    {t.role ? (
+                      <p className="text-[11px] text-petrol-muted">{t.role}</p>
+                    ) : null}
+                  </footer>
+                </blockquote>
+              ))}
+            </div>
+          ) : (
+            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-petrol-muted">
+              Kami hanya menayangkan ulasan dari klien yang telah selesai
+              bertransaksi dan memberikan izin publikasi. Ulasan terverifikasi
+              akan ditampilkan di bagian ini setelah dipublikasikan melalui CMS.
             </p>
-            <h2 className="mt-2 font-serif text-2xl font-medium text-white sm:text-3xl">
-              Ingin menjadwalkan survei atau menitipkan properti Anda?
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-seafoam-light">
-              Sampaikan kebutuhan pencarian properti atau detail aset yang ingin
-              dijual/disewakan kepada tim Amanah Selaras Karya.
-            </p>
+          )}
+        </div>
+      </section>
+
+      {/* Jadwalkan Kunjungan Privat / Konsultasi (matching FigCraft Frame 01 Section 5) */}
+      <section
+        aria-labelledby="heading-kunjungan"
+        className="mx-auto mt-16 max-w-6xl px-4 sm:px-6 lg:px-8"
+      >
+        <div className="grid grid-cols-1 gap-8 rounded-xl bg-petrol p-8 text-canvas lg:grid-cols-12 lg:p-12">
+          <div className="flex flex-col justify-between lg:col-span-6">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-widest text-seafoam-light">
+                Jadwalkan Kunjungan Privat
+              </p>
+              <h2
+                id="heading-kunjungan"
+                className="mt-2 font-serif text-2xl font-medium text-white sm:text-3xl"
+              >
+                Ingin menjadwalkan survei lokasi atau menitipkan properti Anda?
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-seafoam-light">
+                Isi formulir singkat di samping agar tim kami segera menghubungi
+                Anda untuk jadwal survei, konsultasi KPR/legalitas, atau diskusi
+                pemasaran aset.
+              </p>
+            </div>
+
+            <div className="mt-6 flex flex-wrap gap-3">
+              {waUrl ? (
+                <Button asChild variant="primary" size="lg">
+                  <a href={waUrl} target="_blank" rel="noopener noreferrer">
+                    Hubungi via WhatsApp
+                  </a>
+                </Button>
+              ) : (
+                <Button asChild variant="primary" size="lg">
+                  <Link to="/kontak">Hubungi Tim Kami</Link>
+                </Button>
+              )}
+              <Button
+                asChild
+                variant="outline"
+                size="lg"
+                className="border-white/70 bg-surface text-petrol hover:bg-seafoam-soft"
+              >
+                <Link to="/titip-jual">Titip Jual / Sewa</Link>
+              </Button>
+            </div>
           </div>
-          <div className="flex flex-wrap gap-3">
-            {waUrl ? (
-              <Button asChild variant="primary" size="lg">
-                <a href={waUrl} target="_blank" rel="noopener noreferrer">
-                  Hubungi via WhatsApp
-                </a>
-              </Button>
+
+          <div className="rounded-lg bg-surface p-6 text-petrol lg:col-span-6">
+            {visitState.status === "success" ? (
+              <div
+                role="status"
+                className="rounded border border-seafoam bg-seafoam-soft p-5 text-sm text-petrol"
+              >
+                <p className="flex items-center gap-2 font-semibold">
+                  <CheckCircle2 aria-hidden="true" className="h-4 w-4" />
+                  Permintaan Kunjungan Terkirim
+                </p>
+                <p className="mt-1 text-xs text-petrol-muted">
+                  {visitState.message}
+                </p>
+              </div>
             ) : (
-              <Button asChild variant="primary" size="lg">
-                <Link to="/kontak">Hubungi Tim Kami</Link>
-              </Button>
+              <form
+                onSubmit={handleSubmit(onVisitSubmit)}
+                noValidate
+                className="space-y-3"
+              >
+                <input
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  aria-hidden="true"
+                  className="hidden"
+                  {...register("website")}
+                />
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor="home-visit-nama"
+                      className="mb-1 block text-xs font-semibold text-petrol-muted"
+                    >
+                      Nama Lengkap *
+                    </label>
+                    <input
+                      id="home-visit-nama"
+                      type="text"
+                      {...register("nama")}
+                      className="min-h-11 w-full rounded border border-seafoam/60 bg-canvas px-3 text-sm text-petrol"
+                    />
+                    {errors.nama ? (
+                      <p className="mt-1 text-xs text-crimson">
+                        {errors.nama.message}
+                      </p>
+                    ) : null}
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="home-visit-wa"
+                      className="mb-1 block text-xs font-semibold text-petrol-muted"
+                    >
+                      Nomor WhatsApp *
+                    </label>
+                    <input
+                      id="home-visit-wa"
+                      type="tel"
+                      placeholder="0812xxxxxxxx"
+                      {...register("whatsapp")}
+                      className="min-h-11 w-full rounded border border-seafoam/60 bg-canvas px-3 text-sm text-petrol"
+                    />
+                    {errors.whatsapp ? (
+                      <p className="mt-1 text-xs text-crimson">
+                        {errors.whatsapp.message}
+                      </p>
+                    ) : null}
+                  </div>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="home-visit-catatan"
+                    className="mb-1 block text-xs font-semibold text-petrol-muted"
+                  >
+                    Kebutuhan / Rencana Jadwal Survei (Opsional)
+                  </label>
+                  <textarea
+                    id="home-visit-catatan"
+                    rows={2}
+                    {...register("catatan")}
+                    className="w-full rounded border border-seafoam/60 bg-canvas p-3 text-sm text-petrol"
+                  />
+                </div>
+
+                <label className="flex items-start gap-2 text-xs text-petrol-muted">
+                  <input
+                    type="checkbox"
+                    {...register("persetujuan")}
+                    className="mt-0.5 h-4 w-4 shrink-0 accent-petrol"
+                  />
+                  <span>{settings.privacyNotice}</span>
+                </label>
+                {errors.persetujuan ? (
+                  <p className="text-xs text-crimson">
+                    {errors.persetujuan.message}
+                  </p>
+                ) : null}
+
+                {visitState.status === "error" ? (
+                  <p role="alert" className="text-xs text-crimson">
+                    {visitState.message}
+                  </p>
+                ) : null}
+
+                <Button
+                  type="submit"
+                  variant="primary"
+                  disabled={visitState.status === "submitting"}
+                  className="w-full"
+                >
+                  {visitState.status === "submitting"
+                    ? "Mengirim..."
+                    : "Kirim Permintaan Kunjungan"}
+                </Button>
+              </form>
             )}
-            <Button
-              asChild
-              variant="outline"
-              size="lg"
-              className="border-white/70 bg-surface text-petrol hover:bg-seafoam-soft"
-            >
-              <Link to="/titip-jual">Titip Jual / Sewa</Link>
-            </Button>
           </div>
         </div>
       </section>

@@ -10,8 +10,8 @@ const NAV_ITEMS = [
   { to: "/katalog", label: "Katalog" },
   { to: "/titip-jual", label: "Titip Jual / Sewa" },
   { to: "/tentang-kami", label: "Tentang Kami" },
-  { to: "/faq", label: "FAQ" },
-  { to: "/kontak", label: "Kontak" },
+  { to: "/artikel", label: "Artikel" },
+  { to: "/kontak", label: "FAQ & Kontak" },
 ];
 
 export function SiteHeader() {
