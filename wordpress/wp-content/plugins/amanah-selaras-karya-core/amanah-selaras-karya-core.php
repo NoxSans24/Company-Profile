@@ -34,11 +34,10 @@ register_deactivation_hook(__FILE__, function () {
 add_action('rest_api_init', function () {
     remove_filter('rest_pre_serve_request', 'rest_send_cors_headers');
     add_filter('rest_pre_serve_request', function ($value) {
-        $allowed_origin = ask_get_allowed_origin();
         $request_origin = isset($_SERVER['HTTP_ORIGIN']) ? esc_url_raw(wp_unslash($_SERVER['HTTP_ORIGIN'])) : '';
 
-        if ($allowed_origin !== '' && $request_origin === $allowed_origin) {
-            header('Access-Control-Allow-Origin: ' . $allowed_origin);
+        if (ask_is_origin_allowed($request_origin)) {
+            header('Access-Control-Allow-Origin: ' . untrailingslashit($request_origin));
             header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
             header('Access-Control-Allow-Headers: Content-Type, Accept, Authorization');
             header('Vary: Origin');

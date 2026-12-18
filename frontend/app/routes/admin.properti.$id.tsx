@@ -25,6 +25,7 @@ export default function AdminEditPropertyPage() {
   const [legalitas, setLegalitas] = useState("");
   const [kondisi, setKondisi] = useState("");
   const [description, setDescription] = useState("");
+  const [imageUrlsText, setImageUrlsText] = useState("");
   const [unggulan, setUnggulan] = useState(false);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -47,6 +48,12 @@ export default function AdminEditPropertyPage() {
         setLegalitas(p.legalitasTerverifikasi || "");
         setKondisi(p.kondisi || "");
         setDescription(p.description.replace(/<[^>]+>/g, ""));
+        setImageUrlsText(
+          (p.imageUrls && p.imageUrls.length > 0
+            ? p.imageUrls
+            : p.gallery.map((g) => g.url)
+          ).join("\n")
+        );
         setUnggulan(p.unggulan);
       }
     })();
@@ -69,6 +76,10 @@ export default function AdminEditPropertyPage() {
       legalitasTerverifikasi: legalitas,
       kondisi,
       description,
+      imageUrls: imageUrlsText
+        .split(/\r?\n/)
+        .map((s) => s.trim())
+        .filter(Boolean),
       unggulan,
     });
     setSaving(false);
@@ -281,6 +292,40 @@ export default function AdminEditPropertyPage() {
               onChange={(e) => setDescription(e.target.value)}
               className="w-full rounded border border-seafoam/60 bg-canvas p-3.5 text-sm text-petrol"
             />
+          </div>
+
+          <div className="sm:col-span-2">
+            <label
+              htmlFor="ep-images"
+              className="mb-1.5 block text-xs font-semibold text-petrol-muted"
+            >
+              URL Foto Properti (1 URL per baris, misalnya dari Pinterest atau Media)
+            </label>
+            <textarea
+              id="ep-images"
+              rows={3}
+              value={imageUrlsText}
+              onChange={(e) => setImageUrlsText(e.target.value)}
+              placeholder="https://i.pinimg.com/736x/..."
+              className="w-full rounded border border-seafoam/60 bg-canvas p-3.5 text-sm text-petrol"
+            />
+            {imageUrlsText.trim() ? (
+              <div className="mt-3 flex flex-wrap gap-3">
+                {imageUrlsText
+                  .split(/\r?\n/)
+                  .map((s) => s.trim())
+                  .filter(Boolean)
+                  .map((url, idx) => (
+                    <img
+                      key={`${url}-${idx}`}
+                      src={url}
+                      alt={`Pratinjau foto ${idx + 1}`}
+                      referrerPolicy="no-referrer"
+                      className="h-20 w-28 rounded border border-seafoam/60 object-cover bg-seafoam-soft"
+                    />
+                  ))}
+              </div>
+            ) : null}
           </div>
 
           <label className="flex items-center gap-2.5 text-sm text-petrol sm:col-span-2">

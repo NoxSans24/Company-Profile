@@ -24,6 +24,28 @@ function ask_get_business_settings(): array {
     ];
 }
 
+function ask_is_origin_allowed(string $request_origin): bool {
+    if ($request_origin === '') {
+        return false;
+    }
+
+    $normalized = untrailingslashit($request_origin);
+    $configured = ask_get_allowed_origin();
+    if ($configured !== '' && $normalized === $configured) {
+        return true;
+    }
+
+    // Permit localhost frontend ports only when WordPress itself is running locally.
+    $wp_host = wp_parse_url(home_url(), PHP_URL_HOST);
+    $is_local_wp = in_array($wp_host, ['localhost', '127.0.0.1'], true)
+        || (is_string($wp_host) && str_ends_with($wp_host, '.local'));
+    if ($is_local_wp && preg_match('#^https?://(localhost|127\.0\.0\.1)(:\d+)?$#', $normalized)) {
+        return true;
+    }
+
+    return false;
+}
+
 function ask_get_allowed_origin(): string {
     if (defined('ASK_FRONTEND_ORIGIN') && is_string(ASK_FRONTEND_ORIGIN) && ASK_FRONTEND_ORIGIN !== '') {
         return untrailingslashit(ASK_FRONTEND_ORIGIN);

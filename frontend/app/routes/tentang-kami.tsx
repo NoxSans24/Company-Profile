@@ -1,4 +1,5 @@
-import { Link } from "react-router";
+import { Link, useOutletContext } from "react-router";
+import type { BusinessSettings } from "~/lib/wp-api";
 import { Button } from "~/components/ui/button";
 
 export function meta() {
@@ -13,6 +14,14 @@ export function meta() {
 }
 
 export default function TentangKamiPage() {
+  const { settings } = useOutletContext<{ settings: BusinessSettings }>();
+  const aboutIntro =
+    settings.siteContent?.aboutIntro?.trim() ||
+    "Amanah Selaras Karya adalah perusahaan jasa jual, beli, sewa, dan perantara (broker) properti. Kami melayani kebutuhan klien individu (keluarga muda, pencari rumah pertama, investor pribadi) serta klien bisnis yang mencari ruko, gudang, atau lahan komersial.";
+  const vision =
+    settings.siteContent?.vision?.trim() ||
+    "Menjadi mitra perantara properti yang dipercaya melalui proses transaksi yang amanah, transparan, dan terstruktur.";
+
   return (
     <div className="pb-16">
       <section className="border-b border-seafoam/40 bg-canvas">
@@ -43,10 +52,7 @@ export default function TentangKamiPage() {
               Siapa Kami
             </h2>
             <p className="text-sm leading-relaxed text-petrol-muted">
-              Amanah Selaras Karya adalah perusahaan jasa jual, beli, sewa, dan
-              perantara (broker) properti. Kami melayani kebutuhan klien individu
-              (keluarga muda, pencari rumah pertama, investor pribadi) serta klien
-              bisnis yang mencari ruko, gudang, atau lahan komersial.
+              {aboutIntro}
             </p>
             <p className="text-sm leading-relaxed text-petrol-muted">
               Kami mengutamakan keterbukaan informasi kondisi fisik properti,
@@ -63,8 +69,7 @@ export default function TentangKamiPage() {
               Visi Kami
             </p>
             <p className="mt-3 font-serif text-xl font-medium leading-relaxed text-petrol">
-              Menjadi mitra perantara properti yang dipercaya melalui proses
-              transaksi yang amanah, transparan, dan terstruktur.
+              {vision}
             </p>
           </div>
 

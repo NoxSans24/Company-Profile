@@ -75,6 +75,15 @@ export default function HomePage() {
     settings.whatsappNumber,
     settings.whatsappDefaultMessage
   );
+  const heroEyebrow =
+    settings.siteContent?.heroEyebrow?.trim() ||
+    "Amanah Selaras Karya • Broker Properti";
+  const heroHeadline =
+    settings.siteContent?.heroHeadline?.trim() ||
+    "Temukan properti tepat dengan transaksi amanah";
+  const heroSubtitle =
+    settings.siteContent?.heroSubtitle?.trim() ||
+    "Layanan jual, beli, sewa, dan perantara rumah tinggal, tanah kavling, ruko, apartemen, hingga properti komersial untuk keluarga maupun pelaku usaha.";
 
   return (
     <div className="pb-16">
@@ -100,7 +109,7 @@ export default function HomePage() {
                 className="h-0.5 w-6 bg-crimson"
               />
               <p className="text-xs font-semibold uppercase tracking-widest text-seafoam-light">
-                Amanah Selaras Karya • Broker Properti
+                {heroEyebrow}
               </p>
             </div>
 
@@ -110,13 +119,11 @@ export default function HomePage() {
               transition={{ duration: 0.25 }}
               className="mt-4 font-serif text-3xl font-medium leading-tight text-white sm:text-4xl lg:text-5xl"
             >
-              Temukan properti tepat dengan transaksi amanah
+              {heroHeadline}
             </motion.h1>
 
             <p className="mt-4 text-sm leading-relaxed text-seafoam-light sm:text-base">
-              Layanan jual, beli, sewa, dan perantara rumah tinggal, tanah
-              kavling, ruko, apartemen, hingga properti komersial untuk keluarga
-              maupun pelaku usaha.
+              {heroSubtitle}
             </p>
 
             <div className="mt-7 flex flex-wrap gap-3">

@@ -223,6 +223,20 @@ function ask_save_property_from_json(int $post_id, array $p): void {
     if (isset($p['fasilitasSekitar']) && is_array($p['fasilitasSekitar'])) {
         update_post_meta($post_id, '_ask_fasilitas_sekitar', sanitize_textarea_field(implode("\n", $p['fasilitasSekitar'])));
     }
+    if (isset($p['imageUrls']) && is_array($p['imageUrls'])) {
+        $clean_urls = [];
+        foreach ($p['imageUrls'] as $raw_url) {
+            $u = esc_url_raw(trim((string) $raw_url), ['http', 'https']);
+            if ($u !== '') {
+                $clean_urls[] = $u;
+            }
+        }
+        if (!empty($clean_urls)) {
+            update_post_meta($post_id, '_ask_image_urls', implode("\n", $clean_urls));
+        } else {
+            delete_post_meta($post_id, '_ask_image_urls');
+        }
+    }
 
     $ints = [
         'harga' => '_ask_harga',

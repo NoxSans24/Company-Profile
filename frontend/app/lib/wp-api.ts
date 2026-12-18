@@ -27,6 +27,7 @@ export interface PropertyItem {
   fasilitasSekitar: string[];
   petaEmbedUrl: string;
   unggulan: boolean;
+  imageUrls?: string[];
   gallery: PropertyImage[];
   updatedAt: string;
 }
@@ -48,6 +49,14 @@ export interface PropertyListResponse {
   availableFilters: AvailableFilters;
 }
 
+export interface SiteContentSettings {
+  heroEyebrow?: string;
+  heroHeadline?: string;
+  heroSubtitle?: string;
+  aboutIntro?: string;
+  vision?: string;
+}
+
 export interface BusinessSettings {
   whatsappNumber: string;
   whatsappDefaultMessage: string;
@@ -55,6 +64,7 @@ export interface BusinessSettings {
   address: string;
   officeHours: string;
   privacyNotice: string;
+  siteContent?: SiteContentSettings;
 }
 
 export interface FaqItem {

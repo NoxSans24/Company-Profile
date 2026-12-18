@@ -27,6 +27,7 @@ export function PropertyCard({ property }: { property: PropertyItem }) {
             width={cover.width || 800}
             height={cover.height || 500}
             loading="lazy"
+            referrerPolicy="no-referrer"
             className="h-full w-full object-cover transition-transform duration-300 hover:scale-[1.02]"
           />
         ) : (

@@ -76,6 +76,20 @@ function ask_format_property(WP_Post $post): array {
         }
     }
 
+    $image_urls = [];
+    foreach ($split_lines($meta('_ask_image_urls')) as $raw_url) {
+        $clean_url = esc_url_raw($raw_url, ['http', 'https']);
+        if ($clean_url !== '') {
+            $image_urls[] = $clean_url;
+            $gallery[] = [
+                'url' => $clean_url,
+                'width' => 1200,
+                'height' => 900,
+                'alt' => $post->post_title,
+            ];
+        }
+    }
+
     $int_or_null = fn(string $k) => ($meta($k) !== '' && (int) $meta($k) > 0) ? (int) $meta($k) : null;
 
     return [
@@ -100,6 +114,7 @@ function ask_format_property(WP_Post $post): array {
         'fasilitasSekitar' => $split_lines($meta('_ask_fasilitas_sekitar')),
         'petaEmbedUrl' => (string) $meta('_ask_peta_embed_url'),
         'unggulan' => (bool) $meta('_ask_unggulan'),
+        'imageUrls' => $image_urls,
         'gallery' => $gallery,
         'updatedAt' => get_the_modified_date('c', $post),
     ];
