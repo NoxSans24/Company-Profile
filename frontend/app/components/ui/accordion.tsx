@@ -12,7 +12,7 @@ export const AccordionItem = React.forwardRef<
   <AccordionPrimitive.Item
     ref={ref}
     className={cn(
-      "rounded-lg border border-seafoam/50 bg-surface overflow-hidden",
+      "overflow-hidden rounded-lg border border-seafoam/50 bg-surface transition-shadow duration-300 data-[state=open]:shadow-sm",
       className
     )}
     {...props}
@@ -28,7 +28,7 @@ export const AccordionTrigger = React.forwardRef<
     <AccordionPrimitive.Trigger
       ref={ref}
       className={cn(
-        "flex min-h-12 flex-1 items-center justify-between gap-4 px-5 py-4 text-left text-sm font-semibold text-petrol transition-colors hover:bg-canvas/70 [&[data-state=open]>svg]:rotate-180",
+        "flex min-h-12 flex-1 items-center justify-between gap-4 px-5 py-4 text-left text-sm font-semibold text-petrol transition-colors duration-200 hover:bg-canvas/70 [&[data-state=open]>svg]:rotate-180",
         className
       )}
       {...props}
@@ -36,7 +36,7 @@ export const AccordionTrigger = React.forwardRef<
       <span>{children}</span>
       <ChevronDown
         aria-hidden="true"
-        className="h-4 w-4 shrink-0 text-petrol transition-transform duration-200"
+        className="h-4 w-4 shrink-0 text-petrol transition-transform duration-300 ease-out"
       />
     </AccordionPrimitive.Trigger>
   </AccordionPrimitive.Header>
@@ -49,13 +49,20 @@ export const AccordionContent = React.forwardRef<
 >(({ className, children, ...props }, ref) => (
   <AccordionPrimitive.Content
     ref={ref}
-    className={cn(
-      "border-t border-seafoam/30 px-5 py-4 text-sm leading-relaxed text-petrol-muted",
-      className
-    )}
+    forceMount
+    className="grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] data-[state=closed]:grid-rows-[0fr] data-[state=closed]:opacity-0 data-[state=open]:grid-rows-[1fr] data-[state=open]:opacity-100"
     {...props}
   >
-    {children}
+    <div className="overflow-hidden">
+      <div
+        className={cn(
+          "border-t border-seafoam/30 px-5 py-4 text-sm leading-relaxed text-petrol-muted",
+          className
+        )}
+      >
+        {children}
+      </div>
+    </div>
   </AccordionPrimitive.Content>
 ));
 AccordionContent.displayName = "AccordionContent";
