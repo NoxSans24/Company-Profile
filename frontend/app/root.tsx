@@ -11,7 +11,7 @@ import {
   Link,
 } from "react-router";
 import type { Route } from "./+types/root";
-import { MotionConfig } from "motion/react";
+import { MotionConfig, motion } from "motion/react";
 import { fetchBusinessSettings } from "~/lib/wp-api";
 import { SiteHeader } from "~/components/layout/site-header";
 import { SiteFooter } from "~/components/layout/site-footer";
@@ -103,7 +103,14 @@ export default function App() {
         </a>
         <SiteHeader logoUrl={settings.logoUrl} />
         <main id="main-content" className="flex-1">
-          <Outlet context={{ settings }} />
+          <motion.div
+            key={pathname}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <Outlet context={{ settings }} />
+          </motion.div>
         </main>
         <SiteFooter settings={settings} />
         <FloatingActions settings={settings} />
