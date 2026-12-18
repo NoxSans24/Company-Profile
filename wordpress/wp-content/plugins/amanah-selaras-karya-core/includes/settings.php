@@ -39,11 +39,14 @@ function ask_is_origin_allowed(string $request_origin): bool {
         return true;
     }
 
-    // Permit localhost frontend ports only when WordPress itself is running locally.
+    // Permit localhost frontend ports and Vercel preview/prod aliases when WordPress runs locally.
     $wp_host = wp_parse_url(home_url(), PHP_URL_HOST);
     $is_local_wp = in_array($wp_host, ['localhost', '127.0.0.1'], true)
         || (is_string($wp_host) && str_ends_with($wp_host, '.local'));
     if ($is_local_wp && preg_match('#^https?://(localhost|127\.0\.0\.1)(:\d+)?$#', $normalized)) {
+        return true;
+    }
+    if ($is_local_wp && preg_match('#^https://[a-z0-9-]+\.vercel\.app$#i', $normalized)) {
         return true;
     }
 
