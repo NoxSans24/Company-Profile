@@ -39,3 +39,46 @@ export function buildWhatsAppUrl(phone: string, message: string): string | null 
   if (!digits) return null;
   return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
 }
+
+export function calculateKprMonthly(
+  price: number,
+  dpPercent: number,
+  tenorYears: number,
+  annualRatePercent: number
+): { dpAmount: number; loanPrincipal: number; estimatedMonthly: number } {
+  if (!price || price <= 0 || tenorYears <= 0) {
+    return { dpAmount: 0, loanPrincipal: 0, estimatedMonthly: 0 };
+  }
+  const clampedDp = Math.min(90, Math.max(0, dpPercent));
+  const dpAmount = Math.round((price * clampedDp) / 100);
+  const loanPrincipal = Math.max(0, price - dpAmount);
+  const totalMonths = tenorYears * 12;
+  const monthlyRate = Math.max(0, annualRatePercent) / 100 / 12;
+
+  if (loanPrincipal === 0) {
+    return { dpAmount, loanPrincipal: 0, estimatedMonthly: 0 };
+  }
+  const estimatedMonthly =
+    monthlyRate > 0
+      ? Math.round(
+          (loanPrincipal *
+            (monthlyRate * Math.pow(1 + monthlyRate, totalMonths))) /
+            (Math.pow(1 + monthlyRate, totalMonths) - 1)
+        )
+      : Math.round(loanPrincipal / totalMonths);
+
+  return { dpAmount, loanPrincipal, estimatedMonthly };
+}
+
+/**
+ * Defense-in-depth HTML sanitizer for WordPress wp_kses_post rich text.
+ * Strips dangerous tags, inline event handlers, and javascript:/data: URIs.
+ */
+export function sanitizeRichHtml(html: string): string {
+  if (!html) return "";
+  return html
+    .replace(/<\s*(script|iframe|object|embed|style|form|input|button)[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, "")
+    .replace(/<\s*(script|iframe|object|embed|style|form|input|button)[^>]*\/?>/gi, "")
+    .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+    .replace(/(href|src)\s*=\s*(?:"\s*(?:javascript|data|vbscript):[^"]*"|'\s*(?:javascript|data|vbscript):[^']*')/gi, '$1="#"');
+}

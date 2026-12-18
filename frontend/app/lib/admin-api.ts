@@ -6,7 +6,6 @@ import {
   type PropertyItem,
   type TestimonialItem,
 } from "~/lib/wp-api";
-import { DUMMY_PROPERTIES } from "~/lib/dummy-data";
 
 export interface AdminUser {
   id: number;
@@ -137,6 +136,7 @@ export async function adminListProperties(): Promise<{
   error: string | null;
 }> {
   if (isPreviewSession()) {
+    const { DUMMY_PROPERTIES } = await import("~/lib/dummy-data");
     return { items: DUMMY_PROPERTIES, error: null };
   }
   const res = await adminFetch<{ items: PropertyItem[] }>("/admin/properties");
@@ -146,6 +146,7 @@ export async function adminListProperties(): Promise<{
 
 export async function adminGetProperty(id: string) {
   if (isPreviewSession()) {
+    const { DUMMY_PROPERTIES } = await import("~/lib/dummy-data");
     const found = DUMMY_PROPERTIES.find((p) => String(p.id) === id) ?? null;
     return { data: found, error: found ? null : "Data contoh tidak ditemukan." };
   }

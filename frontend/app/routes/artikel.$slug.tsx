@@ -2,15 +2,30 @@ import { Link, useLoaderData, useOutletContext } from "react-router";
 import { ArrowLeft } from "lucide-react";
 import type { Route } from "./+types/artikel.$slug";
 import { fetchArticleBySlug, type BusinessSettings } from "~/lib/wp-api";
-import { buildWhatsAppUrl } from "~/lib/utils";
+import { buildWhatsAppUrl, sanitizeRichHtml } from "~/lib/utils";
 import { Button } from "~/components/ui/button";
 import { ErrorState } from "~/components/ui-states";
 
 export function meta({ data }: Route.MetaArgs) {
-  const title = data?.result?.data?.title
-    ? `${data.result.data.title} | Amanah Selaras Karya`
+  const art = data?.result?.data;
+  const title = art?.title
+    ? `${art.title} | Amanah Selaras Karya`
     : "Artikel | Amanah Selaras Karya";
-  return [{ title }];
+  const desc =
+    art?.excerpt ||
+    "Artikel dan panduan properti dari Amanah Selaras Karya.";
+  const image = art?.coverUrl || "/images/hero-villa.jpg";
+  return [
+    { title },
+    { name: "description", content: desc },
+    { property: "og:type", content: "article" },
+    { property: "og:title", content: title },
+    { property: "og:description", content: desc },
+    { property: "og:image", content: image },
+    { name: "twitter:card", content: "summary_large_image" },
+    { name: "twitter:title", content: title },
+    { name: "twitter:description", content: desc },
+  ];
 }
 
 export async function loader({ params }: Route.LoaderArgs) {
@@ -44,8 +59,39 @@ export default function ArtikelDetailPage() {
     `Halo Amanah Selaras Karya, saya baru membaca artikel "${article.title}" dan ingin berkonsultasi mengenai properti.`
   );
 
+  const articleJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: article.title,
+    description: article.excerpt,
+    datePublished: article.publishedAt,
+    ...(article.coverUrl ? { image: [article.coverUrl] } : {}),
+    publisher: {
+      "@type": "Organization",
+      name: "Amanah Selaras Karya",
+    },
+  };
+
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Beranda", item: "/" },
+      { "@type": "ListItem", position: 2, name: "Artikel", item: "/artikel" },
+      { "@type": "ListItem", position: 3, name: article.title },
+    ],
+  };
+
   return (
     <article className="pb-16">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
       <section className="border-b border-seafoam/40 bg-canvas">
         <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
           <Link
@@ -91,7 +137,9 @@ export default function ArtikelDetailPage() {
 
         <div
           className="prose max-w-none space-y-4 rounded-lg border border-seafoam/50 bg-surface p-6 text-sm leading-relaxed text-petrol-muted sm:p-8"
-          dangerouslySetInnerHTML={{ __html: article.content }}
+          dangerouslySetInnerHTML={{
+            __html: sanitizeRichHtml(article.content),
+          }}
         />
 
         <div className="flex flex-col justify-between gap-4 rounded-lg border border-seafoam/60 bg-seafoam-soft p-6 sm:flex-row sm:items-center">

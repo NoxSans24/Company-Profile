@@ -7,19 +7,26 @@ import { submitInquiry, type BusinessSettings } from "~/lib/wp-api";
 import { titipJualSchema, type TitipJualFormValues } from "~/lib/validation";
 import { buildWhatsAppUrl, propertyTypeLabel } from "~/lib/utils";
 import { Button } from "~/components/ui/button";
+import { useToast } from "~/components/ui/toast";
 
 export function meta() {
+  const title = "Titip Jual / Sewa Properti | Amanah Selaras Karya";
+  const desc =
+    "Titipkan properti Anda untuk dipasarkan oleh tim Amanah Selaras Karya secara transparan tanpa biaya tersembunyi.";
   return [
-    { title: "Titip Jual / Sewa Properti | Amanah Selaras Karya" },
-    {
-      name: "description",
-      content:
-        "Titipkan properti Anda untuk dipasarkan oleh tim Amanah Selaras Karya secara transparan tanpa biaya tersembunyi.",
-    },
+    { title },
+    { name: "description", content: desc },
+    { property: "og:type", content: "website" },
+    { property: "og:title", content: title },
+    { property: "og:description", content: desc },
+    { name: "twitter:card", content: "summary_large_image" },
+    { name: "twitter:title", content: title },
+    { name: "twitter:description", content: desc },
   ];
 }
 
 export default function TitipJualPage() {
+  const { toast } = useToast();
   const { settings } = useOutletContext<{ settings: BusinessSettings }>();
   const [submitState, setSubmitState] = useState<{
     status: "idle" | "submitting" | "success" | "error";
@@ -63,13 +70,15 @@ export default function TitipJualPage() {
     });
 
     if (res.error || !res.data?.ok) {
+      const errMsg =
+        res.error ||
+        "Pengajuan gagal dikirim ke server. Anda dapat mencoba lagi atau mengirim langsung melalui WhatsApp.";
       setSubmitState({
         status: "error",
-        message:
-          res.error ||
-          "Pengajuan gagal dikirim ke server. Anda dapat mencoba lagi atau mengirim langsung melalui WhatsApp.",
+        message: errMsg,
         waFallbackUrl,
       });
+      toast(errMsg, "error");
       return;
     }
 
@@ -78,6 +87,7 @@ export default function TitipJualPage() {
       message: res.data.message,
       waFallbackUrl,
     });
+    toast("Pengajuan titip jual/sewa berhasil dikirim.", "success");
     reset();
   };
 
@@ -249,11 +259,13 @@ export default function TitipJualPage() {
                     id="tj-lokasi"
                     type="text"
                     placeholder="Kota, kecamatan, atau nama kawasan"
+                    aria-invalid={Boolean(errors.lokasi)}
+                    aria-describedby={errors.lokasi ? "tj-lokasi-err" : undefined}
                     {...register("lokasi")}
                     className="min-h-11 w-full rounded border border-seafoam/60 bg-canvas px-3.5 text-sm text-petrol"
                   />
                   {errors.lokasi ? (
-                    <p className="mt-1 text-xs text-crimson">
+                    <p id="tj-lokasi-err" className="mt-1 text-xs text-crimson">
                       {errors.lokasi.message}
                     </p>
                   ) : null}
@@ -271,11 +283,13 @@ export default function TitipJualPage() {
                       id="tj-nama"
                       type="text"
                       placeholder="Masukkan nama lengkap"
+                      aria-invalid={Boolean(errors.nama)}
+                      aria-describedby={errors.nama ? "tj-nama-err" : undefined}
                       {...register("nama")}
                       className="min-h-11 w-full rounded border border-seafoam/60 bg-canvas px-3.5 text-sm text-petrol"
                     />
                     {errors.nama ? (
-                      <p className="mt-1 text-xs text-crimson">
+                      <p id="tj-nama-err" className="mt-1 text-xs text-crimson">
                         {errors.nama.message}
                       </p>
                     ) : null}
@@ -292,11 +306,13 @@ export default function TitipJualPage() {
                       id="tj-wa"
                       type="tel"
                       placeholder="0812xxxxxxxx"
+                      aria-invalid={Boolean(errors.whatsapp)}
+                      aria-describedby={errors.whatsapp ? "tj-wa-err" : undefined}
                       {...register("whatsapp")}
                       className="min-h-11 w-full rounded border border-seafoam/60 bg-canvas px-3.5 text-sm text-petrol"
                     />
                     {errors.whatsapp ? (
-                      <p className="mt-1 text-xs text-crimson">
+                      <p id="tj-wa-err" className="mt-1 text-xs text-crimson">
                         {errors.whatsapp.message}
                       </p>
                     ) : null}

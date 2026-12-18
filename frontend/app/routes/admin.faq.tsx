@@ -8,6 +8,8 @@ import {
 import type { FaqItem } from "~/lib/wp-api";
 import { AdminLayout } from "~/components/admin/admin-layout";
 import { Button } from "~/components/ui/button";
+import { ConfirmDialog } from "~/components/ui/confirm-dialog";
+import { useToast } from "~/components/ui/toast";
 
 export function meta() {
   return [{ title: "Kelola FAQ | Admin Amanah Selaras Karya" }];
@@ -22,6 +24,7 @@ const FAQ_CATEGORIES = [
 ];
 
 export default function AdminFaqPage() {
+  const { toast } = useToast();
   const [items, setItems] = useState<FaqItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [question, setQuestion] = useState("");
@@ -29,6 +32,8 @@ export default function AdminFaqPage() {
   const [category, setCategory] = useState("Alur Transaksi");
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<FaqItem | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const loadFaqs = async () => {
     setLoading(true);
@@ -55,17 +60,23 @@ export default function AdminFaqPage() {
     setSaving(false);
     if (res.error || !res.data) {
       setNotice(res.error || "Gagal menambah FAQ.");
+      toast(res.error || "Gagal menambah FAQ.", "error");
       return;
     }
     setItems((prev) => [...prev, res.data!]);
+    toast("FAQ baru berhasil disimpan.", "success");
     setQuestion("");
     setAnswer("");
   };
 
-  const handleDelete = async (id: number) => {
-    if (!window.confirm("Hapus pertanyaan FAQ ini?")) return;
-    await adminDeleteFaq(id);
-    setItems((prev) => prev.filter((item) => item.id !== id));
+  const handleConfirmDelete = async () => {
+    if (!pendingDelete) return;
+    setDeleting(true);
+    await adminDeleteFaq(pendingDelete.id);
+    setDeleting(false);
+    setItems((prev) => prev.filter((item) => item.id !== pendingDelete.id));
+    toast("FAQ telah dihapus.", "success");
+    setPendingDelete(null);
   };
 
   return (
@@ -183,7 +194,7 @@ export default function AdminFaqPage() {
                   </div>
                   <button
                     type="button"
-                    onClick={() => void handleDelete(item.id)}
+                    onClick={() => setPendingDelete(item)}
                     aria-label={`Hapus FAQ ${item.question}`}
                     className="inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center rounded text-crimson hover:bg-surface"
                   >
@@ -195,6 +206,17 @@ export default function AdminFaqPage() {
           </div>
         </div>
       </div>
+
+      <ConfirmDialog
+        open={Boolean(pendingDelete)}
+        onOpenChange={(open) => {
+          if (!open) setPendingDelete(null);
+        }}
+        title="Hapus FAQ?"
+        description={`Pertanyaan "${pendingDelete?.question || ""}" akan dihapus dari halaman FAQ & Kontak.`}
+        loading={deleting}
+        onConfirm={handleConfirmDelete}
+      />
     </AdminLayout>
   );
 }

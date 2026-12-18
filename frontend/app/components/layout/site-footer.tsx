@@ -4,7 +4,7 @@ import type { BusinessSettings } from "~/lib/wp-api";
 export function SiteFooter({ settings }: { settings: BusinessSettings }) {
   return (
     <footer className="border-t border-seafoam/30 bg-petrol-dark text-canvas">
-      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-6xl px-4 pb-20 pt-10 sm:px-6 sm:pb-16 lg:px-8">
         <div className="flex flex-col justify-between gap-8 md:flex-row md:items-start">
           <div className="max-w-sm space-y-2">
             <p className="font-serif text-lg font-semibold text-canvas">

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Link, NavLink, useNavigate } from "react-router";
+import { Link, NavLink, useNavigate, useOutletContext } from "react-router";
+import type { BusinessSettings } from "~/lib/wp-api";
 import {
   BookOpen,
   Building2,
@@ -42,6 +43,9 @@ export function AdminLayout({
   children: React.ReactNode;
 }) {
   const navigate = useNavigate();
+  const outletCtx = useOutletContext<{ settings?: BusinessSettings } | null>();
+  const resolvedLogo =
+    outletCtx?.settings?.logoUrl?.trim() || "/images/logo-ask.png";
   const [user, setUser] = useState<AdminUser | null>(null);
   const [ready, setReady] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -76,10 +80,11 @@ export function AdminLayout({
       <div className="flex items-center gap-3 border-b border-seafoam/30 px-5 py-5">
         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-canvas p-1">
           <img
-            src="/images/logo-ask.png"
+            src={resolvedLogo}
             alt="Logo ASK"
             width={28}
             height={28}
+            referrerPolicy="no-referrer"
             className="h-7 w-7 object-contain"
           />
         </div>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate, useOutletContext } from "react-router";
+import { useNavigate, useOutletContext, useRevalidator } from "react-router";
 import {
   CheckCircle2,
   ExternalLink,
@@ -23,6 +23,7 @@ import {
 import { buildWhatsAppUrl } from "~/lib/utils";
 import { AdminLayout } from "~/components/admin/admin-layout";
 import { Button } from "~/components/ui/button";
+import { useToast } from "~/components/ui/toast";
 
 export function meta() {
   return [{ title: "Pengaturan Kontak & Identitas | Admin Amanah Selaras Karya" }];
@@ -30,6 +31,8 @@ export function meta() {
 
 export default function AdminSettingsPage() {
   const navigate = useNavigate();
+  const revalidator = useRevalidator();
+  const { toast } = useToast();
   const { settings } = useOutletContext<{ settings: BusinessSettings }>();
   const [form, setForm] = useState<BusinessSettings>({
     ...settings,
@@ -76,9 +79,12 @@ export default function AdminSettingsPage() {
     setSaving(false);
     if (res.error) {
       setError(res.error);
+      toast(res.error, "error");
       return;
     }
     setSavedMsg("Pengaturan kontak dan identitas berhasil disimpan.");
+    toast("Pengaturan kontak & identitas berhasil disimpan.", "success");
+    revalidator.revalidate();
   };
 
   const handleLogout = async () => {

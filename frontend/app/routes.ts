@@ -10,6 +10,7 @@ export default [
   route("faq", "routes/faq.tsx"),
   route("artikel", "routes/artikel.tsx"),
   route("artikel/:slug", "routes/artikel.$slug.tsx"),
+  route("sitemap.xml", "routes/sitemap[.]xml.tsx"),
   route("admin/login", "routes/admin.login.tsx"),
   route("admin", "routes/admin._index.tsx"),
   route("admin/properti/:id", "routes/admin.properti.$id.tsx"),

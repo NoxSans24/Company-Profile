@@ -63,7 +63,7 @@ export function FloatingActions({ settings }: { settings: BusinessSettings }) {
   return (
     <>
       {/* Left: WhatsApp Quick Popup & Trigger */}
-      <div className="fixed bottom-5 left-5 z-50 flex flex-col items-start gap-3">
+      <div className="fixed bottom-4 left-4 z-50 flex flex-col items-start gap-2.5 sm:bottom-5 sm:left-5">
         <AnimatePresence>
         {waOpen ? (
           <motion.div
@@ -182,7 +182,7 @@ export function FloatingActions({ settings }: { settings: BusinessSettings }) {
           aria-label="Buka konsultasi WhatsApp"
           whileHover={{ scale: 1.04 }}
           whileTap={{ scale: 0.97 }}
-          className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#1E7A52] px-4 text-sm font-semibold text-white shadow-lg transition-colors hover:bg-[#176242]"
+          className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#1E7A52] px-3.5 text-sm font-semibold text-white shadow-lg transition-colors hover:bg-[#176242] sm:min-h-12 sm:px-4"
         >
           <MessageCircle aria-hidden="true" className="h-5 w-5" />
           <span className="hidden sm:inline">WhatsApp</span>
@@ -190,7 +190,7 @@ export function FloatingActions({ settings }: { settings: BusinessSettings }) {
       </div>
 
       {/* Right: Scroll-to-Top Popup Button */}
-      <div className="fixed bottom-5 right-5 z-50">
+      <div className="fixed bottom-4 right-4 z-50 sm:bottom-5 sm:right-5">
         <AnimatePresence>
           {showTop ? (
             <motion.button

@@ -240,11 +240,33 @@ function ask_admin_login(WP_REST_Request $request): WP_REST_Response {
     ], 200);
 }
 
-function ask_admin_logout(): WP_REST_Response {
+function ask_admin_logout(WP_REST_Request $request): WP_REST_Response {
     $uid = get_current_user_id();
     if ($uid > 0) {
-        delete_user_meta($uid, '_ask_api_token_hash');
-        delete_user_meta($uid, '_ask_api_token_exp');
+        $token = ask_extract_bearer_token($request);
+        $hash = $token !== '' ? hash('sha256', $token) : '';
+
+        $legacy_hash = (string) get_user_meta($uid, '_ask_api_token_hash', true);
+        if ($hash === '' || hash_equals($legacy_hash, $hash)) {
+            delete_user_meta($uid, '_ask_api_token_hash');
+            delete_user_meta($uid, '_ask_api_token_exp');
+        }
+
+        $tokens = get_user_meta($uid, '_ask_api_tokens', true);
+        if (is_array($tokens)) {
+            $now = time();
+            $tokens = array_filter($tokens, fn($exp) => (int) $exp >= $now);
+            if ($hash !== '') {
+                unset($tokens[$hash]);
+            } else {
+                $tokens = [];
+            }
+            if (empty($tokens)) {
+                delete_user_meta($uid, '_ask_api_tokens');
+            } else {
+                update_user_meta($uid, '_ask_api_tokens', $tokens);
+            }
+        }
     }
     return new WP_REST_Response(['ok' => true], 200);
 }

@@ -27,6 +27,7 @@ import {
 import { surveiSchema, type SurveiFormValues } from "~/lib/validation";
 import { buildWhatsAppUrl } from "~/lib/utils";
 import { Button } from "~/components/ui/button";
+import { useToast } from "~/components/ui/toast";
 import { Reveal } from "~/components/ui/reveal";
 import { PropertyCard } from "~/components/property-card";
 import {
@@ -36,13 +37,19 @@ import {
 } from "~/components/ui-states";
 
 export function meta() {
+  const title = "Amanah Selaras Karya | Broker & Jasa Properti Terpercaya";
+  const desc =
+    "Jasa jual, beli, sewa, dan perantara properti untuk rumah, tanah kavling, ruko, apartemen, dan properti komersial dengan transaksi transparan.";
   return [
-    { title: "Amanah Selaras Karya | Broker & Jasa Properti Terpercaya" },
-    {
-      name: "description",
-      content:
-        "Jasa jual, beli, sewa, dan perantara properti untuk rumah, tanah kavling, ruko, apartemen, dan properti komersial dengan transaksi transparan.",
-    },
+    { title },
+    { name: "description", content: desc },
+    { property: "og:type", content: "website" },
+    { property: "og:title", content: title },
+    { property: "og:description", content: desc },
+    { property: "og:image", content: "/images/hero-villa.jpg" },
+    { name: "twitter:card", content: "summary_large_image" },
+    { name: "twitter:title", content: title },
+    { name: "twitter:description", content: desc },
   ];
 }
 
@@ -79,6 +86,7 @@ const HIGHLIGHTS = [
 ];
 
 export default function HomePage() {
+  const { toast } = useToast();
   const { result } = useLoaderData<typeof loader>();
   const { settings } = useOutletContext<{ settings: BusinessSettings }>();
   const navigation = useNavigation();
@@ -134,23 +142,54 @@ export default function HomePage() {
       website: values.website,
     });
     if (res.error || !res.data?.ok) {
+      const msg =
+        res.error ||
+        "Permintaan belum dapat dikirim. Silakan coba lagi atau hubungi via WhatsApp.";
       setVisitState({
         status: "error",
-        message:
-          res.error ||
-          "Permintaan belum dapat dikirim. Silakan coba lagi atau hubungi via WhatsApp.",
+        message: msg,
       });
+      toast(msg, "error");
       return;
     }
     setVisitState({ status: "success", message: res.data.message });
+    toast("Permintaan kunjungan privat berhasil dikirim.", "success");
     reset();
   };
 
   const activeListingCount =
     result.data && !result.data.isDummy ? result.data.total : null;
 
+  // Prioritize featuredPropertyId from Admin Content settings, then unggulan items.
+  const featuredId = settings.siteContent?.featuredPropertyId?.trim() || "";
+  const sortedHomeItems = result.data?.items
+    ? [...result.data.items].sort((a, b) => {
+        if (featuredId) {
+          if (String(a.id) === featuredId) return -1;
+          if (String(b.id) === featuredId) return 1;
+        }
+        if (a.unggulan !== b.unggulan) return a.unggulan ? -1 : 1;
+        return 0;
+      })
+    : [];
+
+  const orgJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "RealEstateAgent",
+    name: "Amanah Selaras Karya",
+    description: heroSubtitle,
+    ...(settings.email ? { email: settings.email } : {}),
+    ...(settings.whatsappNumber ? { telephone: `+${settings.whatsappNumber}` } : {}),
+    ...(settings.address ? { address: settings.address } : {}),
+    ...(settings.officeHours ? { openingHours: settings.officeHours } : {}),
+  };
+
   return (
     <div className="pb-16">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }}
+      />
       {/* Hero Section */}
       <section className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 lg:px-8">
         <div className="relative overflow-hidden rounded-xl bg-petrol px-6 py-12 text-canvas sm:px-10 lg:px-14 lg:py-20">
@@ -483,7 +522,7 @@ export default function HomePage() {
               </p>
             ) : null}
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {result.data.items.map((item, idx) => (
+              {sortedHomeItems.map((item, idx) => (
                 <Reveal key={item.id} delay={idx * 0.04}>
                   <PropertyCard property={item} />
                 </Reveal>

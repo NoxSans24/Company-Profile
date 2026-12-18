@@ -14,8 +14,9 @@ const NAV_ITEMS = [
   { to: "/kontak", label: "FAQ & Kontak" },
 ];
 
-export function SiteHeader() {
+export function SiteHeader({ logoUrl }: { logoUrl?: string }) {
   const [open, setOpen] = useState(false);
+  const resolvedLogo = logoUrl?.trim() || "/images/logo-ask.png";
 
   return (
     <header className="sticky top-0 z-40 border-b border-seafoam/40 bg-canvas/95 backdrop-blur-sm">
@@ -25,10 +26,11 @@ export function SiteHeader() {
           className="flex min-h-11 items-center gap-2.5 text-petrol"
         >
           <img
-            src="/images/logo-ask.png"
+            src={resolvedLogo}
             alt="Logo Amanah Selaras Karya"
             width={34}
             height={34}
+            referrerPolicy="no-referrer"
             className="h-8 w-8 shrink-0 object-contain"
           />
           <span className="font-serif text-base font-semibold tracking-wide sm:text-lg">

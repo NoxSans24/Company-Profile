@@ -20,6 +20,8 @@ import {
 import { formatRupiah } from "~/lib/utils";
 import { AdminLayout } from "~/components/admin/admin-layout";
 import { Button } from "~/components/ui/button";
+import { ConfirmDialog } from "~/components/ui/confirm-dialog";
+import { useToast } from "~/components/ui/toast";
 
 export function meta() {
   return [{ title: "Editor Properti | Admin Amanah Selaras Karya" }];
@@ -39,7 +41,9 @@ const PRESET_FACILITIES = [
 export default function AdminEditPropertyPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { toast } = useToast();
   const isNew = !id || id === "baru";
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
 
   const [title, setTitle] = useState("");
   const [lokasi, setLokasi] = useState("");
@@ -249,27 +253,28 @@ export default function AdminEditPropertyPage() {
 
     if (res.error) {
       setNotice(res.error);
+      toast(res.error, "error");
       return;
     }
+    toast(
+      isNew ? "Properti baru berhasil ditambahkan." : "Perubahan properti disimpan.",
+      "success"
+    );
     navigate("/admin");
   };
 
   const handleDeleteUnit = async () => {
     if (isNew || !id) return;
-    if (
-      !window.confirm(
-        `Hapus properti "${title || `ID ${id}`}" dari katalog? Tindakan ini memindahkan unit ke tempat sampah WordPress.`
-      )
-    ) {
-      return;
-    }
     setDeleting(true);
     const res = await adminDeleteProperty(Number(id));
     setDeleting(false);
+    setConfirmDeleteOpen(false);
     if (res.error) {
       setNotice(res.error);
+      toast(res.error, "error");
       return;
     }
+    toast(`Properti "${title || `ID ${id}`}" telah dihapus.`, "success");
     navigate("/admin");
   };
 
@@ -1016,7 +1021,7 @@ export default function AdminEditPropertyPage() {
                     type="button"
                     variant="outline"
                     disabled={deleting}
-                    onClick={() => void handleDeleteUnit()}
+                    onClick={() => setConfirmDeleteOpen(true)}
                     className="w-full border-crimson/50 text-crimson hover:bg-crimson/10"
                   >
                     <Trash2 aria-hidden="true" className="h-4 w-4" />
@@ -1028,6 +1033,15 @@ export default function AdminEditPropertyPage() {
           </section>
         </aside>
       </form>
+
+      <ConfirmDialog
+        open={confirmDeleteOpen}
+        onOpenChange={setConfirmDeleteOpen}
+        title="Hapus Properti?"
+        description={`Properti "${title || `ID ${id}`}" akan dipindahkan ke tempat sampah WordPress dan tidak lagi tampil di katalog publik.`}
+        loading={deleting}
+        onConfirm={handleDeleteUnit}
+      />
     </AdminLayout>
   );
 }

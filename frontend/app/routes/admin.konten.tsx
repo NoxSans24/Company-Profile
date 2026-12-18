@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router";
+import { Link, useRevalidator } from "react-router";
 import {
   CheckCircle2,
   ExternalLink,
@@ -22,6 +22,7 @@ import {
 import { getWpBaseUrl, type PropertyItem } from "~/lib/wp-api";
 import { AdminLayout } from "~/components/admin/admin-layout";
 import { Button } from "~/components/ui/button";
+import { useToast } from "~/components/ui/toast";
 
 export function meta() {
   return [{ title: "Editor Konten Web | Admin Amanah Selaras Karya" }];
@@ -53,6 +54,8 @@ const TABS: { key: SectionTab; label: string; keywords: string }[] = [
 ];
 
 export default function AdminContentPage() {
+  const revalidator = useRevalidator();
+  const { toast } = useToast();
   const [activeTab, setActiveTab] = useState<SectionTab>("hero");
   const [searchQuery, setSearchQuery] = useState("");
   const [content, setContent] = useState<SiteContentData>(DEFAULT_SITE_CONTENT);
@@ -147,9 +150,12 @@ export default function AdminContentPage() {
     setSaving(false);
     if (res.error) {
       setError(res.error);
+      toast(res.error, "error");
       return;
     }
     setSavedMsg("Perubahan konten website berhasil disimpan.");
+    toast("Konten website berhasil disimpan & disinkronkan.", "success");
+    revalidator.revalidate();
     setLastSavedAt(
       new Date().toLocaleTimeString("id-ID", {
         hour: "2-digit",

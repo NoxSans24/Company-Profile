@@ -4,7 +4,7 @@ const phoneRegex = /^[0-9+\-\s]{9,20}$/;
 
 export const titipJualSchema = z.object({
   tujuan: z.enum(["jual", "sewa"], {
-    required_error: "Pilih tujuan jual atau sewa.",
+    error: "Pilih tujuan jual atau sewa.",
   }),
   tipe: z.string().min(1, "Pilih tipe properti."),
   lokasi: z
@@ -23,9 +23,7 @@ export const titipJualSchema = z.object({
     .regex(phoneRegex, "Masukkan nomor WhatsApp yang valid (9-20 digit)."),
   catatan: z.string().max(1000, "Catatan maksimal 1000 karakter.").optional(),
   persetujuan: z.literal(true, {
-    errorMap: () => ({
-      message: "Centang persetujuan agar tim kami dapat menghubungi Anda.",
-    }),
+    error: "Centang persetujuan agar tim kami dapat menghubungi Anda.",
   }),
   website: z.string().optional(),
 });
@@ -44,9 +42,7 @@ export const surveiSchema = z.object({
     .regex(phoneRegex, "Masukkan nomor WhatsApp yang valid (9-20 digit)."),
   catatan: z.string().max(1000, "Catatan maksimal 1000 karakter.").optional(),
   persetujuan: z.literal(true, {
-    errorMap: () => ({
-      message: "Centang persetujuan agar tim kami dapat menghubungi Anda.",
-    }),
+    error: "Centang persetujuan agar tim kami dapat menghubungi Anda.",
   }),
   website: z.string().optional(),
 });

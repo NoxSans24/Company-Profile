@@ -20,13 +20,18 @@ import {
 } from "~/components/ui-states";
 
 export function meta() {
+  const title = "Katalog Properti Dijual & Disewa | Amanah Selaras Karya";
+  const desc =
+    "Telusuri daftar properti dijual dan disewa dari Amanah Selaras Karya dengan filter lokasi, tipe, harga, luas tanah/bangunan, dan jumlah kamar.";
   return [
-    { title: "Katalog Properti Dijual & Disewa | Amanah Selaras Karya" },
-    {
-      name: "description",
-      content:
-        "Telusuri daftar properti dijual dan disewa dari Amanah Selaras Karya dengan filter lokasi, tipe, harga, luas tanah/bangunan, dan jumlah kamar.",
-    },
+    { title },
+    { name: "description", content: desc },
+    { property: "og:type", content: "website" },
+    { property: "og:title", content: title },
+    { property: "og:description", content: desc },
+    { name: "twitter:card", content: "summary_large_image" },
+    { name: "twitter:title", content: title },
+    { name: "twitter:description", content: desc },
   ];
 }
 
@@ -264,6 +269,7 @@ export default function KatalogPage() {
     const next = new URLSearchParams(params);
     if (nextSort) next.set("sort", nextSort);
     else next.delete("sort");
+    next.delete("page");
     setSearchParams(next);
   };
 
@@ -271,7 +277,16 @@ export default function KatalogPage() {
     const next = new URLSearchParams(params);
     if (nextTujuan) next.set("tujuan", nextTujuan);
     else next.delete("tujuan");
+    next.delete("page");
     setSearchParams(next);
+  };
+
+  const handlePageChange = (nextPage: number) => {
+    const next = new URLSearchParams(params);
+    if (nextPage > 1) next.set("page", String(nextPage));
+    else next.delete("page");
+    setSearchParams(next);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   return (
@@ -450,6 +465,58 @@ export default function KatalogPage() {
                     <PropertyCard key={item.id} property={item} />
                   ))}
                 </div>
+
+                {/* Pagination Controls */}
+                {result.data.totalPages > 1 ? (
+                  <nav
+                    aria-label="Navigasi halaman katalog"
+                    className="flex flex-wrap items-center justify-between gap-3 border-t border-seafoam/40 pt-6"
+                  >
+                    <p className="text-xs font-medium text-petrol-muted">
+                      Halaman {result.data.page} dari {result.data.totalPages}
+                    </p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={result.data.page <= 1}
+                        onClick={() => handlePageChange(result.data!.page - 1)}
+                      >
+                        Sebelumnya
+                      </Button>
+                      {Array.from(
+                        { length: result.data.totalPages },
+                        (_, i) => i + 1
+                      ).map((pageNum) => (
+                        <button
+                          key={pageNum}
+                          type="button"
+                          aria-current={
+                            pageNum === result.data!.page ? "page" : undefined
+                          }
+                          onClick={() => handlePageChange(pageNum)}
+                          className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded text-xs font-semibold transition-colors ${
+                            pageNum === result.data!.page
+                              ? "bg-petrol text-white"
+                              : "border border-seafoam/60 bg-surface text-petrol hover:bg-seafoam-soft"
+                          }`}
+                        >
+                          {pageNum}
+                        </button>
+                      ))}
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={result.data.page >= result.data.totalPages}
+                        onClick={() => handlePageChange(result.data!.page + 1)}
+                      >
+                        Berikutnya
+                      </Button>
+                    </div>
+                  </nav>
+                ) : null}
               </div>
             )}
           </div>

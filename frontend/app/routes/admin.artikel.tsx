@@ -16,6 +16,8 @@ import {
 import type { ArticleItem } from "~/lib/wp-api";
 import { AdminLayout } from "~/components/admin/admin-layout";
 import { Button } from "~/components/ui/button";
+import { ConfirmDialog } from "~/components/ui/confirm-dialog";
+import { useToast } from "~/components/ui/toast";
 
 export function meta() {
   return [{ title: "Kelola Artikel | Admin Amanah Selaras Karya" }];
@@ -30,6 +32,7 @@ const ARTICLE_CATEGORIES = [
 ];
 
 export default function AdminArtikelPage() {
+  const { toast } = useToast();
   const [items, setItems] = useState<ArticleItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -41,6 +44,8 @@ export default function AdminArtikelPage() {
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<ArticleItem | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const loadArticles = async () => {
     setLoading(true);
@@ -106,23 +111,30 @@ export default function AdminArtikelPage() {
     setSaving(false);
     if (res.error || !res.data) {
       setNotice(res.error || "Gagal menyimpan artikel.");
+      toast(res.error || "Gagal menyimpan artikel.", "error");
       return;
     }
     if (editingId) {
       setItems((prev) =>
         prev.map((a) => (a.id === editingId ? res.data! : a))
       );
+      toast("Perubahan artikel berhasil disimpan.", "success");
     } else {
       setItems((prev) => [res.data!, ...prev]);
+      toast("Artikel baru berhasil dipublikasikan.", "success");
     }
     resetForm();
   };
 
-  const handleDelete = async (id: number, artTitle: string) => {
-    if (!window.confirm(`Hapus artikel "${artTitle}"?`)) return;
-    await adminDeleteArticle(id);
-    setItems((prev) => prev.filter((a) => a.id !== id));
-    if (editingId === id) resetForm();
+  const handleConfirmDelete = async () => {
+    if (!pendingDelete) return;
+    setDeleting(true);
+    await adminDeleteArticle(pendingDelete.id);
+    setDeleting(false);
+    setItems((prev) => prev.filter((a) => a.id !== pendingDelete.id));
+    if (editingId === pendingDelete.id) resetForm();
+    toast(`Artikel "${pendingDelete.title}" telah dihapus.`, "success");
+    setPendingDelete(null);
   };
 
   return (
@@ -340,7 +352,7 @@ export default function AdminArtikelPage() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => void handleDelete(item.id, item.title)}
+                      onClick={() => setPendingDelete(item)}
                       aria-label={`Hapus artikel ${item.title}`}
                       className="inline-flex min-h-10 min-w-10 items-center justify-center rounded text-crimson hover:bg-surface"
                     >
@@ -353,6 +365,17 @@ export default function AdminArtikelPage() {
           </div>
         </div>
       </div>
+
+      <ConfirmDialog
+        open={Boolean(pendingDelete)}
+        onOpenChange={(open) => {
+          if (!open) setPendingDelete(null);
+        }}
+        title="Hapus Artikel?"
+        description={`Artikel "${pendingDelete?.title || ""}" akan dipindahkan ke tempat sampah WordPress.`}
+        loading={deleting}
+        onConfirm={handleConfirmDelete}
+      />
     </AdminLayout>
   );
 }

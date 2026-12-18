@@ -5,13 +5,18 @@ import { fetchArticles } from "~/lib/wp-api";
 import { Reveal } from "~/components/ui/reveal";
 
 export function meta() {
+  const title = "Artikel & Panduan Properti | Amanah Selaras Karya";
+  const desc =
+    "Tips membeli rumah, panduan pengajuan KPR, dan wawasan legalitas properti dari Amanah Selaras Karya.";
   return [
-    { title: "Artikel & Panduan Properti | Amanah Selaras Karya" },
-    {
-      name: "description",
-      content:
-        "Tips membeli rumah, panduan pengajuan KPR, dan wawasan legalitas properti dari Amanah Selaras Karya.",
-    },
+    { title },
+    { name: "description", content: desc },
+    { property: "og:type", content: "website" },
+    { property: "og:title", content: title },
+    { property: "og:description", content: desc },
+    { name: "twitter:card", content: "summary_large_image" },
+    { name: "twitter:title", content: title },
+    { name: "twitter:description", content: desc },
   ];
 }
 

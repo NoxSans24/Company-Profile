@@ -25,15 +25,21 @@ import {
   AccordionTrigger,
 } from "~/components/ui/accordion";
 import { Button } from "~/components/ui/button";
+import { useToast } from "~/components/ui/toast";
 
 export function meta() {
+  const title = "FAQ & Kontak | Amanah Selaras Karya";
+  const desc =
+    "Pertanyaan umum seputar alur transaksi, survei, legalitas, KPR, serta saluran kontak resmi Amanah Selaras Karya.";
   return [
-    { title: "FAQ & Kontak | Amanah Selaras Karya" },
-    {
-      name: "description",
-      content:
-        "Pertanyaan umum seputar alur transaksi, survei, legalitas, KPR, serta saluran kontak resmi Amanah Selaras Karya.",
-    },
+    { title },
+    { name: "description", content: desc },
+    { property: "og:type", content: "website" },
+    { property: "og:title", content: title },
+    { property: "og:description", content: desc },
+    { name: "twitter:card", content: "summary" },
+    { name: "twitter:title", content: title },
+    { name: "twitter:description", content: desc },
   ];
 }
 
@@ -79,6 +85,7 @@ export async function loader() {
 }
 
 export default function KontakFaqPage() {
+  const { toast } = useToast();
   const { faqItems } = useLoaderData<typeof loader>();
   const { settings } = useOutletContext<{ settings: BusinessSettings }>();
   const [activeCategory, setActiveCategory] = useState("Semua");
@@ -131,18 +138,35 @@ export default function KontakFaqPage() {
       website: values.website,
     });
     if (res.error || !res.data?.ok) {
-      setSubmitState({
-        status: "error",
-        message: res.error || "Pesan gagal dikirim. Silakan coba lagi.",
-      });
+      const msg = res.error || "Pesan gagal dikirim. Silakan coba lagi.";
+      setSubmitState({ status: "error", message: msg });
+      toast(msg, "error");
       return;
     }
     setSubmitState({ status: "success", message: res.data.message });
+    toast("Pesan konsultasi berhasil dikirim.", "success");
     reset();
+  };
+
+  const faqJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqItems.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.answer,
+      },
+    })),
   };
 
   return (
     <div className="pb-16">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+      />
       <section className="border-b border-seafoam/40 bg-canvas">
         <div className="mx-auto flex max-w-6xl flex-col justify-between gap-4 px-4 py-10 sm:px-6 lg:flex-row lg:items-end lg:px-8">
           <div>
@@ -214,7 +238,7 @@ export default function KontakFaqPage() {
                 </p>
                 <a
                   href={`mailto:${settings.email}`}
-                  className="mt-2 block text-sm font-medium text-petrol hover:underline"
+                  className="mt-2 block break-all text-sm font-medium text-petrol hover:underline"
                 >
                   {settings.email}
                 </a>
@@ -313,11 +337,13 @@ export default function KontakFaqPage() {
                     <input
                       id="kt-nama"
                       type="text"
+                      aria-invalid={Boolean(errors.nama)}
+                      aria-describedby={errors.nama ? "kt-nama-err" : undefined}
                       {...register("nama")}
                       className="min-h-11 w-full rounded border border-seafoam/60 bg-canvas px-3.5 text-sm text-petrol"
                     />
                     {errors.nama ? (
-                      <p className="mt-1 text-xs text-crimson">
+                      <p id="kt-nama-err" className="mt-1 text-xs text-crimson">
                         {errors.nama.message}
                       </p>
                     ) : null}
@@ -334,11 +360,13 @@ export default function KontakFaqPage() {
                       id="kt-wa"
                       type="tel"
                       placeholder="0812xxxxxxxx"
+                      aria-invalid={Boolean(errors.whatsapp)}
+                      aria-describedby={errors.whatsapp ? "kt-wa-err" : undefined}
                       {...register("whatsapp")}
                       className="min-h-11 w-full rounded border border-seafoam/60 bg-canvas px-3.5 text-sm text-petrol"
                     />
                     {errors.whatsapp ? (
-                      <p className="mt-1 text-xs text-crimson">
+                      <p id="kt-wa-err" className="mt-1 text-xs text-crimson">
                         {errors.whatsapp.message}
                       </p>
                     ) : null}

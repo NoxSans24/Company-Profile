@@ -32,24 +32,35 @@ import { PropertyCard } from "~/components/property-card";
 import { surveiSchema, type SurveiFormValues } from "~/lib/validation";
 import {
   buildWhatsAppUrl,
+  calculateKprMonthly,
   formatRupiah,
   propertyTypeLabel,
+  sanitizeRichHtml,
 } from "~/lib/utils";
 import { Button } from "~/components/ui/button";
+import { useToast } from "~/components/ui/toast";
 import { ErrorState } from "~/components/ui-states";
 
 export function meta({ data }: Route.MetaArgs) {
-  const title = data?.result?.data?.title
-    ? `${data.result.data.title} | Amanah Selaras Karya`
+  const prop = data?.result?.data;
+  const title = prop?.title
+    ? `${prop.title} | Amanah Selaras Karya`
     : "Detail Properti | Amanah Selaras Karya";
+  const desc =
+    prop?.excerpt ||
+    "Informasi lengkap properti dijual dan disewa dari Amanah Selaras Karya.";
+  const image = prop?.gallery?.[0]?.url || "/images/hero-villa.jpg";
   return [
     { title },
-    {
-      name: "description",
-      content:
-        data?.result?.data?.excerpt ||
-        "Informasi lengkap properti dijual dan disewa dari Amanah Selaras Karya.",
-    },
+    { name: "description", content: desc },
+    { property: "og:type", content: "website" },
+    { property: "og:title", content: title },
+    { property: "og:description", content: desc },
+    { property: "og:image", content: image },
+    { name: "twitter:card", content: "summary_large_image" },
+    { name: "twitter:title", content: title },
+    { name: "twitter:description", content: desc },
+    { name: "twitter:image", content: image },
   ];
 }
 
@@ -65,6 +76,7 @@ export async function loader({ params }: Route.LoaderArgs) {
 }
 
 export default function PropertyDetailPage() {
+  const { toast } = useToast();
   const { result, related, slug } = useLoaderData<typeof loader>();
   const { settings } = useOutletContext<{ settings: BusinessSettings }>();
   const revalidator = useRevalidator();
@@ -113,20 +125,30 @@ export default function PropertyDetailPage() {
     property.enableKpr !== false &&
     property.tujuan !== "sewa" &&
     priceValue > 0;
-  const dpAmount = Math.round((priceValue * dpPercent) / 100);
-  const loanPrincipal = Math.max(0, priceValue - dpAmount);
-  const monthlyRate = interestRate / 100 / 12;
-  const totalMonths = tenorYears * 12;
-  const estimatedMonthly =
-    showKprSim && loanPrincipal > 0 && totalMonths > 0
-      ? monthlyRate > 0
-        ? Math.round(
-            (loanPrincipal *
-              (monthlyRate * Math.pow(1 + monthlyRate, totalMonths))) /
-              (Math.pow(1 + monthlyRate, totalMonths) - 1)
-          )
-        : Math.round(loanPrincipal / totalMonths)
-      : 0;
+  const { dpAmount, loanPrincipal, estimatedMonthly } = showKprSim
+    ? calculateKprMonthly(priceValue, dpPercent, tenorYears, interestRate)
+    : { dpAmount: 0, loanPrincipal: 0, estimatedMonthly: 0 };
+
+  const listingJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "RealEstateListing",
+    name: property.title,
+    description: property.excerpt || property.kondisi || property.title,
+    ...(property.gallery[0]?.url ? { image: property.gallery.map((g) => g.url) } : {}),
+    ...(property.harga
+      ? {
+          offers: {
+            "@type": "Offer",
+            price: property.harga,
+            priceCurrency: "IDR",
+            availability:
+              property.status === "terjual" || property.status === "tersewa"
+                ? "https://schema.org/SoldOut"
+                : "https://schema.org/InStock",
+          },
+        }
+      : {}),
+  };
 
   const waMessage = `Halo Amanah Selaras Karya, saya tertarik dengan properti "${property.title}" (${property.lokasi || slug}). Mohon informasi lebih lanjut dan jadwal survei.`;
   const waUrl = buildWhatsAppUrl(settings.whatsappNumber, waMessage);
@@ -137,13 +159,25 @@ export default function PropertyDetailPage() {
       : `Halo Amanah Selaras Karya, saya ingin berkonsultasi mengenai proses KPR untuk properti "${property.title}".`
   );
 
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Beranda", item: "/" },
+      { "@type": "ListItem", position: 2, name: "Katalog", item: "/katalog" },
+      { "@type": "ListItem", position: 3, name: property.title },
+    ],
+  };
+
   const handleCopyLink = async () => {
     try {
       await navigator.clipboard.writeText(window.location.href);
       setCopied(true);
+      toast("Tautan properti berhasil disalin.", "success");
       setTimeout(() => setCopied(false), 2000);
     } catch {
       setCopied(false);
+      toast("Gagal menyalin tautan.", "error");
     }
   };
 
@@ -172,12 +206,14 @@ export default function PropertyDetailPage() {
     });
 
     if (res.error || !res.data?.ok) {
+      const msg =
+        res.error ||
+        "Permintaan gagal dikirim. Silakan coba lagi atau hubungi langsung via WhatsApp.";
       setSubmitState({
         status: "error",
-        message:
-          res.error ||
-          "Permintaan gagal dikirim. Silakan coba lagi atau hubungi langsung via WhatsApp.",
+        message: msg,
       });
+      toast(msg, "error");
       return;
     }
 
@@ -185,11 +221,20 @@ export default function PropertyDetailPage() {
       status: "success",
       message: res.data.message,
     });
+    toast("Permintaan jadwal survei berhasil dikirim.", "success");
     reset();
   };
 
   return (
     <div className="pb-16">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(listingJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
       {/* Breadcrumb & Header */}
       <section className="border-b border-seafoam/40 bg-canvas">
         <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
@@ -460,7 +505,9 @@ export default function PropertyDetailPage() {
               {property.description ? (
                 <div
                   className="prose prose-sm mt-3 max-w-none text-petrol-muted"
-                  dangerouslySetInnerHTML={{ __html: property.description }}
+                  dangerouslySetInnerHTML={{
+                    __html: sanitizeRichHtml(property.description),
+                  }}
                 />
               ) : (
                 <p className="mt-3 text-sm text-petrol-muted">
@@ -758,11 +805,13 @@ export default function PropertyDetailPage() {
                       <input
                         id="survei-nama"
                         type="text"
+                        aria-invalid={Boolean(errors.nama)}
+                        aria-describedby={errors.nama ? "survei-nama-err" : undefined}
                         {...register("nama")}
                         className="min-h-11 w-full rounded border border-seafoam/60 bg-canvas px-3 text-sm text-petrol"
                       />
                       {errors.nama ? (
-                        <p className="mt-1 text-xs text-crimson">
+                        <p id="survei-nama-err" className="mt-1 text-xs text-crimson">
                           {errors.nama.message}
                         </p>
                       ) : null}
@@ -779,11 +828,13 @@ export default function PropertyDetailPage() {
                         id="survei-wa"
                         type="tel"
                         placeholder="0812xxxxxxxx"
+                        aria-invalid={Boolean(errors.whatsapp)}
+                        aria-describedby={errors.whatsapp ? "survei-wa-err" : undefined}
                         {...register("whatsapp")}
                         className="min-h-11 w-full rounded border border-seafoam/60 bg-canvas px-3 text-sm text-petrol"
                       />
                       {errors.whatsapp ? (
-                        <p className="mt-1 text-xs text-crimson">
+                        <p id="survei-wa-err" className="mt-1 text-xs text-crimson">
                           {errors.whatsapp.message}
                         </p>
                       ) : null}
