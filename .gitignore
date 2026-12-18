@@ -1,0 +1,8 @@
+node_modules/
+frontend/build/
+frontend/.react-router/
+frontend/.env
+.playwright-mcp/
+*.log
+.DS_Store
+Thumbs.db

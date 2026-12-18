@@ -1,0 +1,119 @@
+<?php
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+function ask_get_business_settings(): array {
+    $saved = get_option('ask_business_settings', []);
+    if (!is_array($saved)) {
+        $saved = [];
+    }
+
+    return [
+        'whatsapp_number' => isset($saved['whatsapp_number']) ? preg_replace('/[^0-9]/', '', (string) $saved['whatsapp_number']) : '',
+        'whatsapp_default_message' => isset($saved['whatsapp_default_message']) && $saved['whatsapp_default_message'] !== ''
+            ? (string) $saved['whatsapp_default_message']
+            : 'Halo Amanah Selaras Karya, saya ingin berkonsultasi mengenai layanan properti.',
+        'email' => isset($saved['email']) ? sanitize_email((string) $saved['email']) : '',
+        'address' => isset($saved['address']) ? sanitize_textarea_field((string) $saved['address']) : '',
+        'office_hours' => isset($saved['office_hours']) ? sanitize_text_field((string) $saved['office_hours']) : '',
+        'frontend_origin' => isset($saved['frontend_origin']) ? esc_url_raw((string) $saved['frontend_origin']) : '',
+        'privacy_notice' => isset($saved['privacy_notice']) && $saved['privacy_notice'] !== ''
+            ? sanitize_textarea_field((string) $saved['privacy_notice'])
+            : 'Data Anda hanya digunakan oleh tim Amanah Selaras Karya untuk menindaklanjuti konsultasi, jadwal survei, atau pemasaran properti yang Anda ajukan.',
+    ];
+}
+
+function ask_get_allowed_origin(): string {
+    if (defined('ASK_FRONTEND_ORIGIN') && is_string(ASK_FRONTEND_ORIGIN) && ASK_FRONTEND_ORIGIN !== '') {
+        return untrailingslashit(ASK_FRONTEND_ORIGIN);
+    }
+
+    $settings = ask_get_business_settings();
+    if ($settings['frontend_origin'] !== '') {
+        return untrailingslashit($settings['frontend_origin']);
+    }
+
+    if (defined('WP_DEBUG') && WP_DEBUG) {
+        return 'http://localhost:5173';
+    }
+
+    return '';
+}
+
+add_action('admin_menu', function () {
+    add_options_page(
+        'Pengaturan Amanah Selaras Karya',
+        'Amanah Selaras Karya',
+        'manage_options',
+        'ask-business-settings',
+        'ask_render_settings_page'
+    );
+});
+
+add_action('admin_init', function () {
+    register_setting('ask_business_settings_group', 'ask_business_settings', [
+        'type' => 'array',
+        'sanitize_callback' => function ($input) {
+            if (!is_array($input)) {
+                return [];
+            }
+            return [
+                'whatsapp_number' => preg_replace('/[^0-9]/', '', (string) ($input['whatsapp_number'] ?? '')),
+                'whatsapp_default_message' => sanitize_textarea_field((string) ($input['whatsapp_default_message'] ?? '')),
+                'email' => sanitize_email((string) ($input['email'] ?? '')),
+                'address' => sanitize_textarea_field((string) ($input['address'] ?? '')),
+                'office_hours' => sanitize_text_field((string) ($input['office_hours'] ?? '')),
+                'frontend_origin' => esc_url_raw((string) ($input['frontend_origin'] ?? '')),
+                'privacy_notice' => sanitize_textarea_field((string) ($input['privacy_notice'] ?? '')),
+            ];
+        },
+    ]);
+});
+
+function ask_render_settings_page(): void {
+    if (!current_user_can('manage_options')) {
+        return;
+    }
+    $s = ask_get_business_settings();
+    ?>
+    <div class="wrap">
+        <h1>Pengaturan Bisnis Amanah Selaras Karya</h1>
+        <p>Kosongkan field yang belum dikonfirmasi klien. Frontend hanya menampilkan data kontak yang diisi di sini.</p>
+        <form method="post" action="options.php">
+            <?php settings_fields('ask_business_settings_group'); ?>
+            <table class="form-table">
+                <tr>
+                    <th><label for="ask_wa">Nomor WhatsApp Resmi (format 628...)</label></th>
+                    <td><input type="text" id="ask_wa" name="ask_business_settings[whatsapp_number]" class="regular-text" value="<?php echo esc_attr($s['whatsapp_number']); ?>" placeholder="62812xxxxxxxx"></td>
+                </tr>
+                <tr>
+                    <th><label for="ask_wa_msg">Pesan Awal WhatsApp</label></th>
+                    <td><textarea id="ask_wa_msg" name="ask_business_settings[whatsapp_default_message]" rows="3" class="large-text"><?php echo esc_textarea($s['whatsapp_default_message']); ?></textarea></td>
+                </tr>
+                <tr>
+                    <th><label for="ask_email">Email Resmi</label></th>
+                    <td><input type="email" id="ask_email" name="ask_business_settings[email]" class="regular-text" value="<?php echo esc_attr($s['email']); ?>"></td>
+                </tr>
+                <tr>
+                    <th><label for="ask_address">Alamat Kantor</label></th>
+                    <td><textarea id="ask_address" name="ask_business_settings[address]" rows="3" class="large-text"><?php echo esc_textarea($s['address']); ?></textarea></td>
+                </tr>
+                <tr>
+                    <th><label for="ask_hours">Jam Operasional</label></th>
+                    <td><input type="text" id="ask_hours" name="ask_business_settings[office_hours]" class="regular-text" value="<?php echo esc_attr($s['office_hours']); ?>"></td>
+                </tr>
+                <tr>
+                    <th><label for="ask_origin">URL Origin Frontend React (CORS)</label></th>
+                    <td><input type="url" id="ask_origin" name="ask_business_settings[frontend_origin]" class="regular-text" value="<?php echo esc_attr($s['frontend_origin']); ?>" placeholder="http://localhost:5173"></td>
+                </tr>
+                <tr>
+                    <th><label for="ask_privacy">Pemberitahuan Penggunaan Data Pribadi</label></th>
+                    <td><textarea id="ask_privacy" name="ask_business_settings[privacy_notice]" rows="3" class="large-text"><?php echo esc_textarea($s['privacy_notice']); ?></textarea></td>
+                </tr>
+            </table>
+            <?php submit_button('Simpan Pengaturan'); ?>
+        </form>
+    </div>
+    <?php
+}
