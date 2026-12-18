@@ -522,10 +522,8 @@ export default function HomePage() {
               </p>
             ) : null}
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {sortedHomeItems.map((item, idx) => (
-                <Reveal key={item.id} delay={idx * 0.04}>
-                  <PropertyCard property={item} />
-                </Reveal>
+              {sortedHomeItems.map((item) => (
+                <PropertyCard key={item.id} property={item} />
               ))}
             </div>
           </div>
