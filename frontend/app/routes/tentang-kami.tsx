@@ -27,22 +27,34 @@ export default function TentangKamiPage() {
       </section>
 
       <div className="mx-auto max-w-6xl space-y-12 px-4 pt-10 sm:px-6 lg:px-8">
-        <section className="max-w-3xl space-y-4">
-          <h2 className="font-serif text-2xl font-medium text-petrol">
-            Siapa Kami
-          </h2>
-          <p className="text-sm leading-relaxed text-petrol-muted">
-            Amanah Selaras Karya adalah perusahaan jasa jual, beli, sewa, dan
-            perantara (broker) properti. Kami melayani kebutuhan klien individu
-            (keluarga muda, pencari rumah pertama, investor pribadi) serta klien
-            bisnis yang mencari ruko, gudang, atau lahan komersial.
-          </p>
-          <p className="text-sm leading-relaxed text-petrol-muted">
-            Kami mengutamakan keterbukaan informasi kondisi fisik properti,
-            harga penawaran yang jelas tanpa biaya tersembunyi, serta
-            pendampingan proses survei, negosiasi langsung dengan pemilik,
-            hingga koordinasi legalitas dan KPR sesuai ketentuan yang berlaku.
-          </p>
+        <section className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+          <div className="overflow-hidden rounded-lg border border-seafoam/50 bg-seafoam-soft lg:col-span-5">
+            <img
+              src="/images/about-interior.jpg"
+              alt="Detail arsitektur interior properti"
+              width={382}
+              height={512}
+              loading="lazy"
+              className="aspect-[4/3] h-full w-full object-cover lg:aspect-[4/5]"
+            />
+          </div>
+          <div className="space-y-4 lg:col-span-7">
+            <h2 className="font-serif text-2xl font-medium text-petrol">
+              Siapa Kami
+            </h2>
+            <p className="text-sm leading-relaxed text-petrol-muted">
+              Amanah Selaras Karya adalah perusahaan jasa jual, beli, sewa, dan
+              perantara (broker) properti. Kami melayani kebutuhan klien individu
+              (keluarga muda, pencari rumah pertama, investor pribadi) serta klien
+              bisnis yang mencari ruko, gudang, atau lahan komersial.
+            </p>
+            <p className="text-sm leading-relaxed text-petrol-muted">
+              Kami mengutamakan keterbukaan informasi kondisi fisik properti,
+              harga penawaran yang jelas tanpa biaya tersembunyi, serta
+              pendampingan proses survei, negosiasi langsung dengan pemilik,
+              hingga koordinasi legalitas dan KPR sesuai ketentuan yang berlaku.
+            </p>
+          </div>
         </section>
 
         <section className="grid grid-cols-1 gap-6 md:grid-cols-2">

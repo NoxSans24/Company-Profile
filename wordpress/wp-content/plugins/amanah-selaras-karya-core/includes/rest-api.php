@@ -253,6 +253,7 @@ function ask_rest_get_property_by_slug(WP_REST_Request $request): WP_REST_Respon
 
 function ask_rest_get_settings(): WP_REST_Response {
     $s = ask_get_business_settings();
+    $content = function_exists('ask_get_site_content') ? ask_get_site_content() : [];
     $response = new WP_REST_Response([
         'whatsappNumber' => $s['whatsapp_number'],
         'whatsappDefaultMessage' => $s['whatsapp_default_message'],
@@ -260,8 +261,9 @@ function ask_rest_get_settings(): WP_REST_Response {
         'address' => $s['address'],
         'officeHours' => $s['office_hours'],
         'privacyNotice' => $s['privacy_notice'],
+        'siteContent' => $content,
     ], 200);
-    $response->header('Cache-Control', 'public, max-age=300');
+    $response->header('Cache-Control', 'public, max-age=60');
     return $response;
 }
 

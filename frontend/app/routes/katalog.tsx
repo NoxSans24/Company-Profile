@@ -394,10 +394,22 @@ export default function KatalogPage() {
                 onAction={handleReset}
               />
             ) : (
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                {result.data.items.map((item) => (
-                  <PropertyCard key={item.id} property={item} />
-                ))}
+              <div className="space-y-4">
+                {result.data.isDummy ? (
+                  <p
+                    role="note"
+                    className="rounded border border-seafoam/60 bg-seafoam-soft px-4 py-2.5 text-xs text-petrol"
+                  >
+                    <strong>Mode Pratinjau:</strong> Menampilkan data contoh
+                    sementara. Listing asli dari WordPress CMS akan tampil
+                    otomatis begitu dipublikasikan.
+                  </p>
+                ) : null}
+                <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                  {result.data.items.map((item) => (
+                    <PropertyCard key={item.id} property={item} />
+                  ))}
+                </div>
               </div>
             )}
           </div>

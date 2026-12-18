@@ -1,0 +1,234 @@
+import {
+  getWpBaseUrl,
+  type BusinessSettings,
+  type PropertyItem,
+} from "~/lib/wp-api";
+import { DUMMY_PROPERTIES } from "~/lib/dummy-data";
+
+export interface AdminUser {
+  id: number;
+  name: string;
+  email: string;
+  isPreview?: boolean;
+}
+
+export interface AdminInquiry {
+  id: number;
+  title: string;
+  content: string;
+  status: "baru" | "dihubungi" | "terjadwal" | "selesai" | string;
+  createdAt: string;
+}
+
+export interface SiteContentData {
+  heroEyebrow: string;
+  heroHeadline: string;
+  heroSubtitle: string;
+  aboutIntro: string;
+  vision: string;
+}
+
+const TOKEN_KEY = "ask_admin_token";
+const USER_KEY = "ask_admin_user";
+
+export function getAdminToken(): string | null {
+  if (typeof window === "undefined") return null;
+  return window.sessionStorage.getItem(TOKEN_KEY);
+}
+
+export function getAdminUser(): AdminUser | null {
+  if (typeof window === "undefined") return null;
+  const raw = window.sessionStorage.getItem(USER_KEY);
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw) as AdminUser;
+  } catch {
+    return null;
+  }
+}
+
+export function saveAdminSession(token: string, user: AdminUser) {
+  window.sessionStorage.setItem(TOKEN_KEY, token);
+  window.sessionStorage.setItem(USER_KEY, JSON.stringify(user));
+}
+
+export function clearAdminSession() {
+  window.sessionStorage.removeItem(TOKEN_KEY);
+  window.sessionStorage.removeItem(USER_KEY);
+}
+
+export function isPreviewSession(): boolean {
+  return getAdminToken() === "PREVIEW_MODE";
+}
+
+async function adminFetch<T>(
+  path: string,
+  init?: RequestInit
+): Promise<{ data: T | null; error: string | null }> {
+  const base = getWpBaseUrl();
+  if (!base) {
+    return { data: null, error: "URL API WordPress belum dikonfigurasi." };
+  }
+  const token = getAdminToken();
+  try {
+    const res = await fetch(`${base}/wp-json/ask/v1${path}`, {
+      ...init,
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+        ...(token && token !== "PREVIEW_MODE"
+          ? { Authorization: `Bearer ${token}` }
+          : {}),
+        ...(init?.headers ?? {}),
+      },
+    });
+    const json = (await res.json()) as T & { error?: string; message?: string };
+    if (!res.ok) {
+      return {
+        data: null,
+        error: json.error || json.message || `Permintaan gagal (${res.status})`,
+      };
+    }
+    return { data: json, error: null };
+  } catch {
+    return {
+      data: null,
+      error: "Tidak dapat terhubung ke server WordPress.",
+    };
+  }
+}
+
+export async function adminLogin(username: string, password: string) {
+  return adminFetch<{ token: string; user: AdminUser }>("/admin/login", {
+    method: "POST",
+    body: JSON.stringify({ username, password }),
+  });
+}
+
+export async function adminLogout() {
+  if (!isPreviewSession()) {
+    await adminFetch("/admin/logout", { method: "POST" });
+  }
+  clearAdminSession();
+}
+
+export async function adminListProperties(): Promise<{
+  items: PropertyItem[];
+  error: string | null;
+}> {
+  if (isPreviewSession()) {
+    return { items: DUMMY_PROPERTIES, error: null };
+  }
+  const res = await adminFetch<{ items: PropertyItem[] }>("/admin/properties");
+  if (res.data) return { items: res.data.items, error: null };
+  return { items: [], error: res.error };
+}
+
+export async function adminGetProperty(id: string) {
+  if (isPreviewSession()) {
+    const found = DUMMY_PROPERTIES.find((p) => String(p.id) === id) ?? null;
+    return { data: found, error: found ? null : "Data contoh tidak ditemukan." };
+  }
+  return adminFetch<PropertyItem>(`/admin/properties/${id}`);
+}
+
+export async function adminSaveProperty(
+  id: string | null,
+  payload: Partial<PropertyItem>
+) {
+  if (isPreviewSession()) {
+    return { data: payload as PropertyItem, error: null };
+  }
+  if (id && id !== "baru") {
+    return adminFetch<PropertyItem>(`/admin/properties/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    });
+  }
+  return adminFetch<PropertyItem>("/admin/properties", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function adminDeleteProperty(id: number) {
+  if (isPreviewSession()) return { data: { ok: true }, error: null };
+  return adminFetch<{ ok: boolean }>(`/admin/properties/${id}`, {
+    method: "DELETE",
+  });
+}
+
+export const PREVIEW_INQUIRIES: AdminInquiry[] = [
+  {
+    id: 1,
+    title: "[TITIP_JUAL] [CONTOH] Pemilik Ruko Bintaro",
+    content:
+      "Jenis: titip_jual\nNama: [CONTOH] Pemilik Aset\nWhatsApp: [CONTOH]\nLokasi: Bintaro Sektor 9\nTipe Properti: ruko\nTujuan: jual",
+    status: "baru",
+    createdAt: "2026-12-18T09:00:00+07:00",
+  },
+  {
+    id: 2,
+    title: "[SURVEI] [CONTOH] Calon Pembeli BSD",
+    content:
+      "Jenis: survei\nNama: [CONTOH] Calon Pembeli\nWhatsApp: [CONTOH]\nProperti: contoh-cluster-harmoni-residence\nCatatan: Ingin survei akhir pekan.",
+    status: "terjadwal",
+    createdAt: "2026-12-17T14:30:00+07:00",
+  },
+];
+
+export async function adminListInquiries(): Promise<{
+  items: AdminInquiry[];
+  error: string | null;
+}> {
+  if (isPreviewSession()) {
+    return { items: PREVIEW_INQUIRIES, error: null };
+  }
+  const res = await adminFetch<{ items: AdminInquiry[] }>("/admin/inquiries");
+  if (res.data) return { items: res.data.items, error: null };
+  return { items: [], error: res.error };
+}
+
+export async function adminUpdateInquiryStatus(id: number, status: string) {
+  if (isPreviewSession()) return { data: { ok: true }, error: null };
+  return adminFetch<{ ok: boolean }>(`/admin/inquiries/${id}`, {
+    method: "PUT",
+    body: JSON.stringify({ status }),
+  });
+}
+
+export const DEFAULT_SITE_CONTENT: SiteContentData = {
+  heroEyebrow: "Amanah Selaras Karya • Broker Properti",
+  heroHeadline: "Temukan properti tepat dengan transaksi amanah",
+  heroSubtitle:
+    "Layanan jual, beli, sewa, dan perantara rumah tinggal, tanah kavling, ruko, apartemen, hingga properti komersial untuk keluarga maupun pelaku usaha.",
+  aboutIntro:
+    "Amanah Selaras Karya adalah perusahaan jasa jual, beli, sewa, dan perantara (broker) properti untuk klien individu maupun pelaku usaha.",
+  vision:
+    "Menjadi mitra perantara properti yang dipercaya melalui proses transaksi yang amanah, transparan, dan terstruktur.",
+};
+
+export async function adminGetContent(): Promise<{
+  data: SiteContentData;
+  error: string | null;
+}> {
+  if (isPreviewSession()) return { data: DEFAULT_SITE_CONTENT, error: null };
+  const res = await adminFetch<SiteContentData>("/admin/content");
+  return { data: res.data ?? DEFAULT_SITE_CONTENT, error: res.error };
+}
+
+export async function adminSaveContent(payload: SiteContentData) {
+  if (isPreviewSession()) return { data: payload, error: null };
+  return adminFetch<SiteContentData>("/admin/content", {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function adminSaveSettings(payload: Partial<BusinessSettings>) {
+  if (isPreviewSession()) return { data: payload, error: null };
+  return adminFetch<BusinessSettings>("/admin/settings", {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
+}

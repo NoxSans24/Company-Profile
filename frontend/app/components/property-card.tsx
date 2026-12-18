@@ -15,7 +15,7 @@ export function PropertyCard({ property }: { property: PropertyItem }) {
   }
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-lg border border-seafoam/50 bg-surface transition-shadow hover:shadow-md">
+    <article className="flex flex-col overflow-hidden rounded-lg border border-seafoam/50 bg-surface transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
       <Link
         to={`/properti/${property.slug}`}
         className="relative block aspect-[16/10] w-full overflow-hidden bg-seafoam-soft"

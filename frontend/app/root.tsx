@@ -6,12 +6,15 @@ import {
   Scripts,
   ScrollRestoration,
   useLoaderData,
+  useLocation,
   Link,
 } from "react-router";
 import type { Route } from "./+types/root";
+import { MotionConfig } from "motion/react";
 import { fetchBusinessSettings } from "~/lib/wp-api";
 import { SiteHeader } from "~/components/layout/site-header";
 import { SiteFooter } from "~/components/layout/site-footer";
+import { FloatingActions } from "~/components/floating-actions";
 import { Button } from "~/components/ui/button";
 import "./app.css";
 
@@ -53,14 +56,26 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
 export default function App() {
   const { settings } = useLoaderData<typeof loader>();
+  const { pathname } = useLocation();
+  const isAdminRoute = pathname.startsWith("/admin");
+
+  if (isAdminRoute) {
+    return (
+      <MotionConfig reducedMotion="user">
+        <Outlet context={{ settings }} />
+      </MotionConfig>
+    );
+  }
+
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <SiteHeader />
       <main id="main-content" className="flex-1">
         <Outlet context={{ settings }} />
       </main>
       <SiteFooter settings={settings} />
-    </>
+      <FloatingActions settings={settings} />
+    </MotionConfig>
   );
 }
 

@@ -17,6 +17,7 @@ define('ASK_CORE_DIR', plugin_dir_path(__FILE__));
 require_once ASK_CORE_DIR . 'includes/cpt-properti.php';
 require_once ASK_CORE_DIR . 'includes/settings.php';
 require_once ASK_CORE_DIR . 'includes/rest-api.php';
+require_once ASK_CORE_DIR . 'includes/admin-api.php';
 
 register_activation_hook(__FILE__, function () {
     ask_register_post_types();
@@ -38,8 +39,8 @@ add_action('rest_api_init', function () {
 
         if ($allowed_origin !== '' && $request_origin === $allowed_origin) {
             header('Access-Control-Allow-Origin: ' . $allowed_origin);
-            header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
-            header('Access-Control-Allow-Headers: Content-Type, Accept');
+            header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
+            header('Access-Control-Allow-Headers: Content-Type, Accept, Authorization');
             header('Vary: Origin');
         }
 

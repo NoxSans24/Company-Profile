@@ -12,6 +12,7 @@ import type { Route } from "./+types/home";
 import { fetchProperties, type BusinessSettings } from "~/lib/wp-api";
 import { buildWhatsAppUrl } from "~/lib/utils";
 import { Button } from "~/components/ui/button";
+import { Reveal } from "~/components/ui/reveal";
 import { PropertyCard } from "~/components/property-card";
 import {
   EmptyState,
@@ -79,8 +80,20 @@ export default function HomePage() {
     <div className="pb-16">
       {/* Hero Section */}
       <section className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 lg:px-8">
-        <div className="rounded-xl bg-petrol px-6 py-12 text-canvas sm:px-10 lg:px-14 lg:py-16">
-          <div className="max-w-2xl">
+        <div className="relative overflow-hidden rounded-xl bg-petrol px-6 py-12 text-canvas sm:px-10 lg:px-14 lg:py-20">
+          <img
+            src="/images/hero-villa.jpg"
+            alt="Ilustrasi hunian properti Amanah Selaras Karya"
+            width={512}
+            height={382}
+            fetchPriority="high"
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-r from-[#132E38]/90 via-[#132E38]/65 to-[#132E38]/20"
+          />
+          <div className="relative z-10 max-w-2xl">
             <div className="flex items-center gap-3">
               <span
                 aria-hidden="true"
@@ -216,44 +229,45 @@ export default function HomePage() {
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {HIGHLIGHTS.map((item) => {
+          {HIGHLIGHTS.map((item, idx) => {
             const Icon = item.icon;
             return (
-              <div
-                key={item.title}
-                className={
-                  item.featured
-                    ? "rounded-lg bg-petrol p-6 text-canvas"
-                    : "rounded-lg border border-seafoam/50 bg-surface p-6 text-petrol"
-                }
-              >
-                <Icon
-                  aria-hidden="true"
+              <Reveal key={item.title} delay={idx * 0.05}>
+                <div
                   className={
                     item.featured
-                      ? "h-5 w-5 text-seafoam-light"
-                      : "h-5 w-5 text-crimson"
-                  }
-                />
-                <h3
-                  className={
-                    item.featured
-                      ? "mt-3 text-sm font-semibold text-white"
-                      : "mt-3 text-sm font-semibold text-petrol"
+                      ? "h-full rounded-lg bg-petrol p-6 text-canvas transition-transform duration-200 hover:-translate-y-0.5"
+                      : "h-full rounded-lg border border-seafoam/50 bg-surface p-6 text-petrol transition-transform duration-200 hover:-translate-y-0.5"
                   }
                 >
-                  {item.title}
-                </h3>
-                <p
-                  className={
-                    item.featured
-                      ? "mt-1.5 text-xs leading-relaxed text-seafoam-light"
-                      : "mt-1.5 text-xs leading-relaxed text-petrol-muted"
-                  }
-                >
-                  {item.desc}
-                </p>
-              </div>
+                  <Icon
+                    aria-hidden="true"
+                    className={
+                      item.featured
+                        ? "h-5 w-5 text-seafoam-light"
+                        : "h-5 w-5 text-crimson"
+                    }
+                  />
+                  <h3
+                    className={
+                      item.featured
+                        ? "mt-3 text-sm font-semibold text-white"
+                        : "mt-3 text-sm font-semibold text-petrol"
+                    }
+                  >
+                    {item.title}
+                  </h3>
+                  <p
+                    className={
+                      item.featured
+                        ? "mt-1.5 text-xs leading-relaxed text-seafoam-light"
+                        : "mt-1.5 text-xs leading-relaxed text-petrol-muted"
+                    }
+                  >
+                    {item.desc}
+                  </p>
+                </div>
+              </Reveal>
             );
           })}
         </div>
@@ -299,10 +313,24 @@ export default function HomePage() {
             }}
           />
         ) : (
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {result.data.items.map((item) => (
-              <PropertyCard key={item.id} property={item} />
-            ))}
+          <div className="space-y-4">
+            {result.data.isDummy ? (
+              <p
+                role="note"
+                className="rounded border border-seafoam/60 bg-seafoam-soft px-4 py-2.5 text-xs text-petrol"
+              >
+                <strong>Mode Pratinjau:</strong> Menampilkan data contoh
+                sementara. Listing asli dari WordPress CMS akan menggantikan
+                data ini secara otomatis begitu dipublikasikan.
+              </p>
+            ) : null}
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {result.data.items.map((item, idx) => (
+                <Reveal key={item.id} delay={idx * 0.04}>
+                  <PropertyCard property={item} />
+                </Reveal>
+              ))}
+            </div>
           </div>
         )}
       </section>

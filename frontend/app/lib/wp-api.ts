@@ -44,6 +44,7 @@ export interface PropertyListResponse {
   total: number;
   page: number;
   totalPages: number;
+  isDummy?: boolean;
   availableFilters: AvailableFilters;
 }
 
@@ -147,15 +148,27 @@ export async function fetchProperties(
     if (v && v.trim() !== "") qs.set(k, v.trim());
   }
   const query = qs.toString();
-  return fetchWpJson<PropertyListResponse>(
+  const res = await fetchWpJson<PropertyListResponse>(
     `/properties${query ? `?${query}` : ""}`
   );
+  if (res.data && res.data.items.length > 0) {
+    return res;
+  }
+  const { queryDummyProperties } = await import("~/lib/dummy-data");
+  return { data: queryDummyProperties(params), error: null };
 }
 
 export async function fetchPropertyBySlug(
   slug: string
 ): Promise<ApiResult<PropertyItem>> {
-  return fetchWpJson<PropertyItem>(`/properties/${encodeURIComponent(slug)}`);
+  const res = await fetchWpJson<PropertyItem>(
+    `/properties/${encodeURIComponent(slug)}`
+  );
+  if (res.data) return res;
+  const { DUMMY_PROPERTIES } = await import("~/lib/dummy-data");
+  const found = DUMMY_PROPERTIES.find((p) => p.slug === slug) ?? null;
+  if (found) return { data: found, error: null };
+  return res;
 }
 
 export async function fetchFaqs(): Promise<ApiResult<{ items: FaqItem[] }>> {
