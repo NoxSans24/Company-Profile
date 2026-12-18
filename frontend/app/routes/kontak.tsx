@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useLoaderData, useOutletContext } from "react-router";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { motion } from "motion/react";
 import {
   CheckCircle2,
   Clock,
@@ -184,13 +185,13 @@ export default function KontakFaqPage() {
           <div className="flex flex-wrap gap-2">
             <a
               href="#faq"
-              className="inline-flex min-h-11 items-center rounded border border-seafoam/60 bg-surface px-4 text-xs font-semibold text-petrol hover:bg-seafoam-soft"
+              className="inline-flex min-h-11 items-center rounded border border-seafoam/60 bg-surface px-4 text-xs font-semibold text-petrol transition-colors hover:bg-seafoam-soft"
             >
               Lihat FAQ
             </a>
             <a
               href="#hubungi-kami"
-              className="inline-flex min-h-11 items-center rounded bg-petrol px-4 text-xs font-semibold text-white hover:bg-petrol-dark"
+              className="inline-flex min-h-11 items-center rounded bg-petrol px-4 text-xs font-semibold text-white transition-colors hover:bg-petrol-dark"
             >
               Kirim Pesan
             </a>
@@ -443,37 +444,61 @@ export default function KontakFaqPage() {
             Seputar Alur Transaksi, Survei, Legalitas & KPR
           </h2>
 
-          {/* Category Pills */}
+          {/* Category Pills with smooth sliding background */}
           <div className="mt-6 flex flex-wrap gap-2">
-            {categories.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setActiveCategory(cat)}
-                className={`min-h-11 rounded px-4 text-xs font-semibold transition-colors ${
-                  activeCategory === cat
-                    ? "bg-petrol text-white"
-                    : "border border-seafoam/60 bg-surface text-petrol hover:bg-seafoam-soft"
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
+            {categories.map((cat) => {
+              const isActive = activeCategory === cat;
+              return (
+                <motion.button
+                  key={cat}
+                  type="button"
+                  onClick={() => setActiveCategory(cat)}
+                  whileTap={{ scale: 0.96 }}
+                  className={`relative min-h-11 rounded px-4 text-xs font-semibold transition-colors duration-300 ${
+                    isActive
+                      ? "text-white"
+                      : "border border-seafoam/60 bg-surface text-petrol hover:bg-seafoam-soft"
+                  }`}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="faq-active-pill"
+                      transition={{
+                        type: "spring",
+                        stiffness: 320,
+                        damping: 30,
+                      }}
+                      className="absolute inset-0 rounded bg-petrol"
+                    />
+                  )}
+                  <span className="relative z-10">{cat}</span>
+                </motion.button>
+              );
+            })}
           </div>
 
-          <Accordion
-            type="single"
-            collapsible
-            defaultValue={filteredFaqs[0] ? String(filteredFaqs[0].id) : undefined}
-            className="mt-6 space-y-3"
+          <motion.div
+            key={activeCategory}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
           >
-            {filteredFaqs.map((item) => (
-              <AccordionItem key={item.id} value={String(item.id)}>
-                <AccordionTrigger>{item.question}</AccordionTrigger>
-                <AccordionContent>{item.answer}</AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
+            <Accordion
+              type="single"
+              collapsible
+              defaultValue={
+                filteredFaqs[0] ? String(filteredFaqs[0].id) : undefined
+              }
+              className="mt-6 space-y-3"
+            >
+              {filteredFaqs.map((item) => (
+                <AccordionItem key={item.id} value={String(item.id)}>
+                  <AccordionTrigger>{item.question}</AccordionTrigger>
+                  <AccordionContent>{item.answer}</AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </motion.div>
         </div>
       </section>
     </div>
