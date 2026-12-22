@@ -32,8 +32,8 @@ Palet berikut mendokumentasikan desain Figma yang ada. Rasio pemakaian adalah pa
 
 ## Tipografi
 
-- **Lora:** heading editorial dan harga, jika font tersedia pada implementasi.
-- **Plus Jakarta Sans:** navigasi, isi, label, formulir, tabel, dan data antarmuka.
+- **Playfair Display:** heading editorial dan harga properti (dengan `lining-nums tabular-nums` agar nominal Rupiah sejajar rapi).
+- **DM Sans:** navigasi, isi, spesifikasi unit, label, formulir, tabel, dan data antarmuka.
 - Gunakan skala ukuran yang konsisten, panjang baris yang nyaman, dan label yang tidak bergantung pada placeholder saja.
 
 ## Grid, bentuk, dan komponen

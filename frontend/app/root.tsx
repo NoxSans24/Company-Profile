@@ -21,7 +21,7 @@ import { ToastProvider } from "~/components/ui/toast";
 import "./app.css";
 
 export const links: Route.LinksFunction = () => [
-  { rel: "icon", type: "image/png", href: "/images/logo-ask.png" },
+  { rel: "icon", type: "image/png", href: "/images/logo-ask-icon.png" },
   { rel: "preload", as: "image", href: "/images/hero-villa.jpg" },
   { rel: "preconnect", href: "https://fonts.googleapis.com" },
   {
@@ -31,7 +31,7 @@ export const links: Route.LinksFunction = () => [
   },
   {
     rel: "stylesheet",
-    href: "https://fonts.googleapis.com/css2?family=Lora:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap",
+    href: "https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Playfair+Display:wght@500;600;700&display=swap",
   },
 ];
 

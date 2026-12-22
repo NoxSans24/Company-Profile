@@ -78,7 +78,7 @@ export function FloatingActions({ settings }: { settings: BusinessSettings }) {
             <div className="flex items-center justify-between bg-petrol px-4 py-3 text-white">
               <div className="flex items-center gap-2.5">
                 <img
-                  src="/images/logo-ask.png"
+                  src="/images/logo-ask-icon.png"
                   alt=""
                   aria-hidden="true"
                   width={28}

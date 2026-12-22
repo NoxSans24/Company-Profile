@@ -12,8 +12,8 @@
   --color-crimson: #db1b1a;
   --color-crimson-hover: #b81514;
 
-  --font-serif: "Lora", Georgia, Cambria, serif;
-  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-serif: "Playfair Display", Georgia, Cambria, serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
 }
 
 @layer base {
@@ -30,6 +30,11 @@
     background-color: var(--color-canvas);
     color: var(--color-petrol);
     -webkit-font-smoothing: antialiased;
+  }
+
+  /* Keep Playfair Display property prices aligned in height */
+  .font-serif {
+    font-variant-numeric: lining-nums tabular-nums;
   }
 
   a[href],

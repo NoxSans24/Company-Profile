@@ -54,7 +54,7 @@ export default function AdminLoginPage() {
             <div className="flex items-center gap-3">
               <div className="flex h-9 w-9 items-center justify-center rounded-md bg-canvas p-1">
                 <img
-                  src="/images/logo-ask.png"
+                  src="/images/logo-ask-icon.png"
                   alt="Logo Amanah Selaras Karya"
                   width={28}
                   height={28}

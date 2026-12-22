@@ -23,19 +23,16 @@ export function SiteHeader({ logoUrl }: { logoUrl?: string }) {
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
         <Link
           to="/"
-          className="flex min-h-11 items-center gap-2.5 text-petrol"
+          className="flex min-h-11 shrink-0 items-center text-petrol"
         >
           <img
             src={resolvedLogo}
-            alt="Logo Amanah Selaras Karya"
-            width={34}
-            height={34}
+            alt="PT Amanah Selaras Karya"
+            width={136}
+            height={44}
             referrerPolicy="no-referrer"
-            className="h-8 w-8 shrink-0 object-contain"
+            className="h-10 w-auto max-w-[200px] object-contain sm:h-11 sm:max-w-[220px]"
           />
-          <span className="font-serif text-base font-semibold tracking-wide sm:text-lg">
-            AMANAH SELARAS KARYA
-          </span>
         </Link>
 
         <nav

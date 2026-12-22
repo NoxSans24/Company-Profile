@@ -77,23 +77,20 @@ export function AdminLayout({
 
   const SidebarContent = (
     <div className="flex h-full flex-col bg-petrol text-canvas">
-      <div className="flex items-center gap-3 border-b border-seafoam/30 px-5 py-5">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-canvas p-1">
+      <div className="space-y-2 border-b border-seafoam/30 px-5 py-4">
+        <div className="flex items-center justify-center rounded-md bg-canvas px-3 py-2">
           <img
             src={resolvedLogo}
-            alt="Logo ASK"
-            width={28}
-            height={28}
+            alt="Logo PT Amanah Selaras Karya"
+            width={150}
+            height={48}
             referrerPolicy="no-referrer"
-            className="h-7 w-7 object-contain"
+            className="h-9 w-auto max-w-full object-contain"
           />
         </div>
-        <div className="min-w-0">
-          <p className="truncate text-xs font-semibold tracking-wider text-white">
-            ASK PROPERTIES
-          </p>
-          <p className="text-[11px] text-seafoam-light">ADMIN WORKSPACE</p>
-        </div>
+        <p className="text-center text-[10px] font-semibold tracking-widest text-seafoam-light">
+          ADMIN WORKSPACE
+        </p>
       </div>
 
       <nav aria-label="Menu Admin" className="flex-1 space-y-1 p-3">

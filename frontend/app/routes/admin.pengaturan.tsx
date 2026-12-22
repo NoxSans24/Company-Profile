@@ -407,23 +407,15 @@ export default function AdminSettingsPage() {
               <Palette aria-hidden="true" className="h-5 w-5 text-petrol" />
             </div>
 
-            <div className="flex items-center gap-3 rounded-lg bg-petrol p-4 text-white">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded bg-canvas p-1.5">
-                <img
-                  src={form.logoUrl || "/images/logo-ask.png"}
-                  alt="Logo Amanah Selaras Karya"
-                  width={36}
-                  height={36}
-                  referrerPolicy="no-referrer"
-                  className="h-9 w-9 object-contain"
-                />
-              </div>
-              <div>
-                <p className="font-serif text-sm font-semibold tracking-wide">
-                  AMANAH SELARAS KARYA
-                </p>
-                <p className="text-[11px] text-seafoam-light">PROPERTIES</p>
-              </div>
+            <div className="flex items-center justify-center rounded-lg border border-seafoam/50 bg-canvas p-5">
+              <img
+                src={form.logoUrl || "/images/logo-ask.png"}
+                alt="Logo PT Amanah Selaras Karya"
+                width={182}
+                height={60}
+                referrerPolicy="no-referrer"
+                className="h-14 w-auto max-w-full object-contain"
+              />
             </div>
 
             <div className="mt-4">
