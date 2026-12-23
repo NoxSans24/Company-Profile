@@ -1,5 +1,5 @@
 {
-  "takenAt": "2026-12-23T08:46:44.189Z",
+  "takenAt": "2026-12-23T09:11:07.558Z",
   "settings": {
     "whatsappNumber": "6281112345678",
     "whatsappDefaultMessage": "Halo Amanah Selaras Karya, saya ingin berkonsultasi mengenai properti.",
@@ -26,22 +26,30 @@
         {
           "name": "Dimas Prasetyo",
           "role": "Pembeli Rumah, BSD City",
-          "quote": "Proses survei lokasi cepat, kondisi rumah disampaikan apa adanya, dan tim membantu koordinasi dokumen sampai akad. Saya merasa tenang karena semua biaya dijelaskan sejak awal."
+          "quote": "Proses survei lokasi cepat, kondisi rumah disampaikan apa adanya, dan tim membantu koordinasi dokumen sampai akad. Saya merasa tenang karena semua biaya dijelaskan sejak awal.",
+          "avatarUrl": "/images/avatars/dimas.jpg",
+          "rating": 5
         },
         {
           "name": "Ratna Kusuma",
           "role": "Pemilik Ruko, Bekasi",
-          "quote": "Titip jual ruko berjalan transparan. Laporan calon pembeli rutin diterima, negosiasi difasilitasi dengan jelas, dan transaksi selesai sesuai target waktu."
+          "quote": "Titip jual ruko berjalan transparan. Laporan calon pembeli rutin diterima, negosiasi difasilitasi dengan jelas, dan transaksi selesai sesuai target waktu.",
+          "avatarUrl": "/images/avatars/ratna.jpg",
+          "rating": 5
         },
         {
           "name": "Andi & Laras Wijaya",
           "role": "Pembeli Rumah Pertama, Depok",
-          "quote": "Sebagai pembeli rumah pertama, kami banyak dibantu memahami alur KPR dan dokumen. Komunikasi dengan notaris dan bank juga difasilitasi dengan rapi."
+          "quote": "Sebagai pembeli rumah pertama, kami banyak dibantu memahami alur KPR dan dokumen. Komunikasi dengan notaris dan bank juga difasilitasi dengan rapi.",
+          "avatarUrl": "/images/avatars/andi-laras.jpg",
+          "rating": 5
         },
         {
           "name": "Fajar Nugroho",
           "role": "Investor Properti, Tangerang Selatan",
-          "quote": "Informasi legalitas dan potensi sewa setiap unit disampaikan lengkap. Saya bisa membandingkan beberapa opsi sebelum memutuskan pembelian."
+          "quote": "Informasi legalitas dan potensi sewa setiap unit disampaikan lengkap. Saya bisa membandingkan beberapa opsi sebelum memutuskan pembelian.",
+          "avatarUrl": "/images/avatars/fajar.jpg",
+          "rating": 5
         }
       ],
       "footerDescription": "Membantu keluarga dan pelaku usaha menemukan, menjual, serta menyewakan properti dengan informasi transparan dan pendampingan transaksi yang amanah.",

@@ -454,6 +454,17 @@ function ask_admin_update_inquiry(WP_REST_Request $request): WP_REST_Response {
     return new WP_REST_Response(['ok' => true, 'id' => $post_id, 'status' => $status], 200);
 }
 
+function ask_sanitize_testimonial_avatar(string $value): string {
+    $v = trim($value);
+    if ($v === '') {
+        return '';
+    }
+    if (str_starts_with($v, '/images/')) {
+        return sanitize_text_field($v);
+    }
+    return esc_url_raw($v, ['http', 'https']);
+}
+
 function ask_get_site_content(): array {
     $saved = get_option('ask_site_content', []);
     if (!is_array($saved)) {
@@ -472,6 +483,8 @@ function ask_get_site_content(): array {
                     'name' => $name,
                     'role' => sanitize_text_field((string) ($t['role'] ?? '')),
                     'quote' => $quote,
+                    'avatarUrl' => ask_sanitize_testimonial_avatar((string) ($t['avatarUrl'] ?? '')),
+                    'rating' => max(1, min(5, (int) ($t['rating'] ?? 5))),
                 ];
             }
         }
@@ -529,6 +542,8 @@ function ask_admin_update_content(WP_REST_Request $request): WP_REST_Response {
                     'name' => $name,
                     'role' => sanitize_text_field((string) ($t['role'] ?? '')),
                     'quote' => $quote,
+                    'avatarUrl' => ask_sanitize_testimonial_avatar((string) ($t['avatarUrl'] ?? '')),
+                    'rating' => max(1, min(5, (int) ($t['rating'] ?? 5))),
                 ];
             }
         }

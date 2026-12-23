@@ -58,6 +58,8 @@ export interface TestimonialItem {
   name: string;
   role: string;
   quote: string;
+  avatarUrl?: string;
+  rating?: number;
 }
 
 export interface SiteContentSettings {

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Form,
   Link,
@@ -21,6 +21,7 @@ import {
   MessageCircle,
   Search,
   ShieldCheck,
+  Star,
 } from "lucide-react";
 import type { Route } from "./+types/home";
 import {
@@ -178,6 +179,7 @@ export default function HomePage() {
   const [activeServiceIdx, setActiveServiceIdx] = useState(0);
   const [storyIdx, setStoryIdx] = useState(0);
   const [storyDir, setStoryDir] = useState<1 | -1>(1);
+  const [storyPaused, setStoryPaused] = useState(false);
   const [visitState, setVisitState] = useState<{
     status: "idle" | "submitting" | "success" | "error";
     message?: string;
@@ -208,6 +210,15 @@ export default function HomePage() {
   const heroImageUrl =
     settings.siteContent?.heroImageUrl?.trim() || "/images/ask-hero.jpg";
   const testimonials = settings.siteContent?.testimonials ?? [];
+  const testimonialCount = testimonials.length;
+  useEffect(() => {
+    if (testimonialCount < 2 || storyPaused) return;
+    const timer = setInterval(() => {
+      setStoryDir(1);
+      setStoryIdx((prev) => (prev + 1) % testimonialCount);
+    }, 3000);
+    return () => clearInterval(timer);
+  }, [testimonialCount, storyPaused]);
   const availableLocations = result.data?.availableFilters.locations ?? [];
   const availableTypes =
     result.data?.availableFilters.types &&
@@ -308,6 +319,17 @@ export default function HomePage() {
 
   const activeStory = testimonials[storyIdx] ?? testimonials[0];
   const activeBackdrop = STORY_BACKDROPS[storyIdx % STORY_BACKDROPS.length];
+  const activeRating = Math.max(
+    1,
+    Math.min(5, Math.round(activeStory?.rating ?? 5))
+  );
+  const activeInitials = (activeStory?.name ?? "")
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0])
+    .join("")
+    .toUpperCase();
 
   return (
     <div className="overflow-x-clip bg-canvas">
@@ -908,7 +930,13 @@ export default function HomePage() {
           </div>
 
           {testimonials.length > 0 && activeStory ? (
-            <div className="relative flex min-h-[440px] flex-col justify-between overflow-hidden rounded-[28px] bg-ask-ink p-5 sm:min-h-[500px] sm:p-8">
+            <div
+              className="relative flex min-h-[440px] flex-col justify-between overflow-hidden rounded-[28px] bg-ask-ink p-5 sm:min-h-[500px] sm:p-8"
+              onMouseEnter={() => setStoryPaused(true)}
+              onMouseLeave={() => setStoryPaused(false)}
+              onFocusCapture={() => setStoryPaused(true)}
+              onBlurCapture={() => setStoryPaused(false)}
+            >
               <div className="absolute inset-0" aria-hidden="true">
                 {STORY_BACKDROPS.map((bg, i) => {
                   const isActive = i === storyIdx % STORY_BACKDROPS.length;
@@ -960,10 +988,27 @@ export default function HomePage() {
               <div className="relative z-10 flex flex-1 items-center justify-center py-6">
                 <div
                   key={`${activeStory.name}-${storyIdx}`}
-                  className={`w-full max-w-md rounded-[24px] border-2 border-white/80 bg-white/12 p-2 shadow-2xl ${
+                  className={`relative w-full max-w-md rounded-[24px] border-2 border-white/80 bg-white/12 p-2 shadow-2xl ${
                     storyDir === 1 ? "ask-slide-next" : "ask-slide-prev"
                   }`}
                 >
+                  <div
+                    role="img"
+                    aria-label={`Rating ${activeRating} dari 5 bintang`}
+                    className="absolute right-4 top-4 z-10 flex items-center gap-0.5 rounded-full bg-white/95 px-2.5 py-1.5 shadow-lg"
+                  >
+                    {Array.from({ length: 5 }).map((_, i) => (
+                      <Star
+                        key={i}
+                        aria-hidden="true"
+                        className={`h-3.5 w-3.5 ${
+                          i < activeRating
+                            ? "fill-[#F59E0B] text-[#F59E0B]"
+                            : "fill-transparent text-[#D4CBC7]"
+                        }`}
+                      />
+                    ))}
+                  </div>
                   <div className="mb-2 aspect-[16/10] overflow-hidden rounded-[16px]">
                     <img
                       src={activeBackdrop}
@@ -979,15 +1024,34 @@ export default function HomePage() {
                       &ldquo;{activeStory.quote}&rdquo;
                     </p>
                     <div className="flex items-center justify-between gap-2 border-t border-[#F0EAE7] pt-3">
-                      <div>
-                        <p className="text-xs font-bold text-ask-ink">
-                          {activeStory.name}
-                        </p>
-                        {activeStory.role ? (
-                          <p className="text-xs text-ask-muted">
-                            {activeStory.role}
+                      <div className="flex min-w-0 items-center gap-3">
+                        {activeStory.avatarUrl ? (
+                          <img
+                            src={activeStory.avatarUrl}
+                            alt={`Foto ${activeStory.name}`}
+                            width={40}
+                            height={40}
+                            loading="lazy"
+                            className="h-10 w-10 shrink-0 rounded-full border-2 border-white object-cover shadow"
+                          />
+                        ) : (
+                          <span
+                            aria-hidden="true"
+                            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-petrol text-xs font-bold text-white"
+                          >
+                            {activeInitials || "AS"}
+                          </span>
+                        )}
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-ask-ink">
+                            {activeStory.name}
                           </p>
-                        ) : null}
+                          {activeStory.role ? (
+                            <p className="text-xs text-ask-muted">
+                              {activeStory.role}
+                            </p>
+                          ) : null}
+                        </div>
                       </div>
                       {testimonials.length > 1 ? (
                         <div className="flex items-center gap-1.5">

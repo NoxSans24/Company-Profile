@@ -76,6 +76,8 @@ export default function AdminContentPage() {
   const [newTestiName, setNewTestiName] = useState("");
   const [newTestiRole, setNewTestiRole] = useState("");
   const [newTestiQuote, setNewTestiQuote] = useState("");
+  const [newTestiAvatar, setNewTestiAvatar] = useState("");
+  const [newTestiRating, setNewTestiRating] = useState(5);
 
   useEffect(() => {
     void (async () => {
@@ -132,12 +134,16 @@ export default function AdminContentPage() {
           name: newTestiName.trim(),
           role: newTestiRole.trim(),
           quote: newTestiQuote.trim(),
+          avatarUrl: newTestiAvatar.trim(),
+          rating: newTestiRating,
         },
       ],
     }));
     setNewTestiName("");
     setNewTestiRole("");
     setNewTestiQuote("");
+    setNewTestiAvatar("");
+    setNewTestiRating(5);
   };
 
   const handleRemoveTestimonial = (idx: number) => {
@@ -557,6 +563,28 @@ export default function AdminContentPage() {
                       className={INPUT_CLASS}
                     />
                   </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <input
+                      value={newTestiAvatar}
+                      onChange={(e) => setNewTestiAvatar(e.target.value)}
+                      placeholder="URL foto profil klien (opsional)"
+                      className={INPUT_CLASS}
+                    />
+                    <select
+                      value={newTestiRating}
+                      onChange={(e) =>
+                        setNewTestiRating(Number(e.target.value))
+                      }
+                      aria-label="Rating testimoni"
+                      className={INPUT_CLASS}
+                    >
+                      {[5, 4, 3, 2, 1].map((n) => (
+                        <option key={n} value={n}>
+                          Rating {n} bintang
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                   <textarea
                     rows={2}
                     value={newTestiQuote}
@@ -584,7 +612,8 @@ export default function AdminContentPage() {
                       >
                         <div>
                           <p className="text-xs font-bold text-[#18292F]">
-                            {t.name} {t.role ? `· ${t.role}` : ""}
+                            {t.name} {t.role ? `· ${t.role}` : ""} ·{" "}
+                            {t.rating ?? 5}★
                           </p>
                           <p className="mt-1 text-xs leading-relaxed text-[#526770]">
                             &ldquo;{t.quote}&rdquo;
