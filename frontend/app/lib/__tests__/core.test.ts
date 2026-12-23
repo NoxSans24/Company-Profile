@@ -1,8 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  buildPropertyInquiryUrl,
   buildWhatsAppUrl,
   calculateKprMonthly,
   escapeCsvCell,
+  formatPropertyDate,
   formatRupiah,
   htmlToEditableText,
   propertyTypeLabel,
@@ -41,6 +43,29 @@ describe("WhatsApp Utilities (buildWhatsAppUrl)", () => {
   it("returns null when phone has no digits", () => {
     expect(buildWhatsAppUrl("", "Halo")).toBeNull();
     expect(buildWhatsAppUrl("---", "Halo")).toBeNull();
+  });
+});
+
+describe("Property Card Helpers", () => {
+  it("formats property dates in Indonesian locale and ignores invalid values", () => {
+    expect(formatPropertyDate("2026-12-18T07:01:41+00:00")).toBe("18 Des 2026");
+    expect(formatPropertyDate("")).toBe("");
+    expect(formatPropertyDate("bukan-tanggal")).toBe("");
+  });
+
+  it("builds a WhatsApp inquiry link with property context", () => {
+    const url = buildPropertyInquiryUrl(
+      "+62 812-3456-7890",
+      "townhouse-bintaro",
+      "Townhouse Bintaro"
+    );
+    expect(url).toContain("https://wa.me/6281234567890?text=");
+    expect(decodeURIComponent(url!.split("?text=")[1])).toBe(
+      "Halo Amanah Selaras Karya, saya tertarik dengan properti Townhouse Bintaro (townhouse-bintaro). Mohon informasi lebih lanjut."
+    );
+    expect(
+      buildPropertyInquiryUrl("", "townhouse-bintaro", "Townhouse Bintaro")
+    ).toBeNull();
   });
 });
 

@@ -40,6 +40,29 @@ export function buildWhatsAppUrl(phone: string, message: string): string | null 
   return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
 }
 
+export function formatPropertyDate(iso: string | null | undefined): string {
+  if (!iso) return "";
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Intl.DateTimeFormat("id-ID", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    timeZone: "Asia/Jakarta",
+  }).format(date);
+}
+
+export function buildPropertyInquiryUrl(
+  phone: string,
+  slug: string,
+  title: string
+): string | null {
+  return buildWhatsAppUrl(
+    phone,
+    `Halo Amanah Selaras Karya, saya tertarik dengan properti ${title} (${slug}). Mohon informasi lebih lanjut.`
+  );
+}
+
 export function calculateKprMonthly(
   price: number,
   dpPercent: number,
