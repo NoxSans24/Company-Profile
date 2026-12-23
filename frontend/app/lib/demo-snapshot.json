@@ -1,41 +1,51 @@
 {
-  "takenAt": "2026-12-23T05:11:36.157Z",
+  "takenAt": "2026-12-23T07:48:32.374Z",
   "settings": {
-    "whatsappNumber": "6281234567890",
-    "whatsappDefaultMessage": "Halo Amanah Selaras Karya, saya ingin berkonsultasi mengenai layanan properti.",
-    "email": "kontak.contoh@amanahselaraskarya.id",
-    "address": "[CONTOH] Ruko Boulevard Graha Raya Blok A No. 12, Tangerang Selatan",
-    "officeHours": "Senin - Minggu, 09.00 - 18.00 WIB",
+    "whatsappNumber": "6281112345678",
+    "whatsappDefaultMessage": "Halo Amanah Selaras Karya, saya ingin berkonsultasi mengenai properti.",
+    "email": "halo@amanahselaraskarya.id",
+    "address": "Jl. Boulevard Graha Raya No. 12, Pakulonan Barat, Tangerang Selatan, Banten 15326",
+    "officeHours": "Senin - Sabtu, 09.00 - 18.00 WIB",
     "privacyNotice": "Data Anda hanya digunakan oleh tim Amanah Selaras Karya untuk menindaklanjuti konsultasi, jadwal survei, atau pemasaran properti yang Anda ajukan.",
     "instagramUrl": "https://instagram.com/amanahselaraskarya",
-    "facebookUrl": "",
-    "youtubeUrl": "",
+    "facebookUrl": "https://facebook.com/amanahselaraskarya",
+    "youtubeUrl": "https://youtube.com/@amanahselaraskarya",
     "logoUrl": "https://amanah-selaras-karya.vercel.app/images/logo-ask.png",
     "siteContent": {
-      "heroEyebrow": "Amanah Selaras Karya • Broker Properti",
-      "heroHeadline": "Temukan properti tepat dengan transaksi amanah",
-      "heroSubtitle": "Layanan jual, beli, sewa, dan perantara rumah tinggal, tanah kavling, ruko, apartemen, hingga properti komersial untuk keluarga maupun pelaku usaha.",
+      "heroEyebrow": "Amanah Selaras Karya • Broker Properti Terpercaya",
+      "heroHeadline": "Temukan properti tepat, transaksi lebih tenang dan amanah",
+      "heroSubtitle": "Layanan jual, beli, sewa, dan perantara properti di Jabodetabek untuk rumah tinggal, tanah kavling, ruko, apartemen, hingga properti komersial. Didampingi dari survei, negosiasi, hingga proses legalitas.",
       "heroCtaPrimary": "Cari Properti",
       "heroCtaSecondary": "Titip Jual / Sewa Properti",
-      "heroImageUrl": "/images/hero-villa.jpg",
-      "featuredPropertyId": "6",
-      "aboutIntro": "Amanah Selaras Karya adalah perusahaan jasa jual, beli, sewa, dan perantara (broker) properti untuk klien individu maupun pelaku usaha.",
-      "vision": "Menjadi mitra perantara properti yang dipercaya melalui proses transaksi yang amanah, transparan, dan terstruktur.",
+      "heroImageUrl": "/images/ask-hero.jpg",
+      "featuredPropertyId": "36",
+      "aboutIntro": "PT Amanah Selaras Karya adalah perusahaan jasa jual, beli, sewa, dan perantara (broker) properti untuk klien individu maupun pelaku usaha. Kami mengutamakan transparansi informasi, verifikasi legalitas, dan pendampingan transaksi yang terukur.",
+      "vision": "Menjadi mitra perantara properti yang dipercaya melalui proses transaksi yang amanah, transparan, dan terstruktur bagi setiap klien.",
       "aboutImageUrl": "/images/about-interior.jpg",
       "testimonials": [
         {
-          "name": "[CONTOH] Budi Santoso",
+          "name": "Dimas Prasetyo",
           "role": "Pembeli Rumah, BSD City",
-          "quote": "Proses survei lokasi cepat, informasi kondisi rumah disampaikan jujur, dan tim sangat membantu koordinasi dokumen hingga akad."
+          "quote": "Proses survei lokasi cepat, kondisi rumah disampaikan apa adanya, dan tim membantu koordinasi dokumen sampai akad. Saya merasa tenang karena semua biaya dijelaskan sejak awal."
         },
         {
-          "name": "[CONTOH] Rina Wijaya",
+          "name": "Ratna Kusuma",
           "role": "Pemilik Ruko, Bekasi",
-          "quote": "Titip jual ruko berjalan transparan dari awal hingga negosiasi langsung dengan calon pembeli serius."
+          "quote": "Titip jual ruko berjalan transparan. Laporan calon pembeli rutin diterima, negosiasi difasilitasi dengan jelas, dan transaksi selesai sesuai target waktu."
+        },
+        {
+          "name": "Andi & Laras Wijaya",
+          "role": "Pembeli Rumah Pertama, Depok",
+          "quote": "Sebagai pembeli rumah pertama, kami banyak dibantu memahami alur KPR dan dokumen. Komunikasi dengan notaris dan bank juga difasilitasi dengan rapi."
+        },
+        {
+          "name": "Fajar Nugroho",
+          "role": "Investor Properti, Tangerang Selatan",
+          "quote": "Informasi legalitas dan potensi sewa setiap unit disampaikan lengkap. Saya bisa membandingkan beberapa opsi sebelum memutuskan pembelian."
         }
       ],
-      "footerDescription": "Jasa jual, beli, sewa, dan perantara properti dengan informasi transparan serta pendampingan transaksi dan legalitas.",
-      "copyrightText": "Amanah Selaras Karya. Hak Cipta Dilindungi."
+      "footerDescription": "Membantu keluarga dan pelaku usaha menemukan, menjual, serta menyewakan properti dengan informasi transparan dan pendampingan transaksi yang amanah.",
+      "copyrightText": "© 2026 PT Amanah Selaras Karya. Hak Cipta Dilindungi."
     }
   },
   "faqs": [
@@ -68,102 +78,391 @@
       "question": "Apakah ada biaya tersembunyi dalam proses transaksi?",
       "answer": "Tidak ada. Seluruh ketentuan harga, pajak transaksi, serta komisi jasa broker dijelaskan secara terbuka sejak awal sebelum Anda mengambil keputusan.",
       "category": "Umum"
+    },
+    {
+      "id": 51,
+      "question": "Apakah Amanah Selaras Karya melayani properti di luar Jabodetabek?",
+      "answer": "Fokus pemasaran kami saat ini di Jabodetabek (Jakarta, Bogor, Depok, Tangerang, dan Bekasi). Untuk properti di luar area tersebut, tim dapat membantu setelah melakukan verifikasi awal atas dokumen dan lokasi.",
+      "category": "Umum"
+    },
+    {
+      "id": 52,
+      "question": "Berapa lama proses penjualan properti titipan?",
+      "answer": "Waktu penjualan bergantung pada harga pasaran, lokasi, kondisi unit, dan kelengkapan dokumen. Kami memberikan laporan perkembangan pemasaran secara berkala serta menyarankan penyesuaian strategi bila diperlukan.",
+      "category": "Titip Jual"
+    },
+    {
+      "id": 53,
+      "question": "Biaya apa saja yang perlu disiapkan saat transaksi properti?",
+      "answer": "Secara umum pembeli menyiapkan BPHTB, biaya AJB/balik nama, dan biaya KPR bila menggunakan pembiayaan bank. Penjual menyiapkan PPh final atas penjualan. Rincian pajak dan biaya dijelaskan terbuka sebelum transaksi.",
+      "category": "Biaya & Pajak"
+    },
+    {
+      "id": 54,
+      "question": "Apakah status properti di katalog selalu terbaru?",
+      "answer": "Tim kami memperbarui status listing secara berkala. Sebelum survei atau negosiasi, kami selalu mengonfirmasi ketersediaan unit kepada pemilik agar Anda tidak membuang waktu.",
+      "category": "Katalog"
     }
   ],
   "articles": [
     {
-      "id": 20,
-      "slug": "contoh-checklist-praktis-survei-lokasi-rumah-ruko-di-kawasan-berkembang",
-      "title": "[CONTOH] Checklist Praktis Survei Lokasi Rumah & Ruko di Kawasan Berkembang",
-      "excerpt": "Hal teknis yang wajib dicek langsung saat survei lapangan, mulai dari akses jalan, drainase, hingga potensi lingkungan sekitar.",
-      "content": "<p>Survei lokasi membantu calon pembeli dan penyewa menilai kondisi fisik bangunan secara objektif. Perhatikan lebar jalan akses, kondisi drainase lingkungan, arah pencahayaan matahari, serta jarak ke fasilitas harian seperti sekolah, rumah sakit, dan akses tol.</p>\n<p>Untuk properti komersial seperti ruko, amati pula arus lalu lintas di jam operasional dan kapasitas area parkir. Jadwalkan survei bersama tim Amanah Selaras Karya untuk melihat kondisi unit secara jujur dan berdiskusi langsung dengan pemilik.</p>\n",
-      "category": "Wawasan Area",
-      "coverUrl": "https://i.pinimg.com/736x/11/48/26/11482674cbf6ca68ab6d5758953214b0.jpg",
-      "publishedAt": "2026-12-18T07:10:30+00:00"
+      "id": 50,
+      "slug": "cara-menghitung-harga-pasaran-properti-di-jabodetabek",
+      "title": "Cara Menghitung Harga Pasaran Properti di Jabodetabek",
+      "excerpt": "Pendekatan sederhana membandingkan harga per meter dan nilai sewa untuk membantu negosiasi secara lebih objektif.",
+      "content": "<p>Menentukan harga pasaran tidak cukup hanya melihat harga listing di iklan. Bandingkan harga per meter persegi tanah dan bangunan pada beberapa properti sejenis di lokasi yang berdekatan, lalu sesuaikan dengan kondisi fisik, legalitas, dan akses lingkungan.</p>\n<h2>Faktor yang memengaruhi harga</h2>\n<ul>\n<li>Lokasi dan lebar jalan akses</li>\n<li>Status legalitas dan kelengkapan dokumen</li>\n<li>Kondisi bangunan serta umur renovasi</li>\n<li>Fasilitas umum dan jarak ke transportasi</li>\n</ul>\n<p>Untuk tujuan investasi, cek pula potensi sewa tahunan dan tren permintaan di area tersebut. Tim kami dapat membantu menyiapkan perbandingan nilai komparatif sebelum Anda menentukan penawaran.</p>\n",
+      "category": "Tips Membeli",
+      "coverUrl": "https://i.pinimg.com/736x/cc/09/0d/cc090dcb621d174a5928c7f16af6bf98.jpg",
+      "publishedAt": "2026-12-23T07:47:23+00:00"
     },
     {
-      "id": 19,
-      "slug": "contoh-persiapan-dokumen-tips-pengajuan-kpr-untuk-keluarga-muda",
-      "title": "[CONTOH] Persiapan Dokumen & Tips Pengajuan KPR untuk Keluarga Muda",
-      "excerpt": "Daftar dokumen awal dan hal-hal yang perlu disiapkan agar proses evaluasi KPR di bank rekanan berjalan lebih lancar.",
-      "content": "<p>Bagi keluarga muda atau pencari rumah pertama, persiapan dokumen sejak dini sangat membantu kelancaran pengajuan KPR. Siapkan KTP, KK, NPWP, slip gaji atau laporan keuangan usaha, serta mutasi rekening 3 hingga 6 bulan terakhir.</p>\n<p>Gunakan simulasi cicilan pada halaman detail properti sebagai gambaran awal kemampuan bayar bulanan. Keputusan persetujuan dan suku bunga final sepenuhnya mengikuti penilaian pihak bank rekanan.</p>\n",
+      "id": 49,
+      "slug": "simulasi-cicilan-kpr-kenali-dp-tenor-dan-biaya-awal",
+      "title": "Simulasi Cicilan KPR: Kenali DP, Tenor, dan Biaya Awal",
+      "excerpt": "Cara sederhana memahami pengaruh DP, tenor, bunga, dan biaya awal terhadap cicilan bulanan properti.",
+      "content": "<p>Sebelum memilih rumah, luangkan waktu untuk menghitung kemampuan cicilan secara realistis. Semakin besar DP dan semakin pendek tenor, semakin kecil beban bunga, tetapi cicilan bulanan menjadi lebih tinggi.</p>\n<h2>Komponen biaya yang perlu dihitung</h2>\n<ul>\n<li>Uang muka (DP) minimal sesuai ketentuan bank</li>\n<li>Biaya provisi, administrasi, dan appraisal</li>\n<li>Asuransi jiwa dan kebakaran</li>\n<li>Biaya notaris, AJB, dan balik nama</li>\n</ul>\n<p>Gunakan fitur simulasi pada halaman detail properti sebagai estimasi awal, lalu konsultasikan angka final dengan bank rekanan sebelum melakukan booking unit.</p>\n",
       "category": "Panduan KPR",
-      "coverUrl": "https://i.pinimg.com/736x/64/5c/45/645c4500d59067d1c08d19f00181679d.jpg",
-      "publishedAt": "2026-12-18T07:10:06+00:00"
+      "coverUrl": "https://i.pinimg.com/736x/ba/2f/07/ba2f0737e6c86a6c761a415f6c8ea395.jpg",
+      "publishedAt": "2026-12-23T07:47:22+00:00"
     },
     {
-      "id": 18,
-      "slug": "contoh-panduan-memeriksa-legalitas-shm-hgb-ajb-sebelum-membeli-rumah",
-      "title": "[CONTOH] Panduan Memeriksa Legalitas SHM, HGB & AJB Sebelum Membeli Rumah",
+      "id": 48,
+      "slug": "hal-yang-wajib-dicek-sebelum-menyewakan-rumah-atau-ruko",
+      "title": "Hal yang Wajib Dicek Sebelum Menyewakan Rumah atau Ruko",
+      "excerpt": "Persiapan fisik, administrasi, dan harga sewa agar properti cepat tersewa dengan penyewa yang tepat.",
+      "content": "<p>Menentukan harga sewa yang realistis adalah langkah awal agar properti cepat tersewa. Bandingkan unit sejenis di lokasi sekitar dengan mempertimbangkan luas, kondisi bangunan, fasilitas, dan akses jalan.</p>\n<h2>Persiapan sebelum memasarkan</h2>\n<ul>\n<li>Rapikan cat, atap, pintu, dan saluran air</li>\n<li>Pastikan listrik, air, dan jaringan internet berfungsi baik</li>\n<li>Siapkan perjanjian sewa yang jelas hak dan kewajiban kedua pihak</li>\n<li>Dokumentasikan kondisi unit sebelum serah terima</li>\n</ul>\n<p>Tim kami membantu menyaring calon penyewa, mengatur jadwal survei, dan mendampingi negosiasi agar proses sewa berjalan aman dan tertib administrasi.</p>\n",
+      "category": "Tips Menjual",
+      "coverUrl": "https://i.pinimg.com/736x/a4/f3/18/a4f31855d8ae4682960da7e406dd311e.jpg",
+      "publishedAt": "2026-12-23T07:47:22+00:00"
+    },
+    {
+      "id": 47,
+      "slug": "checklist-praktis-survei-lokasi-rumah-ruko-di-kawasan-berkembang",
+      "title": "Checklist Praktis Survei Lokasi Rumah & Ruko di Kawasan Berkembang",
+      "excerpt": "Hal teknis yang wajib dicek langsung saat survei lapangan, mulai dari akses jalan, drainase, hingga potensi lingkungan sekitar.",
+      "content": "<p>Survei lokasi membantu calon pembeli dan penyewa menilai kondisi fisik bangunan secara objektif. Perhatikan lebar jalan akses, kondisi drainase lingkungan, arah pencahayaan matahari, serta jarak ke fasilitas harian seperti sekolah, rumah sakit, dan akses tol.</p>\n<h2>Cek langsung di lapangan</h2>\n<ul>\n<li>Kondisi atap, dinding, lantai, dan instalasi air/listrik</li>\n<li>Akses kendaraan, area parkir, dan sirkulasi tamu</li>\n<li>Potensi banjir atau genangan saat hujan</li>\n<li>Kebisingan dan aktivitas lingkungan sekitar</li>\n</ul>\n<p>Untuk properti komersial seperti ruko, amati pula arus lalu lintas di jam operasional dan kapasitas area parkir. Jadwalkan survei bersama tim Amanah Selaras Karya untuk melihat kondisi unit secara jujur dan berdiskusi langsung dengan pemilik.</p>\n",
+      "category": "Wawasan Area",
+      "coverUrl": "https://i.pinimg.com/736x/80/cf/26/80cf2672f69378a7c7be0814c20a429b.jpg",
+      "publishedAt": "2026-12-23T07:47:22+00:00"
+    },
+    {
+      "id": 46,
+      "slug": "persiapan-dokumen-tips-pengajuan-kpr-untuk-keluarga-muda",
+      "title": "Persiapan Dokumen & Tips Pengajuan KPR untuk Keluarga Muda",
+      "excerpt": "Daftar dokumen awal dan hal-hal yang perlu disiapkan agar proses evaluasi KPR di bank rekanan berjalan lebih lancar.",
+      "content": "<p>Bagi keluarga muda atau pencari rumah pertama, persiapan dokumen sejak dini sangat membantu kelancaran pengajuan KPR. Siapkan KTP, KK, NPWP, slip gaji atau laporan keuangan usaha, serta mutasi rekening 3 hingga 6 bulan terakhir.</p>\n<h2>Tips agar pengajuan lebih lancar</h2>\n<ul>\n<li>Hitung rasio cicilan agar tidak melebihi 30-35% penghasilan bulanan</li>\n<li>Siapkan dana untuk DP, biaya appraisal, asuransi, dan notaris</li>\n<li>Hindari cicilan baru lain menjelang proses evaluasi bank</li>\n<li>Pastikan data pekerjaan dan rekening konsisten</li>\n</ul>\n<p>Gunakan simulasi cicilan pada halaman detail properti sebagai gambaran awal kemampuan bayar bulanan. Keputusan persetujuan dan suku bunga final sepenuhnya mengikuti penilaian pihak bank rekanan.</p>\n",
+      "category": "Panduan KPR",
+      "coverUrl": "https://i.pinimg.com/736x/cf/a8/b3/cfa8b3a5bd585f14b85b5fdf538434fd.jpg",
+      "publishedAt": "2026-12-23T07:47:22+00:00"
+    },
+    {
+      "id": 45,
+      "slug": "panduan-memeriksa-legalitas-shm-hgb-ajb-sebelum-membeli-rumah",
+      "title": "Panduan Memeriksa Legalitas SHM, HGB & AJB Sebelum Membeli Rumah",
       "excerpt": "Langkah dasar memeriksa sertifikat, PBB, dan kesesuaian data kepemilikan sebelum menandatangani akta jual beli properti.",
-      "content": "<p>Memeriksa kelengkapan dokumen legalitas merupakan langkah paling penting sebelum memutuskan membeli rumah atau tanah kavling. Pastikan sertifikat asli (SHM atau HGB) sesuai dengan identitas penjual dan tidak sedang dalam sengketa.</p>\n<p>Periksa pula bukti pembayaran PBB tahun berjalan serta izin bangunan (IMB/PBG). Tim Amanah Selaras Karya mendampingi koordinasi verifikasi berkas bersama notaris/PPAT agar proses balik nama berjalan transparan sesuai ketentuan yang berlaku.</p>\n",
+      "content": "<p>Memeriksa kelengkapan dokumen legalitas merupakan langkah paling penting sebelum memutuskan membeli rumah atau tanah kavling. Pastikan sertifikat asli (SHM atau HGB) sesuai dengan identitas penjual dan tidak sedang dalam sengketa atau dijaminkan tanpa keterangan yang jelas.</p>\n<h2>Dokumen yang perlu diperiksa</h2>\n<ul>\n<li>Sertifikat asli dan buku pemilik</li>\n<li>PBB lima tahun terakhir serta bukti pembayaran terakhir</li>\n<li>IMB atau PBG untuk bangunan</li>\n<li>KTP, KK, dan dokumen pendukung penjual</li>\n</ul>\n<p>Periksa pula kesesuaian luas tanah dan bangunan di sertifikat dengan kondisi fisik di lapangan. Tim Amanah Selaras Karya mendampingi koordinasi verifikasi berkas bersama notaris/PPAT agar proses balik nama berjalan transparan sesuai ketentuan yang berlaku.</p>\n",
       "category": "Legalitas",
-      "coverUrl": "https://i.pinimg.com/736x/9e/5f/54/9e5f54a5baef53f520699a130ddf4019.jpg",
-      "publishedAt": "2026-12-18T07:09:58+00:00"
+      "coverUrl": "https://i.pinimg.com/736x/c6/7e/6c/c67e6c7debb2b57aa6ba0340e4a1ea21.jpg",
+      "publishedAt": "2026-12-23T07:47:21+00:00"
     }
   ],
   "properties": [
     {
-      "id": 9,
-      "slug": "contoh-townhouse-tropis-modern-bintaro-jaya",
-      "title": "[CONTOH] Townhouse Tropis Modern Bintaro Jaya",
+      "id": 44,
+      "slug": "ruko-modern-2-lantai-tebet-jakarta-selatan",
+      "title": "Ruko Modern 2 Lantai Tebet Jakarta Selatan",
       "excerpt": "",
-      "description": "<p>Listing contoh untuk segmen keluarga mapan di kawasan Bintaro Jaya. Dilengkapi 4 kamar tidur, ruang keluarga luas, dan akses cepat menuju Tol Pondok Aren serta Stasiun Jurangmangu.</p>\n",
-      "tujuan": "jual",
-      "status": "siap_huni",
-      "tipe": "rumah_primary",
-      "harga": 2350000000,
-      "lokasi": "Bintaro Jaya, Tangerang Selatan",
-      "luasTanah": 120,
-      "luasBangunan": 165,
-      "kamarTidur": 4,
-      "kamarMandi": 3,
-      "garasi": "2 Mobil",
-      "kondisi": "Contoh data sementara: unit baru arsitektur tropis modern, pencahayaan alami optimal, row jalan lebar.",
-      "legalitasTerverifikasi": "SHM (Contoh Data)",
+      "description": "<p>Ruko dua lantai di lokasi strategis Tebet dengan fasad modern dan akses langsung ke jalan utama. Lantai dasar dapat difungsikan sebagai toko, kafe, atau kantor layanan, sementara lantai atas fleksibel untuk ruang kerja atau penyimpanan.</p>\n<p>Disewakan per tahun, cocok untuk pelaku usaha yang membutuhkan lokasi dekat pusat kuliner dan transportasi umum.</p>\n",
+      "tujuan": "sewa",
+      "status": "tersedia",
+      "tipe": "ruko",
+      "harga": 120000000,
+      "lokasi": "Tebet, Jakarta Selatan",
+      "luasTanah": 60,
+      "luasBangunan": 120,
+      "kamarTidur": null,
+      "kamarMandi": 2,
+      "garasi": "1 Mobil + Area Parkir",
+      "kondisi": "Bangunan terawat, siap pakai usaha, fasad bersih, akses jalan utama.",
+      "legalitasTerverifikasi": "HGB - terverifikasi",
       "fasilitas": [
-        "Keamanan 24 Jam",
-        "One Gate System",
-        "Taman & Area Hijau",
-        "Carport / Garasi",
-        "Internet Fiber Ready"
+        "Akses Jalan Utama",
+        "Carport 1 Mobil",
+        "Listrik 2200 VA",
+        "Internet Fiber Ready",
+        "Toilet di Tiap Lantai"
       ],
       "fasilitasSekitar": [
-        "6 menit ke Bintaro Jaya Xchange Mall",
-        "8 menit ke Stasiun KRL Jurangmangu",
-        "10 menit ke RS Premier Bintaro",
-        "Dekat akses Tol Pondok Aren"
+        "5 menit ke Stasiun Tebet",
+        "Dekat pasar & pusat kuliner Tebet",
+        "10 menit ke Kuningan",
+        "Akses mudah ke Tol Jatinegara"
       ],
-      "petaEmbedUrl": "https://maps.google.com/maps?q=Bintaro+Jaya+Tangerang+Selatan&t=&z=14&ie=UTF8&iwloc=&output=embed",
-      "unggulan": true,
-      "enableKpr": true,
+      "petaEmbedUrl": "https://maps.google.com/maps?q=Tebet%2C%20Jakarta%20Selatan&t=&z=14&ie=UTF8&iwloc=&output=embed",
+      "unggulan": false,
+      "enableKpr": false,
       "brochureUrl": "",
       "imageUrls": [
-        "https://i.pinimg.com/736x/11/48/26/11482674cbf6ca68ab6d5758953214b0.jpg",
-        "https://i.pinimg.com/736x/64/5c/45/645c4500d59067d1c08d19f00181679d.jpg"
+        "https://amanah-selaras-karya.vercel.app/images/ask-ruko.jpg"
       ],
       "gallery": [
         {
-          "url": "https://i.pinimg.com/736x/11/48/26/11482674cbf6ca68ab6d5758953214b0.jpg",
+          "url": "https://amanah-selaras-karya.vercel.app/images/ask-ruko.jpg",
           "width": 1200,
           "height": 900,
-          "alt": "[CONTOH] Townhouse Tropis Modern Bintaro Jaya"
-        },
-        {
-          "url": "https://i.pinimg.com/736x/64/5c/45/645c4500d59067d1c08d19f00181679d.jpg",
-          "width": 1200,
-          "height": 900,
-          "alt": "[CONTOH] Townhouse Tropis Modern Bintaro Jaya"
+          "alt": "Ruko Modern 2 Lantai Tebet Jakarta Selatan"
         }
       ],
-      "updatedAt": "2026-12-18T06:58:37+00:00"
+      "updatedAt": "2026-12-23T07:48:29+00:00"
     },
     {
-      "id": 8,
-      "slug": "contoh-rumah-nyaman-siap-huni-disewakan",
-      "title": "[CONTOH] Rumah Nyaman Siap Huni Disewakan",
+      "id": 43,
+      "slug": "villa-tropis-modern-dengan-kolam-renang-sentul",
+      "title": "Villa Tropis Modern dengan Kolam Renang Sentul",
       "excerpt": "",
-      "description": "<p>Listing contoh sementara untuk kategori properti sewa Amanah Selaras Karya. Harga sewa per tahun, informasi lengkap dan jadwal survei dapat dikonsultasikan langsung dengan tim.</p>\n",
+      "description": "<p>Villa dua lantai dengan konsep resort tropis di kawasan Sentul, Bogor. Dilengkapi kolam renang pribadi, gazebo, area BBQ, dan taman hijau yang menghadap pemandangan pegunungan.</p>\n<p>Unit full furnished dan terawat, cocok sebagai hunian akhir pekan, rumah keluarga besar, atau properti investasi sewa harian dengan lokasi dekat titik wisata Sentul.</p>\n",
+      "tujuan": "jual",
+      "status": "siap_huni",
+      "tipe": "rumah_secondary",
+      "harga": 4500000000,
+      "lokasi": "Sentul, Bogor",
+      "luasTanah": 300,
+      "luasBangunan": 250,
+      "kamarTidur": 4,
+      "kamarMandi": 4,
+      "garasi": "2 Mobil",
+      "kondisi": "Villa terawat, full furnished, kolam renang pribadi, view pegunungan, cocok untuk hunian atau investasi sewa.",
+      "legalitasTerverifikasi": "SHM - terverifikasi",
+      "fasilitas": [
+        "Kolam Renang Pribadi",
+        "Taman Tropis",
+        "Full Furnished",
+        "Area BBQ & Gazebo",
+        "Keamanan 24 Jam",
+        "Carport 2 Mobil"
+      ],
+      "fasilitasSekitar": [
+        "View Gunung Salak",
+        "Dekat Tol Sentul City",
+        "10 menit ke AEON Mall Sentul City",
+        "Dekat lapangan golf & hotel kawasan Sentul"
+      ],
+      "petaEmbedUrl": "https://maps.google.com/maps?q=Sentul%2C%20Bogor&t=&z=14&ie=UTF8&iwloc=&output=embed",
+      "unggulan": true,
+      "enableKpr": false,
+      "brochureUrl": "",
+      "imageUrls": [
+        "https://i.pinimg.com/736x/38/a2/6f/38a26f9bb9e5012fb74a89871a04a5d2.jpg",
+        "https://i.pinimg.com/736x/63/fb/4f/63fb4f2ce85b2ca3d0c49473916588d2.jpg",
+        "https://i.pinimg.com/736x/c5/d5/50/c5d550125f4e4ddef104208d023a6427.jpg",
+        "https://i.pinimg.com/736x/08/2e/7b/082e7b08d8121da8d256326c76624eee.jpg"
+      ],
+      "gallery": [
+        {
+          "url": "https://i.pinimg.com/736x/38/a2/6f/38a26f9bb9e5012fb74a89871a04a5d2.jpg",
+          "width": 1200,
+          "height": 900,
+          "alt": "Villa Tropis Modern dengan Kolam Renang Sentul"
+        },
+        {
+          "url": "https://i.pinimg.com/736x/63/fb/4f/63fb4f2ce85b2ca3d0c49473916588d2.jpg",
+          "width": 1200,
+          "height": 900,
+          "alt": "Villa Tropis Modern dengan Kolam Renang Sentul"
+        },
+        {
+          "url": "https://i.pinimg.com/736x/c5/d5/50/c5d550125f4e4ddef104208d023a6427.jpg",
+          "width": 1200,
+          "height": 900,
+          "alt": "Villa Tropis Modern dengan Kolam Renang Sentul"
+        },
+        {
+          "url": "https://i.pinimg.com/736x/08/2e/7b/082e7b08d8121da8d256326c76624eee.jpg",
+          "width": 1200,
+          "height": 900,
+          "alt": "Villa Tropis Modern dengan Kolam Renang Sentul"
+        }
+      ],
+      "updatedAt": "2026-12-23T07:47:20+00:00"
+    },
+    {
+      "id": 42,
+      "slug": "rumah-hook-minimalis-2-lantai-cinere-depok",
+      "title": "Rumah Hook Minimalis 2 Lantai Cinere Depok",
+      "excerpt": "",
+      "description": "<p>Rumah hook dua lantai dengan renovasi rapi di kawasan Cinere, Depok. Posisi sudut memberikan taman samping, sirkulasi udara yang baik, dan area parkir yang lebih lega dibanding rumah deret biasa.</p>\n<p>Unit siap huni dengan empat kamar tidur, ruang keluarga luas, dan akses cepat ke jalan raya serta stasiun terdekat.</p>\n",
+      "tujuan": "jual",
+      "status": "siap_huni",
+      "tipe": "rumah_secondary",
+      "harga": 1250000000,
+      "lokasi": "Cinere, Depok",
+      "luasTanah": 150,
+      "luasBangunan": 130,
+      "kamarTidur": 4,
+      "kamarMandi": 3,
+      "garasi": "2 Mobil",
+      "kondisi": "Renovasi rapi, siap huni, posisi hook dengan taman samping dan sirkulasi udara baik.",
+      "legalitasTerverifikasi": "SHM - terverifikasi",
+      "fasilitas": [
+        "Posisi Hook",
+        "Taman Samping",
+        "Carport 2 Mobil",
+        "Keamanan Lingkungan 24 Jam",
+        "Air PDAM"
+      ],
+      "fasilitasSekitar": [
+        "Dekat jalan raya Cinere",
+        "5 menit ke Stasiun Pondok Rajeg",
+        "Dekat sekolah & pusat perbelanjaan Cinere",
+        "Akses mudah ke Tol Depok-Antasari"
+      ],
+      "petaEmbedUrl": "https://maps.google.com/maps?q=Cinere%2C%20Depok&t=&z=14&ie=UTF8&iwloc=&output=embed",
+      "unggulan": false,
+      "enableKpr": true,
+      "brochureUrl": "",
+      "imageUrls": [
+        "https://i.pinimg.com/736x/80/cf/26/80cf2672f69378a7c7be0814c20a429b.jpg",
+        "https://i.pinimg.com/736x/22/73/05/227305062a6a4dd6d4ff367aa0252a5a.jpg",
+        "https://i.pinimg.com/736x/dc/9b/77/dc9b7793a2396b77b6c02275ec0096c4.jpg"
+      ],
+      "gallery": [
+        {
+          "url": "https://i.pinimg.com/736x/80/cf/26/80cf2672f69378a7c7be0814c20a429b.jpg",
+          "width": 1200,
+          "height": 900,
+          "alt": "Rumah Hook Minimalis 2 Lantai Cinere Depok"
+        },
+        {
+          "url": "https://i.pinimg.com/736x/22/73/05/227305062a6a4dd6d4ff367aa0252a5a.jpg",
+          "width": 1200,
+          "height": 900,
+          "alt": "Rumah Hook Minimalis 2 Lantai Cinere Depok"
+        },
+        {
+          "url": "https://i.pinimg.com/736x/dc/9b/77/dc9b7793a2396b77b6c02275ec0096c4.jpg",
+          "width": 1200,
+          "height": 900,
+          "alt": "Rumah Hook Minimalis 2 Lantai Cinere Depok"
+        }
+      ],
+      "updatedAt": "2026-12-23T07:47:20+00:00"
+    },
+    {
+      "id": 41,
+      "slug": "tanah-kavling-strategis-siap-bangun-sentul-city",
+      "title": "Tanah Kavling Strategis Siap Bangun Sentul City",
+      "excerpt": "",
+      "description": "<p>Kavling siap bangun di kawasan Sentul City dengan kontur datar dan batas kepemilikan yang jelas. Akses jalan lingkungan sudah cor beton dan jaringan listrik serta air tersedia di sekitar lokasi.</p>\n<p>Lokasi cocok untuk membangun rumah keluarga, villa kecil, atau hunian investasi dengan udara sejuk dan akses cepat ke gerbang tol.</p>\n",
+      "tujuan": "jual",
+      "status": "tersedia",
+      "tipe": "tanah_kavling",
+      "harga": 750000000,
+      "lokasi": "Sentul City, Bogor",
+      "luasTanah": 200,
+      "luasBangunan": null,
+      "kamarTidur": null,
+      "kamarMandi": null,
+      "garasi": "",
+      "kondisi": "Tanah datar, kontur rapi, batas kavling jelas, akses jalan lingkungan cor beton, siap bangun.",
+      "legalitasTerverifikasi": "SHM - terverifikasi",
+      "fasilitas": [
+        "Akses Jalan Cor Beton",
+        "Batas Kavling Jelas",
+        "Listrik & Air Tersedia",
+        "Lingkungan Perumahan"
+      ],
+      "fasilitasSekitar": [
+        "Dekat gerbang Tol Sentul City",
+        "5 menit ke AEON Mall Sentul City",
+        "10 menit ke Stasiun Sentul",
+        "Dekat sekolah & rumah sakit kawasan Sentul"
+      ],
+      "petaEmbedUrl": "https://maps.google.com/maps?q=Sentul%20City%2C%20Bogor&t=&z=14&ie=UTF8&iwloc=&output=embed",
+      "unggulan": false,
+      "enableKpr": false,
+      "brochureUrl": "",
+      "imageUrls": [
+        "https://amanah-selaras-karya.vercel.app/images/ask-kavling.jpg"
+      ],
+      "gallery": [
+        {
+          "url": "https://amanah-selaras-karya.vercel.app/images/ask-kavling.jpg",
+          "width": 1200,
+          "height": 900,
+          "alt": "Tanah Kavling Strategis Siap Bangun Sentul City"
+        }
+      ],
+      "updatedAt": "2026-12-23T07:48:29+00:00"
+    },
+    {
+      "id": 40,
+      "slug": "apartemen-modern-2br-full-furnished-bsd-city",
+      "title": "Apartemen Modern 2BR Full Furnished BSD City",
+      "excerpt": "",
+      "description": "<p>Unit apartemen dua kamar tidur di tower modern BSD City dengan tata ruang efisien dan pencahayaan alami. Unit diserahkan full furnished dengan dapur compact, ruang tamu menyatu, dan balkon menghadap kawasan kota.</p>\n<p>Akses mudah ke pusat belanja, stasiun, kampus, dan koridor perkantoran. Cocok untuk hunian pertama maupun investasi sewa jangka panjang.</p>\n",
+      "tujuan": "jual",
+      "status": "siap_huni",
+      "tipe": "apartemen",
+      "harga": 850000000,
+      "lokasi": "BSD City, Tangerang Selatan",
+      "luasTanah": null,
+      "luasBangunan": 68,
+      "kamarTidur": 2,
+      "kamarMandi": 2,
+      "garasi": "1 Akses Parkir",
+      "kondisi": "Fully furnished, siap huni, unit di lantai menengah dengan pemandangan kota.",
+      "legalitasTerverifikasi": "SHM Sarusun - terverifikasi",
+      "fasilitas": [
+        "Kolam Renang",
+        "Gym & Clubhouse",
+        "Keamanan 24 Jam",
+        "Lift & Akses Parkir Basement",
+        "Internet Fiber Ready",
+        "Full Furnished"
+      ],
+      "fasilitasSekitar": [
+        "Akses langsung ke pusat belanja BSD City",
+        "Dekat Stasiun Rawa Buntu",
+        "Dekat kampus & sekolah internasional",
+        "10 menit ke Eka Hospital"
+      ],
+      "petaEmbedUrl": "https://maps.google.com/maps?q=BSD%20City%2C%20Tangerang%20Selatan&t=&z=14&ie=UTF8&iwloc=&output=embed",
+      "unggulan": false,
+      "enableKpr": true,
+      "brochureUrl": "",
+      "imageUrls": [
+        "https://amanah-selaras-karya.vercel.app/images/ask-apartment.jpg",
+        "https://i.pinimg.com/736x/ba/2f/07/ba2f0737e6c86a6c761a415f6c8ea395.jpg",
+        "https://i.pinimg.com/736x/cc/09/0d/cc090dcb621d174a5928c7f16af6bf98.jpg"
+      ],
+      "gallery": [
+        {
+          "url": "https://amanah-selaras-karya.vercel.app/images/ask-apartment.jpg",
+          "width": 1200,
+          "height": 900,
+          "alt": "Apartemen Modern 2BR Full Furnished BSD City"
+        },
+        {
+          "url": "https://i.pinimg.com/736x/ba/2f/07/ba2f0737e6c86a6c761a415f6c8ea395.jpg",
+          "width": 1200,
+          "height": 900,
+          "alt": "Apartemen Modern 2BR Full Furnished BSD City"
+        },
+        {
+          "url": "https://i.pinimg.com/736x/cc/09/0d/cc090dcb621d174a5928c7f16af6bf98.jpg",
+          "width": 1200,
+          "height": 900,
+          "alt": "Apartemen Modern 2BR Full Furnished BSD City"
+        }
+      ],
+      "updatedAt": "2026-12-23T07:48:28+00:00"
+    },
+    {
+      "id": 39,
+      "slug": "rumah-nyaman-siap-huni-semi-furnished-kemang",
+      "title": "Rumah Nyaman Siap Huni Semi-Furnished Kemang",
+      "excerpt": "",
+      "description": "<p>Rumah dua lantai di kawasan tenang Kemang dengan taman kecil di depan dan ruang keluarga yang lapang. Interior dirawat baik dan siap ditempati keluarga maupun profesional yang bekerja di koridor TB Simatupang.</p>\n<p>Disewakan per tahun dengan kondisi semi-furnished. Jadwal survei dan detail ketentuan sewa dapat dikonsultasikan langsung dengan tim kami.</p>\n",
       "tujuan": "sewa",
       "status": "siap_huni",
       "tipe": "rumah_secondary",
@@ -174,13 +473,14 @@
       "kamarTidur": 3,
       "kamarMandi": 3,
       "garasi": "2 Mobil",
-      "kondisi": "Contoh data sementara: rumah terawat, semi-furnished, siap huni.",
-      "legalitasTerverifikasi": "",
+      "kondisi": "Rumah terawat, semi-furnished, siap huni, lingkungan tenang dengan akses mudah ke jalan utama.",
+      "legalitasTerverifikasi": "SHM - terverifikasi",
       "fasilitas": [
         "Keamanan 24 Jam",
-        "Carport / Garasi",
+        "Carport / Garasi 2 Mobil",
         "Taman & Area Hijau",
-        "Air PDAM / Jetpump"
+        "Air PDAM / Jetpump",
+        "AC di Area Utama"
       ],
       "fasilitasSekitar": [
         "5 menit ke Kemang Village & Lippo Mall",
@@ -188,36 +488,43 @@
         "Dekat RS Brawijaya & Klinik Internasional",
         "Lingkungan tenang & akses mudah ke jalan utama"
       ],
-      "petaEmbedUrl": "https://maps.google.com/maps?q=Kemang+Jakarta+Selatan&t=&z=14&ie=UTF8&iwloc=&output=embed",
+      "petaEmbedUrl": "https://maps.google.com/maps?q=Kemang%2C%20Jakarta%20Selatan&t=&z=14&ie=UTF8&iwloc=&output=embed",
       "unggulan": true,
-      "enableKpr": true,
+      "enableKpr": false,
       "brochureUrl": "",
       "imageUrls": [
         "https://i.pinimg.com/736x/a8/9b/99/a89b99b23f59a27235bf4de8a80e4786.jpg",
-        "https://i.pinimg.com/736x/9e/5f/54/9e5f54a5baef53f520699a130ddf4019.jpg"
+        "https://i.pinimg.com/736x/9e/5f/54/9e5f54a5baef53f520699a130ddf4019.jpg",
+        "https://i.pinimg.com/736x/a4/f3/18/a4f31855d8ae4682960da7e406dd311e.jpg"
       ],
       "gallery": [
         {
           "url": "https://i.pinimg.com/736x/a8/9b/99/a89b99b23f59a27235bf4de8a80e4786.jpg",
           "width": 1200,
           "height": 900,
-          "alt": "[CONTOH] Rumah Nyaman Siap Huni Disewakan"
+          "alt": "Rumah Nyaman Siap Huni Semi-Furnished Kemang"
         },
         {
           "url": "https://i.pinimg.com/736x/9e/5f/54/9e5f54a5baef53f520699a130ddf4019.jpg",
           "width": 1200,
           "height": 900,
-          "alt": "[CONTOH] Rumah Nyaman Siap Huni Disewakan"
+          "alt": "Rumah Nyaman Siap Huni Semi-Furnished Kemang"
+        },
+        {
+          "url": "https://i.pinimg.com/736x/a4/f3/18/a4f31855d8ae4682960da7e406dd311e.jpg",
+          "width": 1200,
+          "height": 900,
+          "alt": "Rumah Nyaman Siap Huni Semi-Furnished Kemang"
         }
       ],
-      "updatedAt": "2026-12-18T06:58:07+00:00"
+      "updatedAt": "2026-12-23T07:47:19+00:00"
     },
     {
-      "id": 7,
-      "slug": "contoh-ruko-3-lantai-boulevard-komersial",
-      "title": "[CONTOH] Ruko 3 Lantai Boulevard Komersial",
+      "id": 38,
+      "slug": "ruko-3-lantai-boulevard-komersial-summarecon-bekasi",
+      "title": "Ruko 3 Lantai Boulevard Komersial Summarecon Bekasi",
       "excerpt": "",
-      "description": "<p>Listing contoh sementara untuk segmen B2B Amanah Selaras Karya. Cocok untuk kantor cabang, klinik, atau ruang usaha di jalan utama komersial.</p>\n",
+      "description": "<p>Ruko tiga lantai di jalan utama kawasan komersial Summarecon Bekasi dengan fasad modern dan area parkir luas. Lantai dasar cocok untuk showroom atau ruang usaha, sedangkan lantai atas dapat digunakan untuk kantor operasional.</p>\n<p>Sangat sesuai untuk kantor cabang, klinik, showroom, atau usaha kuliner yang membutuhkan visibilitas tinggi dan akses langsung ke jalan raya.</p>\n",
       "tujuan": "jual",
       "status": "tersedia",
       "tipe": "ruko",
@@ -228,13 +535,14 @@
       "kamarTidur": null,
       "kamarMandi": 3,
       "garasi": "Area Parkir Luas",
-      "kondisi": "Contoh data sementara: bangunan terawat, area parkir luas, siap pakai usaha.",
-      "legalitasTerverifikasi": "HGB (Contoh Data)",
+      "kondisi": "Bangunan terawat, siap pakai usaha, fasad modern, akses jalan dua mobil.",
+      "legalitasTerverifikasi": "HGB - terverifikasi",
       "fasilitas": [
         "Keamanan 24 Jam",
         "Akses Jalan 2 Mobil",
         "Listrik 2200+ VA",
-        "Internet Fiber Ready"
+        "Internet Fiber Ready",
+        "Toilet di Tiap Lantai"
       ],
       "fasilitasSekitar": [
         "3 menit ke Summarecon Mall Bekasi",
@@ -242,36 +550,43 @@
         "Dekat RS Mitra Keluarga Bekasi Barat",
         "Area komersial ramai & akses angkutan umum"
       ],
-      "petaEmbedUrl": "https://maps.google.com/maps?q=Summarecon+Bekasi&t=&z=14&ie=UTF8&iwloc=&output=embed",
+      "petaEmbedUrl": "https://maps.google.com/maps?q=Summarecon%20Bekasi&t=&z=14&ie=UTF8&iwloc=&output=embed",
       "unggulan": true,
       "enableKpr": true,
       "brochureUrl": "",
       "imageUrls": [
         "https://i.pinimg.com/736x/8b/a5/fd/8ba5fd275b5c56ae8e9d8e2504906129.jpg",
-        "https://i.pinimg.com/736x/a2/60/67/a2606763e6f5bfd5fcb9c9968884dd85.jpg"
+        "https://i.pinimg.com/736x/a2/60/67/a2606763e6f5bfd5fcb9c9968884dd85.jpg",
+        "https://i.pinimg.com/originals/ee/77/56/ee77564a02f821f47a786a0118425b24.png"
       ],
       "gallery": [
         {
           "url": "https://i.pinimg.com/736x/8b/a5/fd/8ba5fd275b5c56ae8e9d8e2504906129.jpg",
           "width": 1200,
           "height": 900,
-          "alt": "[CONTOH] Ruko 3 Lantai Boulevard Komersial"
+          "alt": "Ruko 3 Lantai Boulevard Komersial Summarecon Bekasi"
         },
         {
           "url": "https://i.pinimg.com/736x/a2/60/67/a2606763e6f5bfd5fcb9c9968884dd85.jpg",
           "width": 1200,
           "height": 900,
-          "alt": "[CONTOH] Ruko 3 Lantai Boulevard Komersial"
+          "alt": "Ruko 3 Lantai Boulevard Komersial Summarecon Bekasi"
+        },
+        {
+          "url": "https://i.pinimg.com/originals/ee/77/56/ee77564a02f821f47a786a0118425b24.png",
+          "width": 1200,
+          "height": 900,
+          "alt": "Ruko 3 Lantai Boulevard Komersial Summarecon Bekasi"
         }
       ],
-      "updatedAt": "2026-12-18T06:57:52+00:00"
+      "updatedAt": "2026-12-23T07:47:19+00:00"
     },
     {
-      "id": 6,
-      "slug": "contoh-cluster-harmoni-residence-2-lantai",
-      "title": "[CONTOH] Cluster Harmoni Residence 2 Lantai",
+      "id": 37,
+      "slug": "cluster-harmoni-residence-2-lantai-bsd-city",
+      "title": "Cluster Harmoni Residence 2 Lantai BSD City",
       "excerpt": "",
-      "description": "<p>Listing contoh sementara untuk demonstrasi katalog Amanah Selaras Karya. Menampilkan tata ruang modern 2 lantai untuk keluarga muda dengan akses mudah ke fasilitas umum.</p>\n",
+      "description": "<p>Rumah cluster dua lantai di kawasan BSD City dengan desain minimalis modern dan tata ruang efisien. Setiap lantai terbagi jelas antara area tamu, ruang keluarga, dan kamar tidur sehingga privasi penghuni tetap terjaga.</p>\n<p>Unit siap huni di lingkungan tertutup one gate, dekat dengan akses tol, stasiun, sekolah, dan pusat belanja harian.</p>\n",
       "tujuan": "jual",
       "status": "siap_huni",
       "tipe": "rumah_primary",
@@ -282,14 +597,15 @@
       "kamarTidur": 3,
       "kamarMandi": 2,
       "garasi": "2 Mobil",
-      "kondisi": "Contoh data sementara: unit baru siap huni, lingkungan cluster tertutup.",
-      "legalitasTerverifikasi": "SHM (Contoh Data)",
+      "kondisi": "Unit baru siap huni, lingkungan cluster tertutup, spesifikasi bangunan standar developer.",
+      "legalitasTerverifikasi": "SHM - terverifikasi",
       "fasilitas": [
         "Keamanan 24 Jam",
         "One Gate System",
         "Carport / Garasi",
         "Listrik 2200+ VA",
-        "Internet Fiber Ready"
+        "Internet Fiber Ready",
+        "Taman Cluster"
       ],
       "fasilitasSekitar": [
         "5 menit ke Tol Serpong-Balaraja",
@@ -297,36 +613,106 @@
         "10 menit ke Stasiun Cisauk / Intermoda",
         "Dekat Eka Hospital & Sekolah Internasional"
       ],
-      "petaEmbedUrl": "https://maps.google.com/maps?q=BSD+City+Tangerang+Selatan&t=&z=14&ie=UTF8&iwloc=&output=embed",
+      "petaEmbedUrl": "https://maps.google.com/maps?q=BSD%20City%2C%20Tangerang%20Selatan&t=&z=14&ie=UTF8&iwloc=&output=embed",
       "unggulan": true,
       "enableKpr": true,
       "brochureUrl": "",
       "imageUrls": [
         "https://i.pinimg.com/736x/75/63/4d/75634d4e11efc948deb639bc8eb665f4.jpg",
-        "https://i.pinimg.com/736x/9e/5f/54/9e5f54a5baef53f520699a130ddf4019.jpg",
-        "https://i.pinimg.com/736x/64/5c/45/645c4500d59067d1c08d19f00181679d.jpg"
+        "https://amanah-selaras-karya.vercel.app/images/ask-house-cluster.jpg",
+        "https://i.pinimg.com/736x/c6/7e/6c/c67e6c7debb2b57aa6ba0340e4a1ea21.jpg",
+        "https://i.pinimg.com/736x/cf/a8/b3/cfa8b3a5bd585f14b85b5fdf538434fd.jpg"
       ],
       "gallery": [
         {
           "url": "https://i.pinimg.com/736x/75/63/4d/75634d4e11efc948deb639bc8eb665f4.jpg",
           "width": 1200,
           "height": 900,
-          "alt": "[CONTOH] Cluster Harmoni Residence 2 Lantai"
+          "alt": "Cluster Harmoni Residence 2 Lantai BSD City"
         },
         {
-          "url": "https://i.pinimg.com/736x/9e/5f/54/9e5f54a5baef53f520699a130ddf4019.jpg",
+          "url": "https://amanah-selaras-karya.vercel.app/images/ask-house-cluster.jpg",
           "width": 1200,
           "height": 900,
-          "alt": "[CONTOH] Cluster Harmoni Residence 2 Lantai"
+          "alt": "Cluster Harmoni Residence 2 Lantai BSD City"
+        },
+        {
+          "url": "https://i.pinimg.com/736x/c6/7e/6c/c67e6c7debb2b57aa6ba0340e4a1ea21.jpg",
+          "width": 1200,
+          "height": 900,
+          "alt": "Cluster Harmoni Residence 2 Lantai BSD City"
+        },
+        {
+          "url": "https://i.pinimg.com/736x/cf/a8/b3/cfa8b3a5bd585f14b85b5fdf538434fd.jpg",
+          "width": 1200,
+          "height": 900,
+          "alt": "Cluster Harmoni Residence 2 Lantai BSD City"
+        }
+      ],
+      "updatedAt": "2026-12-23T07:48:28+00:00"
+    },
+    {
+      "id": 36,
+      "slug": "townhouse-tropis-modern-2-lantai-bintaro-jaya",
+      "title": "Townhouse Tropis Modern 2 Lantai Bintaro Jaya",
+      "excerpt": "",
+      "description": "<p>Townhouse dua lantai dengan konsep tropis modern di cluster tertutup Bintaro Jaya. Tata ruang dibuat lapang dengan pencahayaan alami, ruang keluarga terpisah, dan dapur bersih yang menghadap taman belakang.</p>\n<p>Cocok untuk keluarga muda yang menginginkan akses cepat ke kawasan bisnis, stasiun KRL, dan pusat belanja tanpa mengorbankan kenyamanan lingkungan hunian.</p>\n",
+      "tujuan": "jual",
+      "status": "siap_huni",
+      "tipe": "rumah_primary",
+      "harga": 2350000000,
+      "lokasi": "Bintaro Jaya, Tangerang Selatan",
+      "luasTanah": 120,
+      "luasBangunan": 165,
+      "kamarTidur": 4,
+      "kamarMandi": 3,
+      "garasi": "2 Mobil",
+      "kondisi": "Unit baru, arsitektur tropis modern, pencahayaan alami optimal, row jalan lebar 8 meter, dan lingkungan cluster one gate.",
+      "legalitasTerverifikasi": "SHM - terverifikasi",
+      "fasilitas": [
+        "Keamanan 24 Jam",
+        "One Gate System",
+        "Taman & Area Hijau",
+        "Carport / Garasi 2 Mobil",
+        "Internet Fiber Ready",
+        "Dapur Bersih & Ruang Cuci"
+      ],
+      "fasilitasSekitar": [
+        "6 menit ke Bintaro Jaya Xchange Mall",
+        "8 menit ke Stasiun KRL Jurangmangu",
+        "10 menit ke RS Premier Bintaro",
+        "Dekat akses Tol Pondok Aren"
+      ],
+      "petaEmbedUrl": "https://maps.google.com/maps?q=Bintaro%20Jaya%2C%20Tangerang%20Selatan&t=&z=14&ie=UTF8&iwloc=&output=embed",
+      "unggulan": true,
+      "enableKpr": true,
+      "brochureUrl": "",
+      "imageUrls": [
+        "https://i.pinimg.com/736x/11/48/26/11482674cbf6ca68ab6d5758953214b0.jpg",
+        "https://i.pinimg.com/736x/64/5c/45/645c4500d59067d1c08d19f00181679d.jpg",
+        "https://i.pinimg.com/736x/54/e3/39/54e33984f97154c69dcdf794da8ea527.jpg"
+      ],
+      "gallery": [
+        {
+          "url": "https://i.pinimg.com/736x/11/48/26/11482674cbf6ca68ab6d5758953214b0.jpg",
+          "width": 1200,
+          "height": 900,
+          "alt": "Townhouse Tropis Modern 2 Lantai Bintaro Jaya"
         },
         {
           "url": "https://i.pinimg.com/736x/64/5c/45/645c4500d59067d1c08d19f00181679d.jpg",
           "width": 1200,
           "height": 900,
-          "alt": "[CONTOH] Cluster Harmoni Residence 2 Lantai"
+          "alt": "Townhouse Tropis Modern 2 Lantai Bintaro Jaya"
+        },
+        {
+          "url": "https://i.pinimg.com/736x/54/e3/39/54e33984f97154c69dcdf794da8ea527.jpg",
+          "width": 1200,
+          "height": 900,
+          "alt": "Townhouse Tropis Modern 2 Lantai Bintaro Jaya"
         }
       ],
-      "updatedAt": "2026-12-18T06:55:31+00:00"
+      "updatedAt": "2026-12-23T07:47:19+00:00"
     }
   ]
 }
