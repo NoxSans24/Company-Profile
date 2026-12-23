@@ -1,0 +1,332 @@
+{
+  "takenAt": "2026-12-23T05:11:36.157Z",
+  "settings": {
+    "whatsappNumber": "6281234567890",
+    "whatsappDefaultMessage": "Halo Amanah Selaras Karya, saya ingin berkonsultasi mengenai layanan properti.",
+    "email": "kontak.contoh@amanahselaraskarya.id",
+    "address": "[CONTOH] Ruko Boulevard Graha Raya Blok A No. 12, Tangerang Selatan",
+    "officeHours": "Senin - Minggu, 09.00 - 18.00 WIB",
+    "privacyNotice": "Data Anda hanya digunakan oleh tim Amanah Selaras Karya untuk menindaklanjuti konsultasi, jadwal survei, atau pemasaran properti yang Anda ajukan.",
+    "instagramUrl": "https://instagram.com/amanahselaraskarya",
+    "facebookUrl": "",
+    "youtubeUrl": "",
+    "logoUrl": "https://amanah-selaras-karya.vercel.app/images/logo-ask.png",
+    "siteContent": {
+      "heroEyebrow": "Amanah Selaras Karya • Broker Properti",
+      "heroHeadline": "Temukan properti tepat dengan transaksi amanah",
+      "heroSubtitle": "Layanan jual, beli, sewa, dan perantara rumah tinggal, tanah kavling, ruko, apartemen, hingga properti komersial untuk keluarga maupun pelaku usaha.",
+      "heroCtaPrimary": "Cari Properti",
+      "heroCtaSecondary": "Titip Jual / Sewa Properti",
+      "heroImageUrl": "/images/hero-villa.jpg",
+      "featuredPropertyId": "6",
+      "aboutIntro": "Amanah Selaras Karya adalah perusahaan jasa jual, beli, sewa, dan perantara (broker) properti untuk klien individu maupun pelaku usaha.",
+      "vision": "Menjadi mitra perantara properti yang dipercaya melalui proses transaksi yang amanah, transparan, dan terstruktur.",
+      "aboutImageUrl": "/images/about-interior.jpg",
+      "testimonials": [
+        {
+          "name": "[CONTOH] Budi Santoso",
+          "role": "Pembeli Rumah, BSD City",
+          "quote": "Proses survei lokasi cepat, informasi kondisi rumah disampaikan jujur, dan tim sangat membantu koordinasi dokumen hingga akad."
+        },
+        {
+          "name": "[CONTOH] Rina Wijaya",
+          "role": "Pemilik Ruko, Bekasi",
+          "quote": "Titip jual ruko berjalan transparan dari awal hingga negosiasi langsung dengan calon pembeli serius."
+        }
+      ],
+      "footerDescription": "Jasa jual, beli, sewa, dan perantara properti dengan informasi transparan serta pendampingan transaksi dan legalitas.",
+      "copyrightText": "Amanah Selaras Karya. Hak Cipta Dilindungi."
+    }
+  },
+  "faqs": [
+    {
+      "id": 10,
+      "question": "Bagaimana alur pembelian atau penyewaan properti melalui Amanah Selaras Karya?",
+      "answer": "Anda dapat memilih properti di katalog atau menyampaikan kriteria pencarian kepada tim kami. Kami menjadwalkan survei lokasi, memfasilitasi negosiasi langsung dengan pemilik, serta mendampingi koordinasi dokumen transaksi hingga selesai.",
+      "category": "Alur Transaksi"
+    },
+    {
+      "id": 11,
+      "question": "Apakah Amanah Selaras Karya membantu pengurusan SHM, AJB, balik nama, dan proses KPR?",
+      "answer": "Ya. Tim kami mendampingi koordinasi pengecekan sertifikat, pengurusan AJB/balik nama bersama notaris/PPAT, serta pemberkasan KPR ke bank rekanan. Persetujuan KPR tetap mengikuti ketentuan dan analisis pihak bank.",
+      "category": "Legalitas & KPR"
+    },
+    {
+      "id": 12,
+      "question": "Bagaimana cara menjadwalkan survei lokasi dan apakah ada biaya survei?",
+      "answer": "Anda dapat menjadwalkan survei langsung melalui formulir di halaman Detail Properti atau melalui tombol WhatsApp. Penjadwalan survei lokasi bersama tim kami tidak dipungut biaya.",
+      "category": "Survei Lokasi"
+    },
+    {
+      "id": 13,
+      "question": "Bagaimana cara menitipkan properti untuk dijual atau disewakan?",
+      "answer": "Isi formulir singkat di halaman Titip Jual / Sewa dengan data lokasi, tipe, tujuan jual/sewa, dan nomor WhatsApp Anda. Tim kami akan menghubungi Anda untuk verifikasi data unit dan kesepakatan pemasaran.",
+      "category": "Titip Jual"
+    },
+    {
+      "id": 14,
+      "question": "Apakah ada biaya tersembunyi dalam proses transaksi?",
+      "answer": "Tidak ada. Seluruh ketentuan harga, pajak transaksi, serta komisi jasa broker dijelaskan secara terbuka sejak awal sebelum Anda mengambil keputusan.",
+      "category": "Umum"
+    }
+  ],
+  "articles": [
+    {
+      "id": 20,
+      "slug": "contoh-checklist-praktis-survei-lokasi-rumah-ruko-di-kawasan-berkembang",
+      "title": "[CONTOH] Checklist Praktis Survei Lokasi Rumah & Ruko di Kawasan Berkembang",
+      "excerpt": "Hal teknis yang wajib dicek langsung saat survei lapangan, mulai dari akses jalan, drainase, hingga potensi lingkungan sekitar.",
+      "content": "<p>Survei lokasi membantu calon pembeli dan penyewa menilai kondisi fisik bangunan secara objektif. Perhatikan lebar jalan akses, kondisi drainase lingkungan, arah pencahayaan matahari, serta jarak ke fasilitas harian seperti sekolah, rumah sakit, dan akses tol.</p>\n<p>Untuk properti komersial seperti ruko, amati pula arus lalu lintas di jam operasional dan kapasitas area parkir. Jadwalkan survei bersama tim Amanah Selaras Karya untuk melihat kondisi unit secara jujur dan berdiskusi langsung dengan pemilik.</p>\n",
+      "category": "Wawasan Area",
+      "coverUrl": "https://i.pinimg.com/736x/11/48/26/11482674cbf6ca68ab6d5758953214b0.jpg",
+      "publishedAt": "2026-12-18T07:10:30+00:00"
+    },
+    {
+      "id": 19,
+      "slug": "contoh-persiapan-dokumen-tips-pengajuan-kpr-untuk-keluarga-muda",
+      "title": "[CONTOH] Persiapan Dokumen & Tips Pengajuan KPR untuk Keluarga Muda",
+      "excerpt": "Daftar dokumen awal dan hal-hal yang perlu disiapkan agar proses evaluasi KPR di bank rekanan berjalan lebih lancar.",
+      "content": "<p>Bagi keluarga muda atau pencari rumah pertama, persiapan dokumen sejak dini sangat membantu kelancaran pengajuan KPR. Siapkan KTP, KK, NPWP, slip gaji atau laporan keuangan usaha, serta mutasi rekening 3 hingga 6 bulan terakhir.</p>\n<p>Gunakan simulasi cicilan pada halaman detail properti sebagai gambaran awal kemampuan bayar bulanan. Keputusan persetujuan dan suku bunga final sepenuhnya mengikuti penilaian pihak bank rekanan.</p>\n",
+      "category": "Panduan KPR",
+      "coverUrl": "https://i.pinimg.com/736x/64/5c/45/645c4500d59067d1c08d19f00181679d.jpg",
+      "publishedAt": "2026-12-18T07:10:06+00:00"
+    },
+    {
+      "id": 18,
+      "slug": "contoh-panduan-memeriksa-legalitas-shm-hgb-ajb-sebelum-membeli-rumah",
+      "title": "[CONTOH] Panduan Memeriksa Legalitas SHM, HGB & AJB Sebelum Membeli Rumah",
+      "excerpt": "Langkah dasar memeriksa sertifikat, PBB, dan kesesuaian data kepemilikan sebelum menandatangani akta jual beli properti.",
+      "content": "<p>Memeriksa kelengkapan dokumen legalitas merupakan langkah paling penting sebelum memutuskan membeli rumah atau tanah kavling. Pastikan sertifikat asli (SHM atau HGB) sesuai dengan identitas penjual dan tidak sedang dalam sengketa.</p>\n<p>Periksa pula bukti pembayaran PBB tahun berjalan serta izin bangunan (IMB/PBG). Tim Amanah Selaras Karya mendampingi koordinasi verifikasi berkas bersama notaris/PPAT agar proses balik nama berjalan transparan sesuai ketentuan yang berlaku.</p>\n",
+      "category": "Legalitas",
+      "coverUrl": "https://i.pinimg.com/736x/9e/5f/54/9e5f54a5baef53f520699a130ddf4019.jpg",
+      "publishedAt": "2026-12-18T07:09:58+00:00"
+    }
+  ],
+  "properties": [
+    {
+      "id": 9,
+      "slug": "contoh-townhouse-tropis-modern-bintaro-jaya",
+      "title": "[CONTOH] Townhouse Tropis Modern Bintaro Jaya",
+      "excerpt": "",
+      "description": "<p>Listing contoh untuk segmen keluarga mapan di kawasan Bintaro Jaya. Dilengkapi 4 kamar tidur, ruang keluarga luas, dan akses cepat menuju Tol Pondok Aren serta Stasiun Jurangmangu.</p>\n",
+      "tujuan": "jual",
+      "status": "siap_huni",
+      "tipe": "rumah_primary",
+      "harga": 2350000000,
+      "lokasi": "Bintaro Jaya, Tangerang Selatan",
+      "luasTanah": 120,
+      "luasBangunan": 165,
+      "kamarTidur": 4,
+      "kamarMandi": 3,
+      "garasi": "2 Mobil",
+      "kondisi": "Contoh data sementara: unit baru arsitektur tropis modern, pencahayaan alami optimal, row jalan lebar.",
+      "legalitasTerverifikasi": "SHM (Contoh Data)",
+      "fasilitas": [
+        "Keamanan 24 Jam",
+        "One Gate System",
+        "Taman & Area Hijau",
+        "Carport / Garasi",
+        "Internet Fiber Ready"
+      ],
+      "fasilitasSekitar": [
+        "6 menit ke Bintaro Jaya Xchange Mall",
+        "8 menit ke Stasiun KRL Jurangmangu",
+        "10 menit ke RS Premier Bintaro",
+        "Dekat akses Tol Pondok Aren"
+      ],
+      "petaEmbedUrl": "https://maps.google.com/maps?q=Bintaro+Jaya+Tangerang+Selatan&t=&z=14&ie=UTF8&iwloc=&output=embed",
+      "unggulan": true,
+      "enableKpr": true,
+      "brochureUrl": "",
+      "imageUrls": [
+        "https://i.pinimg.com/736x/11/48/26/11482674cbf6ca68ab6d5758953214b0.jpg",
+        "https://i.pinimg.com/736x/64/5c/45/645c4500d59067d1c08d19f00181679d.jpg"
+      ],
+      "gallery": [
+        {
+          "url": "https://i.pinimg.com/736x/11/48/26/11482674cbf6ca68ab6d5758953214b0.jpg",
+          "width": 1200,
+          "height": 900,
+          "alt": "[CONTOH] Townhouse Tropis Modern Bintaro Jaya"
+        },
+        {
+          "url": "https://i.pinimg.com/736x/64/5c/45/645c4500d59067d1c08d19f00181679d.jpg",
+          "width": 1200,
+          "height": 900,
+          "alt": "[CONTOH] Townhouse Tropis Modern Bintaro Jaya"
+        }
+      ],
+      "updatedAt": "2026-12-18T06:58:37+00:00"
+    },
+    {
+      "id": 8,
+      "slug": "contoh-rumah-nyaman-siap-huni-disewakan",
+      "title": "[CONTOH] Rumah Nyaman Siap Huni Disewakan",
+      "excerpt": "",
+      "description": "<p>Listing contoh sementara untuk kategori properti sewa Amanah Selaras Karya. Harga sewa per tahun, informasi lengkap dan jadwal survei dapat dikonsultasikan langsung dengan tim.</p>\n",
+      "tujuan": "sewa",
+      "status": "siap_huni",
+      "tipe": "rumah_secondary",
+      "harga": 95000000,
+      "lokasi": "Kemang, Jakarta Selatan",
+      "luasTanah": 120,
+      "luasBangunan": 140,
+      "kamarTidur": 3,
+      "kamarMandi": 3,
+      "garasi": "2 Mobil",
+      "kondisi": "Contoh data sementara: rumah terawat, semi-furnished, siap huni.",
+      "legalitasTerverifikasi": "",
+      "fasilitas": [
+        "Keamanan 24 Jam",
+        "Carport / Garasi",
+        "Taman & Area Hijau",
+        "Air PDAM / Jetpump"
+      ],
+      "fasilitasSekitar": [
+        "5 menit ke Kemang Village & Lippo Mall",
+        "10 menit ke Kawasan Bisnis TB Simatupang",
+        "Dekat RS Brawijaya & Klinik Internasional",
+        "Lingkungan tenang & akses mudah ke jalan utama"
+      ],
+      "petaEmbedUrl": "https://maps.google.com/maps?q=Kemang+Jakarta+Selatan&t=&z=14&ie=UTF8&iwloc=&output=embed",
+      "unggulan": true,
+      "enableKpr": true,
+      "brochureUrl": "",
+      "imageUrls": [
+        "https://i.pinimg.com/736x/a8/9b/99/a89b99b23f59a27235bf4de8a80e4786.jpg",
+        "https://i.pinimg.com/736x/9e/5f/54/9e5f54a5baef53f520699a130ddf4019.jpg"
+      ],
+      "gallery": [
+        {
+          "url": "https://i.pinimg.com/736x/a8/9b/99/a89b99b23f59a27235bf4de8a80e4786.jpg",
+          "width": 1200,
+          "height": 900,
+          "alt": "[CONTOH] Rumah Nyaman Siap Huni Disewakan"
+        },
+        {
+          "url": "https://i.pinimg.com/736x/9e/5f/54/9e5f54a5baef53f520699a130ddf4019.jpg",
+          "width": 1200,
+          "height": 900,
+          "alt": "[CONTOH] Rumah Nyaman Siap Huni Disewakan"
+        }
+      ],
+      "updatedAt": "2026-12-18T06:58:07+00:00"
+    },
+    {
+      "id": 7,
+      "slug": "contoh-ruko-3-lantai-boulevard-komersial",
+      "title": "[CONTOH] Ruko 3 Lantai Boulevard Komersial",
+      "excerpt": "",
+      "description": "<p>Listing contoh sementara untuk segmen B2B Amanah Selaras Karya. Cocok untuk kantor cabang, klinik, atau ruang usaha di jalan utama komersial.</p>\n",
+      "tujuan": "jual",
+      "status": "tersedia",
+      "tipe": "ruko",
+      "harga": 2800000000,
+      "lokasi": "Summarecon Bekasi",
+      "luasTanah": 75,
+      "luasBangunan": 210,
+      "kamarTidur": null,
+      "kamarMandi": 3,
+      "garasi": "Area Parkir Luas",
+      "kondisi": "Contoh data sementara: bangunan terawat, area parkir luas, siap pakai usaha.",
+      "legalitasTerverifikasi": "HGB (Contoh Data)",
+      "fasilitas": [
+        "Keamanan 24 Jam",
+        "Akses Jalan 2 Mobil",
+        "Listrik 2200+ VA",
+        "Internet Fiber Ready"
+      ],
+      "fasilitasSekitar": [
+        "3 menit ke Summarecon Mall Bekasi",
+        "10 menit ke Gerbang Tol Bekasi Barat",
+        "Dekat RS Mitra Keluarga Bekasi Barat",
+        "Area komersial ramai & akses angkutan umum"
+      ],
+      "petaEmbedUrl": "https://maps.google.com/maps?q=Summarecon+Bekasi&t=&z=14&ie=UTF8&iwloc=&output=embed",
+      "unggulan": true,
+      "enableKpr": true,
+      "brochureUrl": "",
+      "imageUrls": [
+        "https://i.pinimg.com/736x/8b/a5/fd/8ba5fd275b5c56ae8e9d8e2504906129.jpg",
+        "https://i.pinimg.com/736x/a2/60/67/a2606763e6f5bfd5fcb9c9968884dd85.jpg"
+      ],
+      "gallery": [
+        {
+          "url": "https://i.pinimg.com/736x/8b/a5/fd/8ba5fd275b5c56ae8e9d8e2504906129.jpg",
+          "width": 1200,
+          "height": 900,
+          "alt": "[CONTOH] Ruko 3 Lantai Boulevard Komersial"
+        },
+        {
+          "url": "https://i.pinimg.com/736x/a2/60/67/a2606763e6f5bfd5fcb9c9968884dd85.jpg",
+          "width": 1200,
+          "height": 900,
+          "alt": "[CONTOH] Ruko 3 Lantai Boulevard Komersial"
+        }
+      ],
+      "updatedAt": "2026-12-18T06:57:52+00:00"
+    },
+    {
+      "id": 6,
+      "slug": "contoh-cluster-harmoni-residence-2-lantai",
+      "title": "[CONTOH] Cluster Harmoni Residence 2 Lantai",
+      "excerpt": "",
+      "description": "<p>Listing contoh sementara untuk demonstrasi katalog Amanah Selaras Karya. Menampilkan tata ruang modern 2 lantai untuk keluarga muda dengan akses mudah ke fasilitas umum.</p>\n",
+      "tujuan": "jual",
+      "status": "siap_huni",
+      "tipe": "rumah_primary",
+      "harga": 1450000000,
+      "lokasi": "BSD City, Tangerang Selatan",
+      "luasTanah": 90,
+      "luasBangunan": 110,
+      "kamarTidur": 3,
+      "kamarMandi": 2,
+      "garasi": "2 Mobil",
+      "kondisi": "Contoh data sementara: unit baru siap huni, lingkungan cluster tertutup.",
+      "legalitasTerverifikasi": "SHM (Contoh Data)",
+      "fasilitas": [
+        "Keamanan 24 Jam",
+        "One Gate System",
+        "Carport / Garasi",
+        "Listrik 2200+ VA",
+        "Internet Fiber Ready"
+      ],
+      "fasilitasSekitar": [
+        "5 menit ke Tol Serpong-Balaraja",
+        "7 menit ke AEON Mall BSD City",
+        "10 menit ke Stasiun Cisauk / Intermoda",
+        "Dekat Eka Hospital & Sekolah Internasional"
+      ],
+      "petaEmbedUrl": "https://maps.google.com/maps?q=BSD+City+Tangerang+Selatan&t=&z=14&ie=UTF8&iwloc=&output=embed",
+      "unggulan": true,
+      "enableKpr": true,
+      "brochureUrl": "",
+      "imageUrls": [
+        "https://i.pinimg.com/736x/75/63/4d/75634d4e11efc948deb639bc8eb665f4.jpg",
+        "https://i.pinimg.com/736x/9e/5f/54/9e5f54a5baef53f520699a130ddf4019.jpg",
+        "https://i.pinimg.com/736x/64/5c/45/645c4500d59067d1c08d19f00181679d.jpg"
+      ],
+      "gallery": [
+        {
+          "url": "https://i.pinimg.com/736x/75/63/4d/75634d4e11efc948deb639bc8eb665f4.jpg",
+          "width": 1200,
+          "height": 900,
+          "alt": "[CONTOH] Cluster Harmoni Residence 2 Lantai"
+        },
+        {
+          "url": "https://i.pinimg.com/736x/9e/5f/54/9e5f54a5baef53f520699a130ddf4019.jpg",
+          "width": 1200,
+          "height": 900,
+          "alt": "[CONTOH] Cluster Harmoni Residence 2 Lantai"
+        },
+        {
+          "url": "https://i.pinimg.com/736x/64/5c/45/645c4500d59067d1c08d19f00181679d.jpg",
+          "width": 1200,
+          "height": 900,
+          "alt": "[CONTOH] Cluster Harmoni Residence 2 Lantai"
+        }
+      ],
+      "updatedAt": "2026-12-18T06:55:31+00:00"
+    }
+  ]
+}

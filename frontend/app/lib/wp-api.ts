@@ -1,3 +1,5 @@
+import { demoResponse, isDemoMode } from "~/lib/demo-mode";
+
 export interface PropertyImage {
   url: string;
   width: number;
@@ -133,6 +135,8 @@ async function fetchWpJson<T>(
   path: string,
   init?: RequestInit
 ): Promise<ApiResult<T>> {
+  if (isDemoMode()) return demoResponse<T>(path, init);
+
   const base = getWpBaseUrl();
   if (!base) {
     return {
@@ -203,7 +207,7 @@ export async function fetchProperties(
     "unggulan",
   ].some((key) => Boolean(params[key]?.trim()));
 
-  if (!getWpBaseUrl()) {
+  if (!getWpBaseUrl() && !isDemoMode()) {
     const { queryDummyProperties } = await import("~/lib/dummy-data");
     return { data: queryDummyProperties(params), error: null };
   }

@@ -1005,55 +1005,6 @@ export default function HomePage() {
                 </div>
               </div>
 
-              {testimonials.length > 1 ? (
-                <div className="relative z-10 flex flex-col items-center gap-3 pt-2">
-                  <div className="flex items-center gap-3 sm:hidden">
-                    <button
-                      type="button"
-                      onClick={() => cycleStory(-1)}
-                      aria-label="Testimoni sebelumnya"
-                      className="flex h-11 w-11 items-center justify-center rounded-full bg-surface text-ask-ink shadow-md hover:bg-petrol-dark hover:text-white ask-arrow-btn"
-                    >
-                      <ArrowLeft aria-hidden="true" className="h-4 w-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => cycleStory(1)}
-                      aria-label="Testimoni berikutnya"
-                      className="flex h-11 w-11 items-center justify-center rounded-full bg-surface text-ask-ink shadow-md hover:bg-petrol-dark hover:text-white ask-arrow-btn"
-                    >
-                      <ArrowRight aria-hidden="true" className="h-4 w-4" />
-                    </button>
-                  </div>
-                  <div className="flex flex-wrap justify-center gap-2.5">
-                    {testimonials.map((item, idx) => (
-                      <button
-                        key={`${item.name}-${idx}`}
-                        type="button"
-                        onClick={() => selectStory(idx)}
-                        className={`min-h-11 rounded-full px-4 py-2 text-left transition-all duration-200 ask-press ${
-                          idx === storyIdx
-                            ? "bg-surface text-ask-ink shadow-sm"
-                            : "bg-ask-ink/60 text-white hover:bg-ask-ink/80"
-                        }`}
-                      >
-                        <p className="whitespace-nowrap text-xs font-semibold">
-                          {item.name}
-                        </p>
-                        {item.role ? (
-                          <p
-                            className={`whitespace-nowrap text-[11px] ${
-                              idx === storyIdx ? "text-ask-muted" : "text-white/80"
-                            }`}
-                          >
-                            {item.role}
-                          </p>
-                        ) : null}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              ) : null}
             </div>
           ) : (
             <div className="mx-auto max-w-3xl rounded-[28px] border border-[#EAE2DE] bg-surface p-8 text-center shadow-sm sm:p-10">
