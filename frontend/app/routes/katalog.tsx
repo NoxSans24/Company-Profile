@@ -10,16 +10,11 @@ import {
 } from "react-router";
 import {
   Bookmark,
-  Building2,
-  ChevronDown,
-  Home,
-  KeyRound,
   MapPin,
   MessageCircle,
   RotateCcw,
+  Search,
   SlidersHorizontal,
-  Store,
-  Trees,
 } from "lucide-react";
 import type { Route } from "./+types/katalog";
 import { fetchProperties, type BusinessSettings } from "~/lib/wp-api";
@@ -59,16 +54,6 @@ export async function loader({ request }: Route.LoaderArgs) {
   return { result, params };
 }
 
-const CATEGORY_CHIPS = [
-  { value: "", label: "Semua Tipe", Icon: Building2 },
-  { value: "rumah_primary", label: "Rumah Primary", Icon: Home },
-  { value: "rumah_secondary", label: "Rumah Secondary", Icon: KeyRound },
-  { value: "tanah_kavling", label: "Tanah Kavling", Icon: Trees },
-  { value: "ruko", label: "Ruko", Icon: Store },
-  { value: "apartemen", label: "Apartemen", Icon: Building2 },
-  { value: "komersial", label: "Properti Komersial", Icon: Store },
-];
-
 export default function KatalogPage() {
   const { result, params } = useLoaderData<typeof loader>();
   const { settings } = useOutletContext<{ settings: BusinessSettings }>();
@@ -96,6 +81,7 @@ export default function KatalogPage() {
 
   const handleReset = () => {
     setSavedOnly(false);
+    setAdvancedOpen(false);
     setSearchParams({});
   };
 
@@ -144,362 +130,273 @@ export default function KatalogPage() {
 
   return (
     <div className="overflow-x-clip bg-canvas">
-      {/* 1. Arched Editorial Header */}
-      <section className="pb-4 pt-8 sm:pt-12">
-        <div className="mx-auto mb-5 max-w-3xl px-5 text-center sm:mb-6 sm:px-6">
-          <h1 className="text-balance leading-[1.06] text-ask-ink">
-            <span className="mb-1 block font-editorial text-4xl text-petrol sm:text-5xl lg:text-[60px]">
-              Katalog Pilihan
-            </span>
-            <span className="block font-display text-2xl font-semibold tracking-tight sm:text-4xl">
-              Properti Dijual & Disewa Terkurasi
-            </span>
+      {/* 1. Compact Page Header */}
+      <section className="border-b border-ask-border bg-surface">
+        <div className="mx-auto max-w-7xl px-4 pb-4 pt-5 sm:px-6 lg:px-8">
+          <nav
+            aria-label="Breadcrumb"
+            className="mb-2 flex items-center gap-1.5 text-[11px] text-ask-muted"
+          >
+            <Link to="/" className="hover:text-petrol">
+              Beranda
+            </Link>
+            <span aria-hidden="true">/</span>
+            <span className="text-ask-ink">Katalog Properti</span>
+          </nav>
+          <h1 className="font-display text-xl font-bold text-ask-ink sm:text-2xl">
+            Katalog Properti Dijual &amp; Disewa
           </h1>
-          <p className="mx-auto mt-3 max-w-xl text-xs leading-relaxed text-ask-muted sm:text-sm">
-            Jelajahi hunian, apartemen, ruko boulevard, dan tanah kavling siap
-            bangun dengan rincian legalitas lengkap dan harga transparan.
+          <p className="mt-1 max-w-2xl text-xs leading-relaxed text-ask-muted sm:text-sm">
+            Telusuri rumah, apartemen, ruko, dan tanah kavling terkurasi dengan
+            legalitas jelas dan harga transparan.
           </p>
         </div>
+      </section>
 
-        {/* Organic Curved Architectural Showcase Window */}
-        <div className="relative w-full">
-          <div
-            className="pointer-events-none absolute inset-x-0 top-0 z-10 h-16 sm:h-24"
-            style={{
-              background:
-                "linear-gradient(to bottom, #FFF7F5 0%, rgba(255, 247, 245, 0.72) 30%, rgba(255, 247, 245, 0) 100%)",
-            }}
-            aria-hidden="true"
-          />
-          <svg
-            viewBox="0 0 1440 72"
-            preserveAspectRatio="none"
-            className="pointer-events-none absolute -top-px left-0 z-10 h-8 w-full sm:h-14"
-            aria-hidden="true"
-          >
-            <path
-              d="M0,0 L1440,0 L1440,22 C1160,72 880,58 720,44 C540,30 260,68 0,26 Z"
-              fill="#FFF7F5"
-              fillOpacity="0.45"
-            />
-            <path
-              d="M0,0 L1440,0 L1440,12 C1140,56 880,40 720,28 C540,16 260,52 0,16 Z"
-              fill="#FFF7F5"
-            />
-          </svg>
+      {/* 2. Brighton-Style Filter Bar */}
+      <section className="mx-auto max-w-7xl px-4 pt-4 sm:px-6 lg:px-8">
+        <div className="space-y-3 rounded-2xl border border-[#EAE2DE] bg-surface p-3 shadow-lg shadow-ask-ink/5 sm:p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="no-scrollbar max-w-full overflow-x-auto">
+              <SlidingTabs<"semua" | "jual" | "sewa">
+                ariaLabel="Status transaksi"
+                size="sm"
+                value={currentTujuan}
+                onChange={(tx) =>
+                  updateParam("tujuan", tx === "semua" ? "" : tx)
+                }
+                options={[
+                  { id: "semua", label: "Semua" },
+                  { id: "jual", label: "Dijual" },
+                  { id: "sewa", label: "Disewa" },
+                ]}
+              />
+            </div>
 
-          <div className="relative h-56 w-full overflow-hidden sm:h-72 lg:h-[340px]">
-            <img
-              src="/images/ask-townhouse.jpg"
-              alt="Koleksi properti terkurasi PT Amanah Selaras Karya"
-              width={1440}
-              height={600}
-              fetchPriority="high"
-              className="h-full w-full object-cover object-center"
-            />
-            <div
-              className="absolute inset-0 bg-gradient-to-b from-ask-ink/10 via-transparent to-ask-ink/25"
-              aria-hidden="true"
-            />
-          </div>
-
-          <svg
-            viewBox="0 0 1440 60"
-            preserveAspectRatio="none"
-            className="pointer-events-none absolute -bottom-px left-0 z-10 h-8 w-full sm:h-12"
-            aria-hidden="true"
-          >
-            <path d="M0,60 L1440,60 L1440,38 Q720,-8 0,38 Z" fill="#FFF7F5" />
-          </svg>
-        </div>
-
-        {/* 2. Floating Rounded White Filter & Search Dock */}
-        <div className="relative z-20 mx-auto -mt-6 max-w-5xl px-4 sm:-mt-10 lg:-mt-12">
-          <section
-            aria-label="Filter pencarian katalog"
-            className="space-y-4 rounded-[24px] border border-[#EAE2DE] bg-surface p-4 shadow-xl shadow-ask-ink/8 sm:p-6"
-          >
-            {/* Top Row: Sliding Tabs + Saved + Reset */}
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="no-scrollbar max-w-full overflow-x-auto">
-                <SlidingTabs<"semua" | "jual" | "sewa">
-                  ariaLabel="Status transaksi"
-                  size="sm"
-                  value={currentTujuan}
-                  onChange={(tx) =>
-                    updateParam("tujuan", tx === "semua" ? "" : tx)
-                  }
-                  options={[
-                    { id: "semua", label: "Semua Status" },
-                    { id: "jual", label: "Dijual" },
-                    { id: "sewa", label: "Disewa" },
-                  ]}
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setSavedOnly((prev) => !prev)}
+                aria-pressed={savedOnly}
+                className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border px-4 text-xs font-semibold ask-press ${
+                  savedOnly
+                    ? "border-crimson bg-crimson text-white"
+                    : "border-ask-border bg-canvas text-ask-ink hover:border-petrol"
+                }`}
+              >
+                <Bookmark
+                  aria-hidden="true"
+                  className="h-3.5 w-3.5"
+                  fill={savedOnly ? "currentColor" : "none"}
                 />
-              </div>
+                <span className="tabular-nums">
+                  Tersimpan ({savedSlugs.length})
+                </span>
+              </button>
 
-              <div className="flex flex-wrap items-center gap-2">
+              {activeFilterCount > 0 ? (
                 <button
                   type="button"
-                  onClick={() => setSavedOnly((prev) => !prev)}
-                  aria-pressed={savedOnly}
-                  className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border px-4 text-xs font-semibold ask-press ${
-                    savedOnly
-                      ? "border-crimson bg-crimson text-white"
-                      : "border-ask-border bg-canvas text-ask-ink hover:border-petrol"
+                  onClick={handleReset}
+                  className="inline-flex min-h-11 items-center gap-1 rounded-full px-3.5 text-xs font-semibold text-crimson hover:bg-[#FFF0EF] ask-press"
+                >
+                  <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" />
+                  <span>Reset ({activeFilterCount})</span>
+                </button>
+              ) : null}
+            </div>
+          </div>
+
+          <Form
+            method="get"
+            action="/katalog"
+            key={JSON.stringify(params)}
+            aria-label="Filter pencarian katalog"
+            className="space-y-3"
+          >
+            {params.tujuan ? (
+              <input type="hidden" name="tujuan" value={params.tujuan} />
+            ) : null}
+            {params.sort ? (
+              <input type="hidden" name="sort" value={params.sort} />
+            ) : null}
+
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-12">
+              <div className="relative sm:col-span-2 lg:col-span-5">
+                <label htmlFor="cat-lokasi" className="sr-only">
+                  Lokasi / Kawasan
+                </label>
+                <MapPin
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-petrol"
+                />
+                <input
+                  id="cat-lokasi"
+                  name="lokasi"
+                  type="text"
+                  list={
+                    filters && filters.locations.length > 0
+                      ? "katalog-lokasi-options"
+                      : undefined
+                  }
+                  defaultValue={params.lokasi || ""}
+                  placeholder="Masukkan lokasi atau kawasan"
+                  className="h-11 w-full rounded-lg border border-[#E6DDD9] bg-canvas pl-9 pr-3 text-sm text-ask-ink placeholder:text-ask-muted focus:border-petrol"
+                />
+                {filters && filters.locations.length > 0 ? (
+                  <datalist id="katalog-lokasi-options">
+                    {filters.locations.map((loc) => (
+                      <option key={loc} value={loc} />
+                    ))}
+                  </datalist>
+                ) : null}
+              </div>
+
+              <div className="lg:col-span-3">
+                <label htmlFor="cat-tipe" className="sr-only">
+                  Tipe Properti
+                </label>
+                <select
+                  id="cat-tipe"
+                  name="tipe"
+                  defaultValue={params.tipe || ""}
+                  className="h-11 w-full rounded-lg border border-[#E6DDD9] bg-canvas px-3 text-sm text-ask-ink focus:border-petrol"
+                >
+                  <option value="">Pilih Tipe</option>
+                  {(filters && filters.types.length > 0
+                    ? filters.types
+                    : [
+                        "rumah_primary",
+                        "rumah_secondary",
+                        "tanah_kavling",
+                        "ruko",
+                        "apartemen",
+                        "komersial",
+                      ]
+                  ).map((t) => (
+                    <option key={t} value={t}>
+                      {propertyTypeLabel(t)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="lg:col-span-2">
+                <label htmlFor="cat-harga" className="sr-only">
+                  Harga Maksimal
+                </label>
+                <select
+                  id="cat-harga"
+                  name="max_harga"
+                  defaultValue={params.max_harga || ""}
+                  className="h-11 w-full rounded-lg border border-[#E6DDD9] bg-canvas px-3 text-sm text-ask-ink focus:border-petrol"
+                >
+                  <option value="">Harga</option>
+                  <option value="1000000000">Sampai Rp 1 M</option>
+                  <option value="2500000000">Sampai Rp 2,5 M</option>
+                  <option value="5000000000">Sampai Rp 5 M</option>
+                  <option value="10000000000">Sampai Rp 10 M</option>
+                </select>
+              </div>
+
+              <div className="flex gap-2 sm:col-span-2 lg:col-span-2">
+                <button
+                  type="button"
+                  onClick={() => setAdvancedOpen((prev) => !prev)}
+                  aria-expanded={advancedOpen}
+                  aria-controls="katalog-advanced-filter"
+                  className={`inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-lg border px-3 text-xs font-semibold ask-press ${
+                    advancedOpen
+                      ? "border-petrol bg-petrol text-white"
+                      : "border-[#DDD4CF] bg-surface text-ask-ink hover:border-petrol"
                   }`}
                 >
-                  <Bookmark
+                  <SlidersHorizontal
                     aria-hidden="true"
                     className="h-3.5 w-3.5"
-                    fill={savedOnly ? "currentColor" : "none"}
                   />
-                  <span className="tabular-nums">
-                    Tersimpan ({savedSlugs.length})
-                  </span>
+                  <span>Filter</span>
                 </button>
-
-                {activeFilterCount > 0 ? (
-                  <button
-                    type="button"
-                    onClick={handleReset}
-                    className="inline-flex min-h-11 items-center gap-1 rounded-full px-3.5 text-xs font-semibold text-crimson hover:bg-[#FFF0EF] ask-press"
-                  >
-                    <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" />
-                    <span>Reset ({activeFilterCount})</span>
-                  </button>
-                ) : null}
+                <button
+                  type="submit"
+                  className="inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-lg bg-crimson px-4 text-xs font-bold uppercase tracking-wider text-white hover:bg-crimson-hover ask-press"
+                >
+                  <Search aria-hidden="true" className="h-4 w-4" />
+                  <span>Cari</span>
+                </button>
               </div>
             </div>
 
-            {/* Primary Search Form */}
-            <Form method="get" action="/katalog" className="space-y-4">
-              {params.tujuan ? (
-                <input type="hidden" name="tujuan" value={params.tujuan} />
-              ) : null}
-              {params.sort ? (
-                <input type="hidden" name="sort" value={params.sort} />
-              ) : null}
-
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12">
-                <div className="lg:col-span-4">
-                  <label
-                    htmlFor="cat-lokasi"
-                    className="mb-1 block text-[11px] font-semibold text-ask-muted"
-                  >
-                    Lokasi / Kawasan
-                  </label>
-                  <div className="relative">
-                    <MapPin
-                      aria-hidden="true"
-                      className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-petrol"
+            <div
+              id="katalog-advanced-filter"
+              className="ask-accordion-panel"
+              data-open={advancedOpen}
+            >
+              <div className="ask-accordion-inner">
+                <div className="grid grid-cols-1 gap-3 border-t border-[#F0EAE7] pt-3 sm:grid-cols-3">
+                  <div>
+                    <label
+                      htmlFor="cat-min-lt"
+                      className="mb-1.5 block text-xs font-semibold text-ask-muted"
+                    >
+                      Min. Luas Tanah (m²)
+                    </label>
+                    <input
+                      id="cat-min-lt"
+                      name="min_lt"
+                      type="number"
+                      min={0}
+                      defaultValue={params.min_lt || ""}
+                      placeholder="Contoh: 90"
+                      className="h-11 w-full rounded-lg border border-[#E6DDD9] bg-canvas px-3 text-xs tabular-nums text-ask-ink"
                     />
-                    {filters && filters.locations.length > 0 ? (
-                      <select
-                        id="cat-lokasi"
-                        name="lokasi"
-                        value={params.lokasi || ""}
-                        onChange={(e) => updateParam("lokasi", e.target.value)}
-                        className="h-11 w-full rounded-full border border-[#E6DDD9] bg-canvas pl-10 pr-4 text-sm text-ask-ink focus:border-petrol"
-                      >
-                        <option value="">Semua Area</option>
-                        {filters.locations.map((loc) => (
-                          <option key={loc} value={loc}>
-                            {loc}
-                          </option>
-                        ))}
-                      </select>
-                    ) : (
-                      <input
-                        id="cat-lokasi"
-                        name="lokasi"
-                        type="text"
-                        defaultValue={params.lokasi || ""}
-                        placeholder="Ketik kota atau kawasan..."
-                        className="h-11 w-full rounded-full border border-[#E6DDD9] bg-canvas pl-10 pr-4 text-sm text-ask-ink placeholder:text-ask-muted focus:border-petrol"
-                      />
-                    )}
                   </div>
-                </div>
 
-                <div className="lg:col-span-3">
-                  <label
-                    htmlFor="cat-tipe"
-                    className="mb-1 block text-[11px] font-semibold text-ask-muted"
-                  >
-                    Tipe Properti
-                  </label>
-                  <select
-                    id="cat-tipe"
-                    name="tipe"
-                    value={params.tipe || ""}
-                    onChange={(e) => updateParam("tipe", e.target.value)}
-                    className="h-11 w-full rounded-full border border-[#E6DDD9] bg-canvas px-4 text-sm text-ask-ink focus:border-petrol"
-                  >
-                    <option value="">Semua Tipe</option>
-                    {(filters && filters.types.length > 0
-                      ? filters.types
-                      : [
-                          "rumah_primary",
-                          "rumah_secondary",
-                          "tanah_kavling",
-                          "ruko",
-                          "apartemen",
-                          "komersial",
-                        ]
-                    ).map((t) => (
-                      <option key={t} value={t}>
-                        {propertyTypeLabel(t)}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="lg:col-span-3">
-                  <label
-                    htmlFor="cat-harga"
-                    className="mb-1 block text-[11px] font-semibold text-ask-muted"
-                  >
-                    Harga Maksimal
-                  </label>
-                  <select
-                    id="cat-harga"
-                    name="max_harga"
-                    value={params.max_harga || ""}
-                    onChange={(e) => updateParam("max_harga", e.target.value)}
-                    className="h-11 w-full rounded-full border border-[#E6DDD9] bg-canvas px-4 text-sm text-ask-ink focus:border-petrol"
-                  >
-                    <option value="">Semua Harga</option>
-                    <option value="1000000000">Sampai Rp 1 M</option>
-                    <option value="2500000000">Sampai Rp 2,5 M</option>
-                    <option value="5000000000">Sampai Rp 5 M</option>
-                    <option value="10000000000">Sampai Rp 10 M</option>
-                  </select>
-                </div>
-
-                <div className="flex items-end lg:col-span-2">
-                  <button
-                    type="button"
-                    onClick={() => setAdvancedOpen((prev) => !prev)}
-                    aria-expanded={advancedOpen}
-                    className={`inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full border px-3 text-xs font-semibold ask-press ${
-                      advancedOpen
-                        ? "border-ask-ink bg-ask-ink text-white"
-                        : "border-[#DDD4CF] bg-surface text-ask-ink hover:border-petrol"
-                    }`}
-                  >
-                    <SlidersHorizontal aria-hidden="true" className="h-3.5 w-3.5" />
-                    <span>Filter</span>
-                    <ChevronDown
-                      aria-hidden="true"
-                      className={`h-3.5 w-3.5 transition-transform duration-250 ${
-                        advancedOpen ? "rotate-180" : ""
-                      }`}
+                  <div>
+                    <label
+                      htmlFor="cat-min-lb"
+                      className="mb-1.5 block text-xs font-semibold text-ask-muted"
+                    >
+                      Min. Luas Bangunan (m²)
+                    </label>
+                    <input
+                      id="cat-min-lb"
+                      name="min_lb"
+                      type="number"
+                      min={0}
+                      defaultValue={params.min_lb || ""}
+                      placeholder="Contoh: 70"
+                      className="h-11 w-full rounded-lg border border-[#E6DDD9] bg-canvas px-3 text-xs tabular-nums text-ask-ink"
                     />
-                  </button>
-                </div>
-              </div>
+                  </div>
 
-              {/* Smooth Accordion Advanced Filters */}
-              <div className="ask-accordion-panel" data-open={advancedOpen}>
-                <div className="ask-accordion-inner">
-                  <div className="grid grid-cols-1 gap-3.5 border-t border-[#F0EAE7] pt-4 sm:grid-cols-2 lg:grid-cols-4">
-                    <div>
-                      <label
-                        htmlFor="cat-min-lt"
-                        className="mb-1.5 block text-xs font-semibold text-ask-muted"
-                      >
-                        Min. Luas Tanah (m²)
-                      </label>
-                      <input
-                        id="cat-min-lt"
-                        name="min_lt"
-                        type="number"
-                        min={0}
-                        defaultValue={params.min_lt || ""}
-                        placeholder="Contoh: 90"
-                        className="h-11 w-full rounded-full border border-[#E6DDD9] bg-canvas px-4 text-xs tabular-nums text-ask-ink"
-                      />
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="cat-min-lb"
-                        className="mb-1.5 block text-xs font-semibold text-ask-muted"
-                      >
-                        Min. Luas Bangunan (m²)
-                      </label>
-                      <input
-                        id="cat-min-lb"
-                        name="min_lb"
-                        type="number"
-                        min={0}
-                        defaultValue={params.min_lb || ""}
-                        placeholder="Contoh: 70"
-                        className="h-11 w-full rounded-full border border-[#E6DDD9] bg-canvas px-4 text-xs tabular-nums text-ask-ink"
-                      />
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="cat-min-kt"
-                        className="mb-1.5 block text-xs font-semibold text-ask-muted"
-                      >
-                        Min. Kamar Tidur
-                      </label>
-                      <select
-                        id="cat-min-kt"
-                        name="min_kt"
-                        defaultValue={params.min_kt || ""}
-                        className="h-11 w-full rounded-full border border-[#E6DDD9] bg-canvas px-4 text-xs text-ask-ink"
-                      >
-                        <option value="">Semua</option>
-                        <option value="2">Minimal 2 KT</option>
-                        <option value="3">Minimal 3 KT</option>
-                        <option value="4">Minimal 4 KT</option>
-                      </select>
-                    </div>
-
-                    <div className="flex items-end">
-                      <button
-                        type="submit"
-                        className="inline-flex h-11 w-full items-center justify-center rounded-full bg-crimson text-xs font-bold uppercase tracking-wider text-white hover:bg-crimson-hover ask-press"
-                      >
-                        Terapkan Filter
-                      </button>
-                    </div>
+                  <div>
+                    <label
+                      htmlFor="cat-min-kt"
+                      className="mb-1.5 block text-xs font-semibold text-ask-muted"
+                    >
+                      Min. Kamar Tidur
+                    </label>
+                    <select
+                      id="cat-min-kt"
+                      name="min_kt"
+                      defaultValue={params.min_kt || ""}
+                      className="h-11 w-full rounded-lg border border-[#E6DDD9] bg-canvas px-3 text-xs text-ask-ink"
+                    >
+                      <option value="">Semua</option>
+                      <option value="2">Minimal 2 KT</option>
+                      <option value="3">Minimal 3 KT</option>
+                      <option value="4">Minimal 4 KT</option>
+                    </select>
                   </div>
                 </div>
               </div>
-            </Form>
-          </section>
+            </div>
+          </Form>
         </div>
       </section>
 
-      {/* 3. Visual Category Quick-Filter Strip */}
-      <section className="mx-auto max-w-7xl px-4 pb-2 pt-6 sm:px-6 lg:px-8">
-        <div className="no-scrollbar flex items-center gap-2.5 overflow-x-auto pb-2">
-          {CATEGORY_CHIPS.map(({ value, label, Icon }) => {
-            const active = (params.tipe || "") === value;
-            return (
-              <button
-                key={value || "all"}
-                type="button"
-                onClick={() => updateParam("tipe", value)}
-                className={`inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-4 text-xs font-semibold transition-all duration-200 ask-press ${
-                  active
-                    ? "border-petrol bg-petrol text-white shadow-sm"
-                    : "border-ask-border bg-surface text-ask-ink hover:border-seafoam"
-                }`}
-              >
-                <Icon aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={1.8} />
-                <span>{label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* 4. Gallery Results Section */}
+      {/* 3. Gallery Results Section */}
       <section className="mx-auto max-w-7xl px-4 pb-16 pt-6 sm:px-6 lg:px-8 lg:pb-20">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-ask-border pb-6">
           <p
@@ -512,7 +409,7 @@ export default function KatalogPage() {
                 <strong className="text-ask-ink">{visibleItems.length}</strong>{" "}
                 dari{" "}
                 <strong className="text-ask-ink">{result.data.total}</strong>{" "}
-                listing terkurasi
+                properti
                 {params.lokasi ? (
                   <span>
                     {" "}
@@ -583,6 +480,7 @@ export default function KatalogPage() {
                   saved={isSaved(property.slug)}
                   onToggleSave={toggleSave}
                   staggerIndex={idx}
+                  whatsappNumber={settings.whatsappNumber}
                 />
               ))}
             </div>
