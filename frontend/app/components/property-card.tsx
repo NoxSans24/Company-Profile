@@ -85,7 +85,7 @@ export function PropertyCard({
           )}
         </Link>
 
-        <span className="pointer-events-none absolute left-2.5 top-2.5 inline-flex items-center rounded-md bg-ask-ink/80 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-white">
+        <span className="pointer-events-none absolute left-2.5 top-2.5 inline-flex items-center rounded-md bg-crimson px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-white">
           {statusText}
           {typeLabel ? ` · ${typeLabel}` : ""}
         </span>
