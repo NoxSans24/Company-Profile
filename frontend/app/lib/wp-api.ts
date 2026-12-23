@@ -131,7 +131,7 @@ const DEFAULT_SETTINGS: BusinessSettings = {
   address: "",
   officeHours: "",
   privacyNotice:
-    "Data Anda hanya digunakan oleh tim Amanah Selaras Karya untuk menindaklanjuti konsultasi, jadwal survei, atau pemasaran properti yang Anda ajukan.",
+    "Data Anda hanya digunakan untuk menindaklanjuti permintaan ini.",
 };
 
 async function fetchWpJson<T>(

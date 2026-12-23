@@ -20,7 +20,7 @@ function ask_get_business_settings(): array {
         'frontend_origin' => isset($saved['frontend_origin']) ? esc_url_raw((string) $saved['frontend_origin']) : '',
         'privacy_notice' => isset($saved['privacy_notice']) && $saved['privacy_notice'] !== ''
             ? sanitize_textarea_field((string) $saved['privacy_notice'])
-            : 'Data Anda hanya digunakan oleh tim Amanah Selaras Karya untuk menindaklanjuti konsultasi, jadwal survei, atau pemasaran properti yang Anda ajukan.',
+            : 'Data Anda hanya digunakan untuk menindaklanjuti permintaan ini.',
         'instagram_url' => isset($saved['instagram_url']) ? esc_url_raw((string) $saved['instagram_url'], ['http', 'https']) : '',
         'facebook_url' => isset($saved['facebook_url']) ? esc_url_raw((string) $saved['facebook_url'], ['http', 'https']) : '',
         'youtube_url' => isset($saved['youtube_url']) ? esc_url_raw((string) $saved['youtube_url'], ['http', 'https']) : '',
