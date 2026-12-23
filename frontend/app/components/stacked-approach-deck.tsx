@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 
@@ -20,9 +20,20 @@ export function StackedApproachDeck({ cards }: { cards: ApproachCardItem[] }) {
   const [direction, setDirection] = useState<1 | -1>(1);
   const [dragOffset, setDragOffset] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
   const dragStartX = useRef<number | null>(null);
 
   const count = cards.length;
+
+  useEffect(() => {
+    if (count < 2 || isPaused || isDragging) return;
+    const timer = setInterval(() => {
+      setDirection(1);
+      setActiveIdx((prev) => (prev + 1) % count);
+    }, 3000);
+    return () => clearInterval(timer);
+  }, [count, isPaused, isDragging]);
+
   if (count === 0) return null;
 
   const step = (dir: -1 | 1) => {
@@ -78,6 +89,10 @@ export function StackedApproachDeck({ cards }: { cards: ApproachCardItem[] }) {
   return (
     <div
       className="select-none space-y-8 outline-none"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+      onFocusCapture={() => setIsPaused(true)}
+      onBlurCapture={() => setIsPaused(false)}
       onKeyDown={(e) => {
         if (e.key === "ArrowRight") {
           e.preventDefault();
@@ -221,23 +236,35 @@ export function StackedApproachDeck({ cards }: { cards: ApproachCardItem[] }) {
             </article>
           );
         })}
+
+        <button
+          type="button"
+          onClick={() => step(-1)}
+          aria-label="Kartu sebelumnya"
+          className="group/prev absolute left-1 top-1/2 z-40 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-ask-border bg-surface text-ask-ink shadow-lg hover:border-petrol-dark hover:bg-petrol-dark hover:text-white sm:left-4 ask-arrow-btn"
+        >
+          <ArrowLeft
+            aria-hidden="true"
+            className="h-4 w-4 transition-transform duration-200 group-hover/prev:-translate-x-0.5"
+          />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => step(1)}
+          aria-label="Kartu berikutnya"
+          className="group/next absolute right-1 top-1/2 z-40 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-ask-border bg-surface text-ask-ink shadow-lg hover:border-petrol-dark hover:bg-petrol-dark hover:text-white sm:right-4 ask-arrow-btn"
+        >
+          <ArrowRight
+            aria-hidden="true"
+            className="h-4 w-4 transition-transform duration-200 group-hover/next:translate-x-0.5"
+          />
+        </button>
       </div>
 
-      {/* Controls & Progress Indicator */}
+      {/* Progress Indicator */}
       <div className="flex flex-col items-center gap-3">
         <div className="flex items-center justify-center gap-4">
-          <button
-            type="button"
-            onClick={() => step(-1)}
-            aria-label="Kartu sebelumnya"
-            className="group/prev flex h-11 w-11 items-center justify-center rounded-full border border-ask-border bg-surface text-ask-ink shadow-xs hover:border-petrol-dark hover:bg-petrol-dark hover:text-white ask-arrow-btn"
-          >
-            <ArrowLeft
-              aria-hidden="true"
-              className="h-4 w-4 transition-transform duration-200 group-hover/prev:-translate-x-0.5"
-            />
-          </button>
-
           <span
             key={`num-${activeIdx}`}
             className={`text-xs font-bold tabular-nums text-ask-ink ${captionMotionClass}`}
@@ -253,18 +280,6 @@ export function StackedApproachDeck({ cards }: { cards: ApproachCardItem[] }) {
           <span className="text-xs font-medium tabular-nums text-ask-muted">
             {String(count).padStart(2, "0")}
           </span>
-
-          <button
-            type="button"
-            onClick={() => step(1)}
-            aria-label="Kartu berikutnya"
-            className="group/next flex h-11 w-11 items-center justify-center rounded-full border border-ask-border bg-surface text-ask-ink shadow-xs hover:border-petrol-dark hover:bg-petrol-dark hover:text-white ask-arrow-btn"
-          >
-            <ArrowRight
-              aria-hidden="true"
-              className="h-4 w-4 transition-transform duration-200 group-hover/next:translate-x-0.5"
-            />
-          </button>
         </div>
 
         <p className="text-center text-xs text-ask-muted">
