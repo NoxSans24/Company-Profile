@@ -94,7 +94,7 @@ export function PropertyCard({
                   height={image.height || 600}
                   loading={idx === 0 ? "eager" : "lazy"}
                   referrerPolicy="no-referrer"
-                  className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.05]"
+                  className="h-full w-full object-cover"
                 />
               </Link>
             ))}
