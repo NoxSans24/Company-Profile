@@ -1,0 +1,104 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { forwardWpRequest } from "../../routes/api.wp.$";
+import { fetchBusinessSettings, submitInquiry } from "../wp-api";
+
+describe("WordPress API proxy", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it("forwards method, auth, client IP, body, and query to WordPress", async () => {
+    vi.stubEnv("WP_API_URL", "http://wp.test");
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ ok: true, message: "ok" }), {
+        status: 201,
+        headers: { "content-type": "application/json" },
+      })
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const response = await forwardWpRequest(
+      new Request("https://ask.test/api/wp/inquiries?x=1", {
+        method: "POST",
+        headers: {
+          authorization: "Bearer abc",
+          "content-type": "application/json",
+          "x-forwarded-for": "203.0.113.9",
+        },
+        body: '{"nama":"A"}',
+      }),
+      "inquiries"
+    );
+
+    expect(response.status).toBe(201);
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe("http://wp.test/wp-json/ask/v1/inquiries?x=1");
+    expect(init.method).toBe("POST");
+    expect(init.headers.get("authorization")).toBe("Bearer abc");
+    expect(init.headers.get("x-forwarded-for")).toBe("203.0.113.9");
+    expect(init.body).toBe('{"nama":"A"}');
+  });
+
+  it("rejects path traversal and missing WP_API_URL", async () => {
+    vi.stubEnv("WP_API_URL", "http://wp.test");
+    const traversal = await forwardWpRequest(
+      new Request("https://ask.test/api/wp/x"),
+      "../admin/login"
+    );
+    expect(traversal.status).toBe(400);
+
+    vi.stubEnv("WP_API_URL", "");
+    vi.stubEnv("VITE_WP_API_URL", "");
+    const missing = await forwardWpRequest(
+      new Request("https://ask.test/api/wp/settings"),
+      "settings"
+    );
+    expect(missing.status).toBe(503);
+  });
+});
+
+describe("Snapshot demo mode writes", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it("posts inquiries to WordPress instead of faking success", async () => {
+    vi.stubEnv("VITE_DEMO_SNAPSHOT", "1");
+    vi.stubEnv("WP_API_URL", "http://wp.test");
+    vi.stubGlobal("window", {});
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ ok: true, message: "Tersimpan" }), {
+        status: 201,
+        headers: { "content-type": "application/json" },
+      })
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const res = await submitInquiry({
+      jenis: "kontak",
+      nama: "Budi",
+      whatsapp: "081234567890",
+      persetujuan: true,
+    });
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[0][0]).toBe("/api/wp/inquiries");
+    expect(res.data).toEqual({ ok: true, message: "Tersimpan" });
+  });
+
+  it("serves public reads from the snapshot", async () => {
+    vi.stubEnv("VITE_DEMO_SNAPSHOT", "1");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockRejectedValue(new Error("should not fetch"))
+    );
+
+    const settings = await fetchBusinessSettings();
+    expect(typeof settings.whatsappNumber).toBe("string");
+    expect(settings.whatsappNumber.length).toBeGreaterThan(0);
+  });
+});

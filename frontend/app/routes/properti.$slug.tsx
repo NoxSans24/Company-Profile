@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   Link,
+  data,
   useLoaderData,
   useOutletContext,
   useRevalidator,
@@ -63,6 +64,7 @@ export function meta({ data }: Route.MetaArgs) {
   return [
     { title },
     { name: "description", content: desc },
+    ...(prop ? [] : [{ name: "robots", content: "noindex" }]),
     { property: "og:type", content: "website" },
     { property: "og:title", content: title },
     { property: "og:description", content: desc },
@@ -82,7 +84,10 @@ export async function loader({ params }: Route.LoaderArgs) {
   const related = (listRes.data?.items ?? [])
     .filter((item) => item.slug !== params.slug)
     .slice(0, 3);
-  return { result, related, slug: params.slug };
+  const payload = { result, related, slug: params.slug };
+  return result.data && !result.error
+    ? payload
+    : data(payload, { status: 404 });
 }
 
 type InfoTab = "spesifikasi" | "lokasi" | "kpr";

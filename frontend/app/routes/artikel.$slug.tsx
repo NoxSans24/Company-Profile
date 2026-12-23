@@ -1,4 +1,4 @@
-import { Link, useLoaderData, useOutletContext } from "react-router";
+import { Link, data, useLoaderData, useOutletContext } from "react-router";
 import { ArrowLeft, MessageCircle } from "lucide-react";
 import type { Route } from "./+types/artikel.$slug";
 import { fetchArticleBySlug, type BusinessSettings } from "~/lib/wp-api";
@@ -16,6 +16,7 @@ export function meta({ data }: Route.MetaArgs) {
   return [
     { title },
     { name: "description", content: desc },
+    ...(art ? [] : [{ name: "robots", content: "noindex" }]),
     { property: "og:type", content: "article" },
     { property: "og:title", content: title },
     { property: "og:description", content: desc },
@@ -28,7 +29,9 @@ export function meta({ data }: Route.MetaArgs) {
 
 export async function loader({ params }: Route.LoaderArgs) {
   const result = await fetchArticleBySlug(params.slug);
-  return { result };
+  return result.data && !result.error
+    ? { result }
+    : data({ result }, { status: 404 });
 }
 
 export default function ArtikelDetailPage() {

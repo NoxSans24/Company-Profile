@@ -190,7 +190,7 @@ function ask_admin_permission(WP_REST_Request $request): bool {
 }
 
 function ask_admin_login(WP_REST_Request $request): WP_REST_Response {
-    $ip = isset($_SERVER['REMOTE_ADDR']) ? sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'])) : 'unknown';
+    $ip = ask_client_ip();
     $rate_key = 'ask_login_rate_' . md5($ip);
     $attempts = (int) get_transient($rate_key);
     if ($attempts >= 10) {

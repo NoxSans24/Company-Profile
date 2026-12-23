@@ -10,18 +10,7 @@ export function isDemoMode(): boolean {
 const ok = <T>(data: unknown): ApiResult<T> => ({ data: data as T, error: null });
 const notFound = <T>(msg: string): ApiResult<T> => ({ data: null, error: msg });
 
-export async function demoResponse<T>(
-  path: string,
-  init?: RequestInit
-): Promise<ApiResult<T>> {
-  if (init?.method === "POST" && path.startsWith("/inquiries")) {
-    return ok<T>({
-      ok: true,
-      message:
-        "Mode demo: permintaan Anda tidak dikirim ke server. Di versi produksi, tim kami akan menghubungi Anda melalui WhatsApp.",
-    });
-  }
-
+export async function demoResponse<T>(path: string): Promise<ApiResult<T>> {
   const snap = (await import("~/lib/demo-snapshot.json")).default;
   const url = new URL(path, "http://demo.local");
   const segs = url.pathname.split("/").filter(Boolean);

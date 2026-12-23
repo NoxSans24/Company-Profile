@@ -84,15 +84,15 @@ async function adminFetch<T>(
   path: string,
   init?: RequestInit
 ): Promise<{ data: T | null; error: string | null; status?: number }> {
-  const base = getWpBaseUrl();
-  if (!base) {
-    return { data: null, error: "URL API WordPress belum dikonfigurasi." };
-  }
+  const endpoint =
+    typeof window !== "undefined"
+      ? `/api/wp${path}`
+      : `${getWpBaseUrl()}/wp-json/ask/v1${path}`;
   const token = getAdminToken();
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 10000);
-    const res = await fetch(`${base}/wp-json/ask/v1${path}`, {
+    const res = await fetch(endpoint, {
       ...init,
       signal: controller.signal,
       headers: {

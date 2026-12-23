@@ -181,6 +181,7 @@ export default function HomePage() {
   const [visitState, setVisitState] = useState<{
     status: "idle" | "submitting" | "success" | "error";
     message?: string;
+    waLink?: string | null;
   }>({ status: "idle" });
 
   const {
@@ -267,6 +268,10 @@ export default function HomePage() {
 
   const onVisitSubmit = async (values: SurveiFormValues) => {
     setVisitState({ status: "submitting" });
+    const waLink = buildWhatsAppUrl(
+      settings.whatsappNumber,
+      `Halo Amanah Selaras Karya, saya ${values.nama} (${values.whatsapp}) ingin menjadwalkan kunjungan privat.${values.catatan?.trim() ? ` Catatan: ${values.catatan.trim()}` : ""}`
+    );
     const res = await submitInquiry({
       jenis: "survei",
       nama: values.nama,
@@ -279,7 +284,7 @@ export default function HomePage() {
       const msg =
         res.error ||
         "Permintaan belum dapat dikirim. Silakan coba lagi atau hubungi via WhatsApp.";
-      setVisitState({ status: "error", message: msg });
+      setVisitState({ status: "error", message: msg, waLink });
       toast(msg, "error");
       return;
     }
@@ -1255,12 +1260,22 @@ export default function HomePage() {
                 ) : null}
 
                 {visitState.status === "error" ? (
-                  <p
+                  <div
                     role="alert"
-                    className="rounded-xl border border-crimson/30 bg-[#FFF0EF] px-3.5 py-2.5 text-xs text-crimson"
+                    className="space-y-2 rounded-xl border border-crimson/30 bg-[#FFF0EF] px-3.5 py-2.5 text-xs text-crimson"
                   >
-                    {visitState.message}
-                  </p>
+                    <p>{visitState.message}</p>
+                    {visitState.waLink ? (
+                      <a
+                        href={visitState.waLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-block font-semibold text-petrol-dark underline"
+                      >
+                        Atau kirim langsung melalui WhatsApp
+                      </a>
+                    ) : null}
+                  </div>
                 ) : null}
 
                 <button

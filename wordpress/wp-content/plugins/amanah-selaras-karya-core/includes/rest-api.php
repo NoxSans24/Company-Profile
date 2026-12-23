@@ -396,7 +396,7 @@ function ask_rest_create_inquiry(WP_REST_Request $request): WP_REST_Response {
     }
 
     // Simple IP-based rate limit: max 5 submissions per 10 minutes
-    $ip = isset($_SERVER['REMOTE_ADDR']) ? sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'])) : 'unknown';
+    $ip = ask_client_ip();
     $rate_key = 'ask_inq_rate_' . md5($ip);
     $hits = (int) get_transient($rate_key);
     if ($hits >= 5) {

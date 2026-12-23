@@ -136,10 +136,19 @@ async function fetchWpJson<T>(
   path: string,
   init?: RequestInit
 ): Promise<ApiResult<T>> {
-  if (isDemoMode()) return demoResponse<T>(path, init);
+  const method = (init?.method || "GET").toUpperCase();
+  if (isDemoMode() && (method === "GET" || method === "HEAD")) {
+    return demoResponse<T>(path);
+  }
 
   const base = getWpBaseUrl();
-  if (!base) {
+  const endpoint =
+    typeof window !== "undefined"
+      ? `/api/wp${path}`
+      : base
+        ? `${base}/wp-json/ask/v1${path}`
+        : "";
+  if (!endpoint) {
     return {
       data: null,
       error:
@@ -150,7 +159,7 @@ async function fetchWpJson<T>(
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 8000);
-    const res = await fetch(`${base}/wp-json/ask/v1${path}`, {
+    const res = await fetch(endpoint, {
       ...init,
       signal: controller.signal,
       headers: {

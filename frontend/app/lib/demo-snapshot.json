@@ -1,5 +1,5 @@
 {
-  "takenAt": "2026-12-23T07:48:32.374Z",
+  "takenAt": "2026-12-23T08:46:44.189Z",
   "settings": {
     "whatsappNumber": "6281112345678",
     "whatsappDefaultMessage": "Halo Amanah Selaras Karya, saya ingin berkonsultasi mengenai properti.",
@@ -10,7 +10,7 @@
     "instagramUrl": "https://instagram.com/amanahselaraskarya",
     "facebookUrl": "https://facebook.com/amanahselaraskarya",
     "youtubeUrl": "https://youtube.com/@amanahselaraskarya",
-    "logoUrl": "https://amanah-selaras-karya.vercel.app/images/logo-ask.png",
+    "logoUrl": "/images/logo-ask.png",
     "siteContent": {
       "heroEyebrow": "Amanah Selaras Karya • Broker Properti Terpercaya",
       "heroHeadline": "Temukan properti tepat, transaksi lebih tenang dan amanah",
@@ -112,7 +112,7 @@
       "excerpt": "Pendekatan sederhana membandingkan harga per meter dan nilai sewa untuk membantu negosiasi secara lebih objektif.",
       "content": "<p>Menentukan harga pasaran tidak cukup hanya melihat harga listing di iklan. Bandingkan harga per meter persegi tanah dan bangunan pada beberapa properti sejenis di lokasi yang berdekatan, lalu sesuaikan dengan kondisi fisik, legalitas, dan akses lingkungan.</p>\n<h2>Faktor yang memengaruhi harga</h2>\n<ul>\n<li>Lokasi dan lebar jalan akses</li>\n<li>Status legalitas dan kelengkapan dokumen</li>\n<li>Kondisi bangunan serta umur renovasi</li>\n<li>Fasilitas umum dan jarak ke transportasi</li>\n</ul>\n<p>Untuk tujuan investasi, cek pula potensi sewa tahunan dan tren permintaan di area tersebut. Tim kami dapat membantu menyiapkan perbandingan nilai komparatif sebelum Anda menentukan penawaran.</p>\n",
       "category": "Tips Membeli",
-      "coverUrl": "https://i.pinimg.com/736x/cc/09/0d/cc090dcb621d174a5928c7f16af6bf98.jpg",
+      "coverUrl": "/images/galeri/bb91b4f307.jpg",
       "publishedAt": "2026-12-23T07:47:23+00:00"
     },
     {
@@ -122,7 +122,7 @@
       "excerpt": "Cara sederhana memahami pengaruh DP, tenor, bunga, dan biaya awal terhadap cicilan bulanan properti.",
       "content": "<p>Sebelum memilih rumah, luangkan waktu untuk menghitung kemampuan cicilan secara realistis. Semakin besar DP dan semakin pendek tenor, semakin kecil beban bunga, tetapi cicilan bulanan menjadi lebih tinggi.</p>\n<h2>Komponen biaya yang perlu dihitung</h2>\n<ul>\n<li>Uang muka (DP) minimal sesuai ketentuan bank</li>\n<li>Biaya provisi, administrasi, dan appraisal</li>\n<li>Asuransi jiwa dan kebakaran</li>\n<li>Biaya notaris, AJB, dan balik nama</li>\n</ul>\n<p>Gunakan fitur simulasi pada halaman detail properti sebagai estimasi awal, lalu konsultasikan angka final dengan bank rekanan sebelum melakukan booking unit.</p>\n",
       "category": "Panduan KPR",
-      "coverUrl": "https://i.pinimg.com/736x/ba/2f/07/ba2f0737e6c86a6c761a415f6c8ea395.jpg",
+      "coverUrl": "/images/galeri/2774c1cc87.jpg",
       "publishedAt": "2026-12-23T07:47:22+00:00"
     },
     {
@@ -132,7 +132,7 @@
       "excerpt": "Persiapan fisik, administrasi, dan harga sewa agar properti cepat tersewa dengan penyewa yang tepat.",
       "content": "<p>Menentukan harga sewa yang realistis adalah langkah awal agar properti cepat tersewa. Bandingkan unit sejenis di lokasi sekitar dengan mempertimbangkan luas, kondisi bangunan, fasilitas, dan akses jalan.</p>\n<h2>Persiapan sebelum memasarkan</h2>\n<ul>\n<li>Rapikan cat, atap, pintu, dan saluran air</li>\n<li>Pastikan listrik, air, dan jaringan internet berfungsi baik</li>\n<li>Siapkan perjanjian sewa yang jelas hak dan kewajiban kedua pihak</li>\n<li>Dokumentasikan kondisi unit sebelum serah terima</li>\n</ul>\n<p>Tim kami membantu menyaring calon penyewa, mengatur jadwal survei, dan mendampingi negosiasi agar proses sewa berjalan aman dan tertib administrasi.</p>\n",
       "category": "Tips Menjual",
-      "coverUrl": "https://i.pinimg.com/736x/a4/f3/18/a4f31855d8ae4682960da7e406dd311e.jpg",
+      "coverUrl": "/images/galeri/7f0a3f5c75.jpg",
       "publishedAt": "2026-12-23T07:47:22+00:00"
     },
     {
@@ -142,7 +142,7 @@
       "excerpt": "Hal teknis yang wajib dicek langsung saat survei lapangan, mulai dari akses jalan, drainase, hingga potensi lingkungan sekitar.",
       "content": "<p>Survei lokasi membantu calon pembeli dan penyewa menilai kondisi fisik bangunan secara objektif. Perhatikan lebar jalan akses, kondisi drainase lingkungan, arah pencahayaan matahari, serta jarak ke fasilitas harian seperti sekolah, rumah sakit, dan akses tol.</p>\n<h2>Cek langsung di lapangan</h2>\n<ul>\n<li>Kondisi atap, dinding, lantai, dan instalasi air/listrik</li>\n<li>Akses kendaraan, area parkir, dan sirkulasi tamu</li>\n<li>Potensi banjir atau genangan saat hujan</li>\n<li>Kebisingan dan aktivitas lingkungan sekitar</li>\n</ul>\n<p>Untuk properti komersial seperti ruko, amati pula arus lalu lintas di jam operasional dan kapasitas area parkir. Jadwalkan survei bersama tim Amanah Selaras Karya untuk melihat kondisi unit secara jujur dan berdiskusi langsung dengan pemilik.</p>\n",
       "category": "Wawasan Area",
-      "coverUrl": "https://i.pinimg.com/736x/80/cf/26/80cf2672f69378a7c7be0814c20a429b.jpg",
+      "coverUrl": "/images/galeri/a324b9f145.jpg",
       "publishedAt": "2026-12-23T07:47:22+00:00"
     },
     {
@@ -152,7 +152,7 @@
       "excerpt": "Daftar dokumen awal dan hal-hal yang perlu disiapkan agar proses evaluasi KPR di bank rekanan berjalan lebih lancar.",
       "content": "<p>Bagi keluarga muda atau pencari rumah pertama, persiapan dokumen sejak dini sangat membantu kelancaran pengajuan KPR. Siapkan KTP, KK, NPWP, slip gaji atau laporan keuangan usaha, serta mutasi rekening 3 hingga 6 bulan terakhir.</p>\n<h2>Tips agar pengajuan lebih lancar</h2>\n<ul>\n<li>Hitung rasio cicilan agar tidak melebihi 30-35% penghasilan bulanan</li>\n<li>Siapkan dana untuk DP, biaya appraisal, asuransi, dan notaris</li>\n<li>Hindari cicilan baru lain menjelang proses evaluasi bank</li>\n<li>Pastikan data pekerjaan dan rekening konsisten</li>\n</ul>\n<p>Gunakan simulasi cicilan pada halaman detail properti sebagai gambaran awal kemampuan bayar bulanan. Keputusan persetujuan dan suku bunga final sepenuhnya mengikuti penilaian pihak bank rekanan.</p>\n",
       "category": "Panduan KPR",
-      "coverUrl": "https://i.pinimg.com/736x/cf/a8/b3/cfa8b3a5bd585f14b85b5fdf538434fd.jpg",
+      "coverUrl": "/images/galeri/f97dbb8860.jpg",
       "publishedAt": "2026-12-23T07:47:22+00:00"
     },
     {
@@ -162,7 +162,7 @@
       "excerpt": "Langkah dasar memeriksa sertifikat, PBB, dan kesesuaian data kepemilikan sebelum menandatangani akta jual beli properti.",
       "content": "<p>Memeriksa kelengkapan dokumen legalitas merupakan langkah paling penting sebelum memutuskan membeli rumah atau tanah kavling. Pastikan sertifikat asli (SHM atau HGB) sesuai dengan identitas penjual dan tidak sedang dalam sengketa atau dijaminkan tanpa keterangan yang jelas.</p>\n<h2>Dokumen yang perlu diperiksa</h2>\n<ul>\n<li>Sertifikat asli dan buku pemilik</li>\n<li>PBB lima tahun terakhir serta bukti pembayaran terakhir</li>\n<li>IMB atau PBG untuk bangunan</li>\n<li>KTP, KK, dan dokumen pendukung penjual</li>\n</ul>\n<p>Periksa pula kesesuaian luas tanah dan bangunan di sertifikat dengan kondisi fisik di lapangan. Tim Amanah Selaras Karya mendampingi koordinasi verifikasi berkas bersama notaris/PPAT agar proses balik nama berjalan transparan sesuai ketentuan yang berlaku.</p>\n",
       "category": "Legalitas",
-      "coverUrl": "https://i.pinimg.com/736x/c6/7e/6c/c67e6c7debb2b57aa6ba0340e4a1ea21.jpg",
+      "coverUrl": "/images/galeri/fe1fc8d871.jpg",
       "publishedAt": "2026-12-23T07:47:21+00:00"
     }
   ],
@@ -202,12 +202,13 @@
       "unggulan": false,
       "enableKpr": false,
       "brochureUrl": "",
+      "whatsappNumber": "",
       "imageUrls": [
-        "https://amanah-selaras-karya.vercel.app/images/ask-ruko.jpg"
+        "/images/ask-ruko.jpg"
       ],
       "gallery": [
         {
-          "url": "https://amanah-selaras-karya.vercel.app/images/ask-ruko.jpg",
+          "url": "/images/ask-ruko.jpg",
           "width": 1200,
           "height": 900,
           "alt": "Ruko Modern 2 Lantai Tebet Jakarta Selatan"
@@ -251,33 +252,34 @@
       "unggulan": true,
       "enableKpr": false,
       "brochureUrl": "",
+      "whatsappNumber": "",
       "imageUrls": [
-        "https://i.pinimg.com/736x/38/a2/6f/38a26f9bb9e5012fb74a89871a04a5d2.jpg",
-        "https://i.pinimg.com/736x/63/fb/4f/63fb4f2ce85b2ca3d0c49473916588d2.jpg",
-        "https://i.pinimg.com/736x/c5/d5/50/c5d550125f4e4ddef104208d023a6427.jpg",
-        "https://i.pinimg.com/736x/08/2e/7b/082e7b08d8121da8d256326c76624eee.jpg"
+        "/images/galeri/31f06cab0a.jpg",
+        "/images/galeri/65ba6cb875.jpg",
+        "/images/galeri/95862d9ac3.jpg",
+        "/images/galeri/9926e82c35.jpg"
       ],
       "gallery": [
         {
-          "url": "https://i.pinimg.com/736x/38/a2/6f/38a26f9bb9e5012fb74a89871a04a5d2.jpg",
+          "url": "/images/galeri/31f06cab0a.jpg",
           "width": 1200,
           "height": 900,
           "alt": "Villa Tropis Modern dengan Kolam Renang Sentul"
         },
         {
-          "url": "https://i.pinimg.com/736x/63/fb/4f/63fb4f2ce85b2ca3d0c49473916588d2.jpg",
+          "url": "/images/galeri/65ba6cb875.jpg",
           "width": 1200,
           "height": 900,
           "alt": "Villa Tropis Modern dengan Kolam Renang Sentul"
         },
         {
-          "url": "https://i.pinimg.com/736x/c5/d5/50/c5d550125f4e4ddef104208d023a6427.jpg",
+          "url": "/images/galeri/95862d9ac3.jpg",
           "width": 1200,
           "height": 900,
           "alt": "Villa Tropis Modern dengan Kolam Renang Sentul"
         },
         {
-          "url": "https://i.pinimg.com/736x/08/2e/7b/082e7b08d8121da8d256326c76624eee.jpg",
+          "url": "/images/galeri/9926e82c35.jpg",
           "width": 1200,
           "height": 900,
           "alt": "Villa Tropis Modern dengan Kolam Renang Sentul"
@@ -320,26 +322,27 @@
       "unggulan": false,
       "enableKpr": true,
       "brochureUrl": "",
+      "whatsappNumber": "",
       "imageUrls": [
-        "https://i.pinimg.com/736x/80/cf/26/80cf2672f69378a7c7be0814c20a429b.jpg",
-        "https://i.pinimg.com/736x/22/73/05/227305062a6a4dd6d4ff367aa0252a5a.jpg",
-        "https://i.pinimg.com/736x/dc/9b/77/dc9b7793a2396b77b6c02275ec0096c4.jpg"
+        "/images/galeri/a324b9f145.jpg",
+        "/images/galeri/7f9cf2348e.jpg",
+        "/images/galeri/97b8ec184b.jpg"
       ],
       "gallery": [
         {
-          "url": "https://i.pinimg.com/736x/80/cf/26/80cf2672f69378a7c7be0814c20a429b.jpg",
+          "url": "/images/galeri/a324b9f145.jpg",
           "width": 1200,
           "height": 900,
           "alt": "Rumah Hook Minimalis 2 Lantai Cinere Depok"
         },
         {
-          "url": "https://i.pinimg.com/736x/22/73/05/227305062a6a4dd6d4ff367aa0252a5a.jpg",
+          "url": "/images/galeri/7f9cf2348e.jpg",
           "width": 1200,
           "height": 900,
           "alt": "Rumah Hook Minimalis 2 Lantai Cinere Depok"
         },
         {
-          "url": "https://i.pinimg.com/736x/dc/9b/77/dc9b7793a2396b77b6c02275ec0096c4.jpg",
+          "url": "/images/galeri/97b8ec184b.jpg",
           "width": 1200,
           "height": 900,
           "alt": "Rumah Hook Minimalis 2 Lantai Cinere Depok"
@@ -381,12 +384,13 @@
       "unggulan": false,
       "enableKpr": false,
       "brochureUrl": "",
+      "whatsappNumber": "",
       "imageUrls": [
-        "https://amanah-selaras-karya.vercel.app/images/ask-kavling.jpg"
+        "/images/ask-kavling.jpg"
       ],
       "gallery": [
         {
-          "url": "https://amanah-selaras-karya.vercel.app/images/ask-kavling.jpg",
+          "url": "/images/ask-kavling.jpg",
           "width": 1200,
           "height": 900,
           "alt": "Tanah Kavling Strategis Siap Bangun Sentul City"
@@ -430,26 +434,27 @@
       "unggulan": false,
       "enableKpr": true,
       "brochureUrl": "",
+      "whatsappNumber": "",
       "imageUrls": [
-        "https://amanah-selaras-karya.vercel.app/images/ask-apartment.jpg",
-        "https://i.pinimg.com/736x/ba/2f/07/ba2f0737e6c86a6c761a415f6c8ea395.jpg",
-        "https://i.pinimg.com/736x/cc/09/0d/cc090dcb621d174a5928c7f16af6bf98.jpg"
+        "/images/ask-apartment.jpg",
+        "/images/galeri/2774c1cc87.jpg",
+        "/images/galeri/bb91b4f307.jpg"
       ],
       "gallery": [
         {
-          "url": "https://amanah-selaras-karya.vercel.app/images/ask-apartment.jpg",
+          "url": "/images/ask-apartment.jpg",
           "width": 1200,
           "height": 900,
           "alt": "Apartemen Modern 2BR Full Furnished BSD City"
         },
         {
-          "url": "https://i.pinimg.com/736x/ba/2f/07/ba2f0737e6c86a6c761a415f6c8ea395.jpg",
+          "url": "/images/galeri/2774c1cc87.jpg",
           "width": 1200,
           "height": 900,
           "alt": "Apartemen Modern 2BR Full Furnished BSD City"
         },
         {
-          "url": "https://i.pinimg.com/736x/cc/09/0d/cc090dcb621d174a5928c7f16af6bf98.jpg",
+          "url": "/images/galeri/bb91b4f307.jpg",
           "width": 1200,
           "height": 900,
           "alt": "Apartemen Modern 2BR Full Furnished BSD City"
@@ -492,26 +497,27 @@
       "unggulan": true,
       "enableKpr": false,
       "brochureUrl": "",
+      "whatsappNumber": "",
       "imageUrls": [
-        "https://i.pinimg.com/736x/a8/9b/99/a89b99b23f59a27235bf4de8a80e4786.jpg",
-        "https://i.pinimg.com/736x/9e/5f/54/9e5f54a5baef53f520699a130ddf4019.jpg",
-        "https://i.pinimg.com/736x/a4/f3/18/a4f31855d8ae4682960da7e406dd311e.jpg"
+        "/images/galeri/01a3bc2d67.jpg",
+        "/images/galeri/805c9cb1cf.jpg",
+        "/images/galeri/7f0a3f5c75.jpg"
       ],
       "gallery": [
         {
-          "url": "https://i.pinimg.com/736x/a8/9b/99/a89b99b23f59a27235bf4de8a80e4786.jpg",
+          "url": "/images/galeri/01a3bc2d67.jpg",
           "width": 1200,
           "height": 900,
           "alt": "Rumah Nyaman Siap Huni Semi-Furnished Kemang"
         },
         {
-          "url": "https://i.pinimg.com/736x/9e/5f/54/9e5f54a5baef53f520699a130ddf4019.jpg",
+          "url": "/images/galeri/805c9cb1cf.jpg",
           "width": 1200,
           "height": 900,
           "alt": "Rumah Nyaman Siap Huni Semi-Furnished Kemang"
         },
         {
-          "url": "https://i.pinimg.com/736x/a4/f3/18/a4f31855d8ae4682960da7e406dd311e.jpg",
+          "url": "/images/galeri/7f0a3f5c75.jpg",
           "width": 1200,
           "height": 900,
           "alt": "Rumah Nyaman Siap Huni Semi-Furnished Kemang"
@@ -554,26 +560,27 @@
       "unggulan": true,
       "enableKpr": true,
       "brochureUrl": "",
+      "whatsappNumber": "",
       "imageUrls": [
-        "https://i.pinimg.com/736x/8b/a5/fd/8ba5fd275b5c56ae8e9d8e2504906129.jpg",
-        "https://i.pinimg.com/736x/a2/60/67/a2606763e6f5bfd5fcb9c9968884dd85.jpg",
-        "https://i.pinimg.com/originals/ee/77/56/ee77564a02f821f47a786a0118425b24.png"
+        "/images/galeri/8d33e41666.jpg",
+        "/images/galeri/2361a56774.jpg",
+        "/images/galeri/b2b8163490.jpg"
       ],
       "gallery": [
         {
-          "url": "https://i.pinimg.com/736x/8b/a5/fd/8ba5fd275b5c56ae8e9d8e2504906129.jpg",
+          "url": "/images/galeri/8d33e41666.jpg",
           "width": 1200,
           "height": 900,
           "alt": "Ruko 3 Lantai Boulevard Komersial Summarecon Bekasi"
         },
         {
-          "url": "https://i.pinimg.com/736x/a2/60/67/a2606763e6f5bfd5fcb9c9968884dd85.jpg",
+          "url": "/images/galeri/2361a56774.jpg",
           "width": 1200,
           "height": 900,
           "alt": "Ruko 3 Lantai Boulevard Komersial Summarecon Bekasi"
         },
         {
-          "url": "https://i.pinimg.com/originals/ee/77/56/ee77564a02f821f47a786a0118425b24.png",
+          "url": "/images/galeri/b2b8163490.jpg",
           "width": 1200,
           "height": 900,
           "alt": "Ruko 3 Lantai Boulevard Komersial Summarecon Bekasi"
@@ -617,33 +624,34 @@
       "unggulan": true,
       "enableKpr": true,
       "brochureUrl": "",
+      "whatsappNumber": "",
       "imageUrls": [
-        "https://i.pinimg.com/736x/75/63/4d/75634d4e11efc948deb639bc8eb665f4.jpg",
-        "https://amanah-selaras-karya.vercel.app/images/ask-house-cluster.jpg",
-        "https://i.pinimg.com/736x/c6/7e/6c/c67e6c7debb2b57aa6ba0340e4a1ea21.jpg",
-        "https://i.pinimg.com/736x/cf/a8/b3/cfa8b3a5bd585f14b85b5fdf538434fd.jpg"
+        "/images/galeri/c8cb1428bc.jpg",
+        "/images/ask-house-cluster.jpg",
+        "/images/galeri/fe1fc8d871.jpg",
+        "/images/galeri/f97dbb8860.jpg"
       ],
       "gallery": [
         {
-          "url": "https://i.pinimg.com/736x/75/63/4d/75634d4e11efc948deb639bc8eb665f4.jpg",
+          "url": "/images/galeri/c8cb1428bc.jpg",
           "width": 1200,
           "height": 900,
           "alt": "Cluster Harmoni Residence 2 Lantai BSD City"
         },
         {
-          "url": "https://amanah-selaras-karya.vercel.app/images/ask-house-cluster.jpg",
+          "url": "/images/ask-house-cluster.jpg",
           "width": 1200,
           "height": 900,
           "alt": "Cluster Harmoni Residence 2 Lantai BSD City"
         },
         {
-          "url": "https://i.pinimg.com/736x/c6/7e/6c/c67e6c7debb2b57aa6ba0340e4a1ea21.jpg",
+          "url": "/images/galeri/fe1fc8d871.jpg",
           "width": 1200,
           "height": 900,
           "alt": "Cluster Harmoni Residence 2 Lantai BSD City"
         },
         {
-          "url": "https://i.pinimg.com/736x/cf/a8/b3/cfa8b3a5bd585f14b85b5fdf538434fd.jpg",
+          "url": "/images/galeri/f97dbb8860.jpg",
           "width": 1200,
           "height": 900,
           "alt": "Cluster Harmoni Residence 2 Lantai BSD City"
@@ -687,26 +695,27 @@
       "unggulan": true,
       "enableKpr": true,
       "brochureUrl": "",
+      "whatsappNumber": "",
       "imageUrls": [
-        "https://i.pinimg.com/736x/11/48/26/11482674cbf6ca68ab6d5758953214b0.jpg",
-        "https://i.pinimg.com/736x/64/5c/45/645c4500d59067d1c08d19f00181679d.jpg",
-        "https://i.pinimg.com/736x/54/e3/39/54e33984f97154c69dcdf794da8ea527.jpg"
+        "/images/galeri/39602d1d9e.jpg",
+        "/images/galeri/1a7bb7fa98.jpg",
+        "/images/galeri/000440f37d.jpg"
       ],
       "gallery": [
         {
-          "url": "https://i.pinimg.com/736x/11/48/26/11482674cbf6ca68ab6d5758953214b0.jpg",
+          "url": "/images/galeri/39602d1d9e.jpg",
           "width": 1200,
           "height": 900,
           "alt": "Townhouse Tropis Modern 2 Lantai Bintaro Jaya"
         },
         {
-          "url": "https://i.pinimg.com/736x/64/5c/45/645c4500d59067d1c08d19f00181679d.jpg",
+          "url": "/images/galeri/1a7bb7fa98.jpg",
           "width": 1200,
           "height": 900,
           "alt": "Townhouse Tropis Modern 2 Lantai Bintaro Jaya"
         },
         {
-          "url": "https://i.pinimg.com/736x/54/e3/39/54e33984f97154c69dcdf794da8ea527.jpg",
+          "url": "/images/galeri/000440f37d.jpg",
           "width": 1200,
           "height": 900,
           "alt": "Townhouse Tropis Modern 2 Lantai Bintaro Jaya"

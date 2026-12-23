@@ -690,6 +690,15 @@ VITE_WP_API_URL=https://cms.amanahselaraskarya.id
 
 Pastikan konfigurasi CORS, koneksi API, dan environment production telah disesuaikan sebelum aplikasi dipublikasikan.
 
+### Operasional, Snapshot & Rollback
+
+- **Mode snapshot** (`DEMO_SNAPSHOT=1` / `VITE_DEMO_SNAPSHOT=1`): halaman publik membaca data dari `frontend/app/lib/demo-snapshot.json`. Refresh setelah mengubah konten CMS: `cd frontend && node scripts/snapshot-wp.mjs`, lalu commit snapshot.
+- **Form & admin**: browser memanggil proxy same-origin `/api/wp/*` (`frontend/app/routes/api.wp.$.tsx`) yang diteruskan ke `WP_API_URL` di server. Pastikan `WP_API_URL` mengarah ke CMS yang bisa diakses; bila CMS mati, form menampilkan error dan tautan fallback WhatsApp (tidak lagi mengaku sukses).
+- **Environment Vercel**: set `WP_API_URL` (wajib untuk form/admin) dan `DEMO_SNAPSHOT`/`VITE_DEMO_SNAPSHOT` bila memakai snapshot. Perubahan env berlaku setelah redeploy.
+- **CORS WordPress**: untuk CMS remote, isi `URL Origin Frontend React (CORS)` di Pengaturan WordPress atau definisikan `ASK_FRONTEND_ORIGIN` di `wp-config.php`.
+- **Rollback**: `npx vercel rollback` (atau Deployments → Promote di dashboard Vercel) untuk mengembalikan deployment; `git revert <commit>` untuk kode/snapshot.
+- **CI**: `.github/workflows/ci.yml` menjalankan typecheck, unit test, build frontend, dan `php -l` plugin WordPress pada setiap push/PR.
+
 ---
 
 <div align="center">
