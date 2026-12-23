@@ -1347,6 +1347,7 @@ export default function PropertyDetailPage() {
                 saved={isSaved(item.slug)}
                 onToggleSave={toggleSave}
                 staggerIndex={idx}
+                whatsappNumber={settings.whatsappNumber}
               />
             ))}
           </div>
