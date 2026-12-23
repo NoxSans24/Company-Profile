@@ -82,7 +82,6 @@ export function StackedApproachDeck({ cards }: { cards: ApproachCardItem[] }) {
     setDragOffset(0);
   };
 
-  const activeCard = cards[activeIdx];
   const captionMotionClass =
     direction === 1 ? "ask-slide-next" : "ask-slide-prev";
 
@@ -281,17 +280,6 @@ export function StackedApproachDeck({ cards }: { cards: ApproachCardItem[] }) {
             {String(count).padStart(2, "0")}
           </span>
         </div>
-
-        <p className="text-center text-xs text-ask-muted">
-          Geser kartu atau pilih di sisi kiri/kanan · Sedang menampilkan:{" "}
-          <Link
-            key={activeCard.id}
-            to={activeCard.to}
-            className={`inline-block font-semibold text-petrol underline-offset-4 hover:text-petrol-dark hover:underline ${captionMotionClass}`}
-          >
-            {activeCard.title}
-          </Link>
-        </p>
       </div>
     </div>
   );
