@@ -72,8 +72,12 @@ export default function AdminFaqPage() {
   const handleConfirmDelete = async () => {
     if (!pendingDelete) return;
     setDeleting(true);
-    await adminDeleteFaq(pendingDelete.id);
+    const res = await adminDeleteFaq(pendingDelete.id);
     setDeleting(false);
+    if (res.error) {
+      toast(res.error, "error");
+      return;
+    }
     setItems((prev) => prev.filter((item) => item.id !== pendingDelete.id));
     toast("FAQ telah dihapus.", "success");
     setPendingDelete(null);
@@ -81,19 +85,24 @@ export default function AdminFaqPage() {
 
   return (
     <AdminLayout eyebrow="Pusat Bantuan Publik" title="Kelola FAQ Website">
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
         <form
           onSubmit={handleAdd}
-          className="space-y-4 rounded-lg border border-seafoam/60 bg-surface p-6 lg:col-span-5"
+          className="space-y-4 rounded-[26px] border border-[#EAE2DE] bg-white p-6 shadow-xs lg:col-span-5"
         >
-          <h2 className="font-serif text-lg font-medium text-petrol">
-            Tambah Pertanyaan Baru
-          </h2>
+          <div className="border-b border-[#F0EAE7] pb-4">
+            <p className="font-editorial text-xl leading-none text-[#2B687B]">
+              Tambah Baru
+            </p>
+            <h2 className="mt-1 font-display text-lg font-bold text-[#18292F]">
+              Pertanyaan Umum (FAQ)
+            </h2>
+          </div>
 
           <div>
             <label
               htmlFor="faq-cat"
-              className="mb-1.5 block text-xs font-semibold text-petrol-muted"
+              className="mb-1.5 block text-xs font-semibold text-[#18292F]"
             >
               Kategori
             </label>
@@ -101,7 +110,7 @@ export default function AdminFaqPage() {
               id="faq-cat"
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="min-h-11 w-full rounded border border-seafoam/60 bg-canvas px-3 text-sm text-petrol"
+              className="h-11 w-full rounded-full border border-[#E6DDD9] bg-[#FFF7F5] px-4 text-sm text-[#18292F] focus:border-[#2B687B]"
             >
               {FAQ_CATEGORIES.map((c) => (
                 <option key={c} value={c}>
@@ -114,7 +123,7 @@ export default function AdminFaqPage() {
           <div>
             <label
               htmlFor="faq-q"
-              className="mb-1.5 block text-xs font-semibold text-petrol-muted"
+              className="mb-1.5 block text-xs font-semibold text-[#18292F]"
             >
               Pertanyaan *
             </label>
@@ -124,14 +133,14 @@ export default function AdminFaqPage() {
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
               placeholder="Contoh: Bagaimana cara menjadwalkan survei lokasi?"
-              className="min-h-11 w-full rounded border border-seafoam/60 bg-canvas px-3 text-sm text-petrol"
+              className="h-11 w-full rounded-full border border-[#E6DDD9] bg-[#FFF7F5] px-4 text-sm text-[#18292F] focus:border-[#2B687B]"
             />
           </div>
 
           <div>
             <label
               htmlFor="faq-a"
-              className="mb-1.5 block text-xs font-semibold text-petrol-muted"
+              className="mb-1.5 block text-xs font-semibold text-[#18292F]"
             >
               Jawaban *
             </label>
@@ -142,36 +151,46 @@ export default function AdminFaqPage() {
               value={answer}
               onChange={(e) => setAnswer(e.target.value)}
               placeholder="Tulis jawaban yang jujur, ringkas, dan jelas."
-              className="w-full rounded border border-seafoam/60 bg-canvas p-3 text-sm text-petrol"
+              className="w-full rounded-[18px] border border-[#E6DDD9] bg-[#FFF7F5] px-4 py-3 text-sm text-[#18292F] focus:border-[#2B687B]"
             />
           </div>
 
           {notice ? (
-            <p role="alert" className="text-xs text-crimson">
+            <p
+              role="alert"
+              className="rounded-2xl border border-[#F5C5C4] bg-[#FFF0EF] px-4 py-2.5 text-xs text-[#DB1B1A]"
+            >
               {notice}
             </p>
           ) : null}
 
-          <Button type="submit" variant="primary" disabled={saving} className="w-full">
+          <Button
+            type="submit"
+            variant="primary"
+            disabled={saving}
+            className="w-full"
+          >
             <Plus aria-hidden="true" className="h-4 w-4" />
             {saving ? "Menyimpan..." : "Simpan FAQ"}
           </Button>
         </form>
 
-        <div className="rounded-lg border border-seafoam/60 bg-surface p-6 lg:col-span-7">
-          <h2 className="font-serif text-lg font-medium text-petrol">
-            Daftar FAQ Tersimpan di WordPress ({items.length})
-          </h2>
-          <p className="mt-1 text-xs text-petrol-muted">
-            Jika daftar ini kosong, halaman publik /faq menampilkan FAQ standar
-            bawaan.
-          </p>
+        <div className="rounded-[26px] border border-[#EAE2DE] bg-white p-6 shadow-xs lg:col-span-7">
+          <div className="border-b border-[#F0EAE7] pb-4">
+            <h2 className="font-display text-lg font-bold text-[#18292F]">
+              Daftar FAQ Tersimpan di WordPress ({items.length})
+            </h2>
+            <p className="mt-1 text-xs text-[#526770]">
+              Jika daftar ini kosong, halaman publik /kontak#faq menampilkan FAQ
+              standar bawaan.
+            </p>
+          </div>
 
           <div className="mt-4 space-y-3">
             {loading ? (
-              <p className="text-sm text-petrol-muted">Memuat FAQ...</p>
+              <p className="text-sm text-[#526770]">Memuat FAQ...</p>
             ) : items.length === 0 ? (
-              <p className="rounded border border-dashed border-seafoam/60 bg-canvas p-5 text-xs text-petrol-muted">
+              <p className="rounded-2xl border border-dashed border-[#DDD4CF] bg-[#FFF7F5] p-6 text-center text-xs text-[#526770]">
                 Belum ada FAQ tersimpan di CMS. Tambahkan pertanyaan pertama di
                 formulir sebelah kiri.
               </p>
@@ -179,16 +198,16 @@ export default function AdminFaqPage() {
               items.map((item) => (
                 <div
                   key={item.id}
-                  className="flex items-start justify-between gap-4 rounded border border-seafoam/50 bg-canvas p-4"
+                  className="flex items-start justify-between gap-4 rounded-[20px] border border-[#EAE2DE] bg-[#FFF7F5] p-4 transition-colors hover:border-[#8CC7C3]"
                 >
                   <div>
-                    <span className="rounded bg-petrol px-2 py-0.5 text-[10px] font-semibold uppercase text-white">
+                    <span className="rounded-full bg-[#E8F4F3] px-3 py-0.5 text-[10px] font-semibold uppercase text-[#1C4856]">
                       {item.category || "Umum"}
                     </span>
-                    <p className="mt-1.5 text-sm font-semibold text-petrol">
+                    <p className="mt-2 font-display text-sm font-bold text-[#18292F]">
                       {item.question}
                     </p>
-                    <p className="mt-1 text-xs leading-relaxed text-petrol-muted">
+                    <p className="mt-1 text-xs leading-relaxed text-[#526770]">
                       {item.answer}
                     </p>
                   </div>
@@ -196,7 +215,7 @@ export default function AdminFaqPage() {
                     type="button"
                     onClick={() => setPendingDelete(item)}
                     aria-label={`Hapus FAQ ${item.question}`}
-                    className="inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center rounded text-crimson hover:bg-surface"
+                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#DB1B1A] hover:bg-white ask-press"
                   >
                     <Trash2 aria-hidden="true" className="h-4 w-4" />
                   </button>

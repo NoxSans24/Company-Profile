@@ -21,6 +21,7 @@ import {
 } from "~/lib/admin-api";
 import { getWpBaseUrl, type PropertyItem } from "~/lib/wp-api";
 import { AdminLayout } from "~/components/admin/admin-layout";
+import { SlidingTabs } from "~/components/sliding-tabs";
 import { Button } from "~/components/ui/button";
 import { useToast } from "~/components/ui/toast";
 
@@ -52,6 +53,11 @@ const TABS: { key: SectionTab; label: string; keywords: string }[] = [
     keywords: "footer hak cipta copyright privasi legal",
   },
 ];
+
+const INPUT_CLASS =
+  "h-11 w-full rounded-full border border-[#E6DDD9] bg-[#FFF7F5] px-4 text-sm text-[#18292F] placeholder:text-[#526770] focus:border-[#2B687B]";
+const TEXTAREA_CLASS =
+  "w-full rounded-[18px] border border-[#E6DDD9] bg-[#FFF7F5] px-4 py-3 text-sm text-[#18292F] placeholder:text-[#526770] focus:border-[#2B687B]";
 
 export default function AdminContentPage() {
   const revalidator = useRevalidator();
@@ -184,38 +190,22 @@ export default function AdminContentPage() {
         </Button>
       }
     >
-      {/* Top Search & Horizontal Section Tabs (matching FigCraft Frame 08) */}
+      {/* Top Sliding Tabs + Search */}
       <div className="mb-6 flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
-        <div
-          role="tablist"
-          aria-label="Bagian konten website"
-          className="flex flex-wrap gap-2"
-        >
-          {TABS.map((tab) => {
-            const active = activeTab === tab.key;
-            return (
-              <button
-                key={tab.key}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setActiveTab(tab.key)}
-                className={`min-h-11 rounded-md px-4 text-xs font-semibold transition-colors ${
-                  active
-                    ? "bg-petrol text-white"
-                    : "border border-seafoam/60 bg-surface text-petrol hover:bg-seafoam-soft"
-                }`}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
+        <div className="no-scrollbar overflow-x-auto pb-1">
+          <SlidingTabs<SectionTab>
+            ariaLabel="Bagian konten website"
+            size="sm"
+            value={activeTab}
+            onChange={setActiveTab}
+            options={TABS.map((t) => ({ id: t.key, label: t.label }))}
+          />
         </div>
 
         <div className="relative w-full max-w-xs">
           <Search
             aria-hidden="true"
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-petrol-muted"
+            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#2B687B]"
           />
           <input
             type="search"
@@ -223,7 +213,7 @@ export default function AdminContentPage() {
             onChange={(e) => handleSearchChange(e.target.value)}
             placeholder="Cari bagian konten..."
             aria-label="Cari bagian konten"
-            className="min-h-11 w-full rounded border border-seafoam/60 bg-surface pl-9 pr-3 text-sm text-petrol"
+            className="h-11 w-full rounded-full border border-[#E6DDD9] bg-white pl-10 pr-4 text-sm text-[#18292F] placeholder:text-[#526770] focus:border-[#2B687B]"
           />
         </div>
       </div>
@@ -231,7 +221,7 @@ export default function AdminContentPage() {
       {error ? (
         <div
           role="alert"
-          className="mb-5 rounded-lg border border-crimson/40 bg-crimson/5 px-4 py-3 text-xs font-medium text-crimson"
+          className="mb-5 rounded-2xl border border-[#F5C5C4] bg-[#FFF0EF] px-4 py-3 text-xs font-medium text-[#DB1B1A]"
         >
           {error}
         </div>
@@ -240,31 +230,32 @@ export default function AdminContentPage() {
       {savedMsg ? (
         <div
           role="status"
-          className="mb-5 flex items-center gap-2 rounded-lg border border-seafoam bg-seafoam-soft px-4 py-3 text-xs font-semibold text-petrol"
+          className="mb-5 flex items-center gap-2 rounded-2xl border border-[#CFE4E2] bg-[#E8F4F3] px-4 py-3 text-xs font-semibold text-[#1C4856]"
         >
           <CheckCircle2 aria-hidden="true" className="h-4 w-4 shrink-0" />
           <span>{savedMsg}</span>
         </div>
       ) : null}
 
-      {/* 2-Column Layout (62% / 38% matching FigCraft Frame 08) */}
       <form
         id="site-content-form"
         onSubmit={handleSubmit}
         className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12"
       >
         {/* LEFT COLUMN (7 cols) */}
-        <div className="space-y-6 lg:col-span-7">
+        <div key={activeTab} className="space-y-6 lg:col-span-7 ask-page-enter">
           {activeTab === "hero" ? (
             <>
-              {/* Card 1: Teks Utama Banner */}
-              <section className="rounded-lg border border-seafoam/60 bg-surface p-6">
-                <div className="mb-5 border-b border-seafoam/40 pb-4">
-                  <h2 className="font-serif text-lg font-medium text-petrol">
+              <section className="rounded-[26px] border border-[#EAE2DE] bg-white p-6 shadow-xs sm:p-7">
+                <div className="mb-5 border-b border-[#F0EAE7] pb-4">
+                  <p className="font-editorial text-xl leading-none text-[#2B687B]">
+                    Halaman Depan
+                  </p>
+                  <h2 className="mt-1 font-display text-lg font-bold text-[#18292F]">
                     Teks Utama Banner
                   </h2>
-                  <p className="mt-1 text-xs text-petrol-muted">
-                    Tampil di bagian teratas halaman Beranda (`/`).
+                  <p className="mt-1 text-xs text-[#526770]">
+                    Tampil di bagian teratas halaman Beranda (/).
                   </p>
                 </div>
 
@@ -272,7 +263,7 @@ export default function AdminContentPage() {
                   <div>
                     <label
                       htmlFor="ec-eye"
-                      className="mb-1.5 block text-xs font-semibold text-petrol-muted"
+                      className="mb-1.5 block text-xs font-semibold text-[#18292F]"
                     >
                       Label / Eyebrow
                     </label>
@@ -282,14 +273,14 @@ export default function AdminContentPage() {
                       onChange={(e) =>
                         setContent({ ...content, heroEyebrow: e.target.value })
                       }
-                      className="min-h-11 w-full rounded border border-seafoam/60 bg-canvas px-3.5 text-sm text-petrol"
+                      className={INPUT_CLASS}
                     />
                   </div>
 
                   <div>
                     <label
                       htmlFor="ec-head"
-                      className="mb-1.5 block text-xs font-semibold text-petrol-muted"
+                      className="mb-1.5 block text-xs font-semibold text-[#18292F]"
                     >
                       Judul Utama (Headline)
                     </label>
@@ -299,14 +290,14 @@ export default function AdminContentPage() {
                       onChange={(e) =>
                         setContent({ ...content, heroHeadline: e.target.value })
                       }
-                      className="min-h-11 w-full rounded border border-seafoam/60 bg-canvas px-3.5 text-sm text-petrol"
+                      className={INPUT_CLASS}
                     />
                   </div>
 
                   <div>
                     <label
                       htmlFor="ec-sub"
-                      className="mb-1.5 block text-xs font-semibold text-petrol-muted"
+                      className="mb-1.5 block text-xs font-semibold text-[#18292F]"
                     >
                       Subjudul / Deskripsi Hero
                     </label>
@@ -317,7 +308,7 @@ export default function AdminContentPage() {
                       onChange={(e) =>
                         setContent({ ...content, heroSubtitle: e.target.value })
                       }
-                      className="w-full rounded border border-seafoam/60 bg-canvas p-3.5 text-sm text-petrol"
+                      className={TEXTAREA_CLASS}
                     />
                   </div>
 
@@ -325,7 +316,7 @@ export default function AdminContentPage() {
                     <div>
                       <label
                         htmlFor="ec-cta1"
-                        className="mb-1.5 block text-xs font-semibold text-petrol-muted"
+                        className="mb-1.5 block text-xs font-semibold text-[#18292F]"
                       >
                         Label Tombol CTA Utama
                       </label>
@@ -338,13 +329,13 @@ export default function AdminContentPage() {
                             heroCtaPrimary: e.target.value,
                           })
                         }
-                        className="min-h-11 w-full rounded border border-seafoam/60 bg-canvas px-3.5 text-sm text-petrol"
+                        className={INPUT_CLASS}
                       />
                     </div>
                     <div>
                       <label
                         htmlFor="ec-cta2"
-                        className="mb-1.5 block text-xs font-semibold text-petrol-muted"
+                        className="mb-1.5 block text-xs font-semibold text-[#18292F]"
                       >
                         Label Tombol CTA Sekunder
                       </label>
@@ -357,20 +348,19 @@ export default function AdminContentPage() {
                             heroCtaSecondary: e.target.value,
                           })
                         }
-                        className="min-h-11 w-full rounded border border-seafoam/60 bg-canvas px-3.5 text-sm text-petrol"
+                        className={INPUT_CLASS}
                       />
                     </div>
                   </div>
                 </div>
               </section>
 
-              {/* Card 2: Media & Sorotan Utama */}
-              <section className="rounded-lg border border-seafoam/60 bg-surface p-6">
-                <div className="mb-5 border-b border-seafoam/40 pb-4">
-                  <h2 className="font-serif text-lg font-medium text-petrol">
+              <section className="rounded-[26px] border border-[#EAE2DE] bg-white p-6 shadow-xs sm:p-7">
+                <div className="mb-5 border-b border-[#F0EAE7] pb-4">
+                  <h2 className="font-display text-lg font-bold text-[#18292F]">
                     Media & Sorotan Utama
                   </h2>
-                  <p className="mt-1 text-xs text-petrol-muted">
+                  <p className="mt-1 text-xs text-[#526770]">
                     Atur latar foto Hero Beranda dan properti sorotan utama.
                   </p>
                 </div>
@@ -378,31 +368,29 @@ export default function AdminContentPage() {
                 <div className="space-y-5">
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
                     <img
-                      src={content.heroImageUrl || "/images/hero-villa.jpg"}
+                      src={content.heroImageUrl || "/images/ask-hero.jpg"}
                       alt="Pratinjau foto banner hero"
                       referrerPolicy="no-referrer"
-                      className="h-24 w-36 shrink-0 rounded-md border border-seafoam/60 bg-seafoam-soft object-cover"
+                      className="h-24 w-36 shrink-0 rounded-2xl border border-[#EAE2DE] bg-[#E8F4F3] object-cover"
                     />
-                    <div className="flex-1 space-y-2">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <label className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded border border-seafoam/70 bg-seafoam-soft px-3 text-xs font-semibold text-petrol hover:bg-seafoam/40">
-                          <Upload aria-hidden="true" className="h-3.5 w-3.5" />
-                          <span>
-                            {uploadingHero
-                              ? "Mengunggah..."
-                              : "Ganti Foto Banner"}
-                          </span>
-                          <input
-                            type="file"
-                            accept="image/jpeg,image/png,image/webp"
-                            disabled={uploadingHero}
-                            onChange={(e) =>
-                              void handleUploadBanner(e, "heroImageUrl")
-                            }
-                            className="sr-only"
-                          />
-                        </label>
-                      </div>
+                    <div className="flex-1 space-y-2.5">
+                      <label className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-[#CFE4E2] bg-[#E8F4F3] px-4 text-xs font-semibold text-[#1C4856] hover:bg-[#D5EBE8] ask-press">
+                        <Upload aria-hidden="true" className="h-3.5 w-3.5" />
+                        <span>
+                          {uploadingHero
+                            ? "Mengunggah..."
+                            : "Ganti Foto Banner"}
+                        </span>
+                        <input
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp"
+                          disabled={uploadingHero}
+                          onChange={(e) =>
+                            void handleUploadBanner(e, "heroImageUrl")
+                          }
+                          className="sr-only"
+                        />
+                      </label>
                       <input
                         id="ec-hero-img"
                         value={content.heroImageUrl}
@@ -412,8 +400,8 @@ export default function AdminContentPage() {
                             heroImageUrl: e.target.value,
                           })
                         }
-                        placeholder="/images/hero-villa.jpg atau https://..."
-                        className="min-h-10 w-full rounded border border-seafoam/60 bg-canvas px-3 text-xs text-petrol"
+                        placeholder="/images/ask-hero.jpg atau https://..."
+                        className="h-10 w-full rounded-full border border-[#E6DDD9] bg-[#FFF7F5] px-4 text-xs text-[#18292F]"
                       />
                     </div>
                   </div>
@@ -421,7 +409,7 @@ export default function AdminContentPage() {
                   <div>
                     <label
                       htmlFor="ec-featured"
-                      className="mb-1.5 block text-xs font-semibold text-petrol-muted"
+                      className="mb-1.5 block text-xs font-semibold text-[#18292F]"
                     >
                       Properti Sorotan Utama
                     </label>
@@ -434,7 +422,7 @@ export default function AdminContentPage() {
                           featuredPropertyId: e.target.value,
                         })
                       }
-                      className="min-h-11 w-full rounded border border-seafoam/60 bg-canvas px-3 text-sm text-petrol"
+                      className={INPUT_CLASS}
                     >
                       <option value="">
                         Otomatis (tampilkan properti dengan toggle Sorotan aktif)
@@ -453,10 +441,12 @@ export default function AdminContentPage() {
 
           {activeTab === "tentang" ? (
             <>
-              {/* Card 1: Profil, Filosofi & Visi */}
-              <section className="rounded-lg border border-seafoam/60 bg-surface p-6">
-                <div className="mb-5 border-b border-seafoam/40 pb-4">
-                  <h2 className="font-serif text-lg font-medium text-petrol">
+              <section className="rounded-[26px] border border-[#EAE2DE] bg-white p-6 shadow-xs sm:p-7">
+                <div className="mb-5 border-b border-[#F0EAE7] pb-4">
+                  <p className="font-editorial text-xl leading-none text-[#2B687B]">
+                    Identitas Perusahaan
+                  </p>
+                  <h2 className="mt-1 font-display text-lg font-bold text-[#18292F]">
                     Profil, Filosofi & Visi Perusahaan
                   </h2>
                 </div>
@@ -465,7 +455,7 @@ export default function AdminContentPage() {
                   <div>
                     <label
                       htmlFor="ec-about"
-                      className="mb-1.5 block text-xs font-semibold text-petrol-muted"
+                      className="mb-1.5 block text-xs font-semibold text-[#18292F]"
                     >
                       Ringkasan Profil Perusahaan
                     </label>
@@ -476,14 +466,14 @@ export default function AdminContentPage() {
                       onChange={(e) =>
                         setContent({ ...content, aboutIntro: e.target.value })
                       }
-                      className="w-full rounded border border-seafoam/60 bg-canvas p-3.5 text-sm text-petrol"
+                      className={TEXTAREA_CLASS}
                     />
                   </div>
 
                   <div>
                     <label
                       htmlFor="ec-vision"
-                      className="mb-1.5 block text-xs font-semibold text-petrol-muted"
+                      className="mb-1.5 block text-xs font-semibold text-[#18292F]"
                     >
                       Visi Perusahaan
                     </label>
@@ -494,19 +484,21 @@ export default function AdminContentPage() {
                       onChange={(e) =>
                         setContent({ ...content, vision: e.target.value })
                       }
-                      className="w-full rounded border border-seafoam/60 bg-canvas p-3.5 text-sm text-petrol"
+                      className={TEXTAREA_CLASS}
                     />
                   </div>
 
-                  <div className="flex flex-col gap-4 border-t border-seafoam/30 pt-4 sm:flex-row sm:items-center">
+                  <div className="flex flex-col gap-4 border-t border-[#F0EAE7] pt-4 sm:flex-row sm:items-center">
                     <img
-                      src={content.aboutImageUrl || "/images/about-interior.jpg"}
+                      src={
+                        content.aboutImageUrl || "/images/ask-house-cluster.jpg"
+                      }
                       alt="Pratinjau foto Tentang Kami"
                       referrerPolicy="no-referrer"
-                      className="h-24 w-28 shrink-0 rounded-md border border-seafoam/60 bg-seafoam-soft object-cover"
+                      className="h-24 w-28 shrink-0 rounded-2xl border border-[#EAE2DE] bg-[#E8F4F3] object-cover"
                     />
-                    <div className="flex-1 space-y-2">
-                      <label className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded border border-seafoam/70 bg-seafoam-soft px-3 text-xs font-semibold text-petrol hover:bg-seafoam/40">
+                    <div className="flex-1 space-y-2.5">
+                      <label className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-[#CFE4E2] bg-[#E8F4F3] px-4 text-xs font-semibold text-[#1C4856] hover:bg-[#D5EBE8] ask-press">
                         <Upload aria-hidden="true" className="h-3.5 w-3.5" />
                         <span>
                           {uploadingAbout
@@ -532,20 +524,19 @@ export default function AdminContentPage() {
                             aboutImageUrl: e.target.value,
                           })
                         }
-                        className="min-h-10 w-full rounded border border-seafoam/60 bg-canvas px-3 text-xs text-petrol"
+                        className="h-10 w-full rounded-full border border-[#E6DDD9] bg-[#FFF7F5] px-4 text-xs text-[#18292F]"
                       />
                     </div>
                   </div>
                 </div>
               </section>
 
-              {/* Card 2: Testimoni Klien Terverifikasi */}
-              <section className="rounded-lg border border-seafoam/60 bg-surface p-6">
-                <div className="mb-5 border-b border-seafoam/40 pb-4">
-                  <h2 className="font-serif text-lg font-medium text-petrol">
+              <section className="rounded-[26px] border border-[#EAE2DE] bg-white p-6 shadow-xs sm:p-7">
+                <div className="mb-5 border-b border-[#F0EAE7] pb-4">
+                  <h2 className="font-display text-lg font-bold text-[#18292F]">
                     Testimoni Klien Terverifikasi ({content.testimonials.length})
                   </h2>
-                  <p className="mt-1 text-xs text-petrol-muted">
+                  <p className="mt-1 text-xs text-[#526770]">
                     Tambahkan hanya ulasan dari klien nyata yang sudah
                     memberikan izin publikasi.
                   </p>
@@ -557,13 +548,13 @@ export default function AdminContentPage() {
                       value={newTestiName}
                       onChange={(e) => setNewTestiName(e.target.value)}
                       placeholder="Nama klien"
-                      className="min-h-11 rounded border border-seafoam/60 bg-canvas px-3 text-sm text-petrol"
+                      className={INPUT_CLASS}
                     />
                     <input
                       value={newTestiRole}
                       onChange={(e) => setNewTestiRole(e.target.value)}
                       placeholder="Peran / Kota (mis. Pembeli Rumah, BSD)"
-                      className="min-h-11 rounded border border-seafoam/60 bg-canvas px-3 text-sm text-petrol"
+                      className={INPUT_CLASS}
                     />
                   </div>
                   <textarea
@@ -571,7 +562,7 @@ export default function AdminContentPage() {
                     value={newTestiQuote}
                     onChange={(e) => setNewTestiQuote(e.target.value)}
                     placeholder="Kutipan testimoni klien..."
-                    className="w-full rounded border border-seafoam/60 bg-canvas p-3 text-sm text-petrol"
+                    className={TEXTAREA_CLASS}
                   />
                   <Button
                     type="button"
@@ -585,17 +576,17 @@ export default function AdminContentPage() {
                 </div>
 
                 {content.testimonials.length > 0 ? (
-                  <div className="mt-5 space-y-3 border-t border-seafoam/30 pt-4">
+                  <div className="mt-5 space-y-3 border-t border-[#F0EAE7] pt-4">
                     {content.testimonials.map((t, idx) => (
                       <div
                         key={`${t.name}-${idx}`}
-                        className="flex items-start justify-between gap-3 rounded border border-seafoam/50 bg-canvas p-3.5"
+                        className="flex items-start justify-between gap-3 rounded-2xl border border-[#EAE2DE] bg-[#FFF7F5] p-4"
                       >
                         <div>
-                          <p className="text-xs font-semibold text-petrol">
-                            {t.name} {t.role ? `• ${t.role}` : ""}
+                          <p className="text-xs font-bold text-[#18292F]">
+                            {t.name} {t.role ? `· ${t.role}` : ""}
                           </p>
-                          <p className="mt-1 text-xs text-petrol-muted">
+                          <p className="mt-1 text-xs leading-relaxed text-[#526770]">
                             &ldquo;{t.quote}&rdquo;
                           </p>
                         </div>
@@ -603,7 +594,7 @@ export default function AdminContentPage() {
                           type="button"
                           onClick={() => handleRemoveTestimonial(idx)}
                           aria-label={`Hapus testimoni ${t.name}`}
-                          className="inline-flex min-h-9 min-w-9 items-center justify-center rounded text-crimson hover:bg-surface"
+                          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#DB1B1A] hover:bg-white ask-press"
                         >
                           <Trash2 aria-hidden="true" className="h-4 w-4" />
                         </button>
@@ -616,26 +607,29 @@ export default function AdminContentPage() {
           ) : null}
 
           {activeTab === "faq_artikel" ? (
-            <section className="rounded-lg border border-seafoam/60 bg-surface p-6">
-              <div className="mb-5 border-b border-seafoam/40 pb-4">
-                <h2 className="font-serif text-lg font-medium text-petrol">
+            <section className="rounded-[26px] border border-[#EAE2DE] bg-white p-6 shadow-xs sm:p-7">
+              <div className="mb-5 border-b border-[#F0EAE7] pb-4">
+                <p className="font-editorial text-xl leading-none text-[#2B687B]">
+                  Pusat Edukasi
+                </p>
+                <h2 className="mt-1 font-display text-lg font-bold text-[#18292F]">
                   Pengelolaan FAQ & Artikel Edukasi
                 </h2>
-                <p className="mt-1 text-xs text-petrol-muted">
-                  Kelola daftar pertanyaan umum dan artikel panduan yang tampil
-                  di halaman `/faq` dan `/artikel`.
+                <p className="mt-1 text-xs text-[#526770]">
+                  Kelola pertanyaan umum dan artikel panduan yang tampil di
+                  halaman publik.
                 </p>
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="rounded-lg border border-seafoam/50 bg-canvas p-5">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-crimson">
+                <div className="rounded-[22px] border border-[#EAE2DE] bg-[#FFF7F5] p-5">
+                  <p className="font-editorial text-xl text-[#2B687B]">
                     Pertanyaan Umum
                   </p>
-                  <h3 className="mt-1 font-serif text-lg font-medium text-petrol">
+                  <h3 className="mt-1 font-display text-lg font-bold text-[#18292F]">
                     Manajemen FAQ
                   </h3>
-                  <p className="mt-2 text-xs leading-relaxed text-petrol-muted">
+                  <p className="mt-2 text-xs leading-relaxed text-[#526770]">
                     Tambah, kategorikan, atau hapus pertanyaan seputar alur
                     transaksi, legalitas, survei, dan KPR langsung dari
                     dashboard admin.
@@ -647,33 +641,32 @@ export default function AdminContentPage() {
                   </div>
                 </div>
 
-                <div className="rounded-lg border border-seafoam/50 bg-canvas p-5">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-crimson">
+                <div className="rounded-[22px] border border-[#EAE2DE] bg-[#FFF7F5] p-5">
+                  <p className="font-editorial text-xl text-[#DB1B1A]">
                     Blog & Panduan
                   </p>
-                  <h3 className="mt-1 font-serif text-lg font-medium text-petrol">
+                  <h3 className="mt-1 font-display text-lg font-bold text-[#18292F]">
                     Artikel WordPress
                   </h3>
-                  <p className="mt-2 text-xs leading-relaxed text-petrol-muted">
-                    Artikel yang dipublikasikan melalui menu Posts di WordPress
-                    otomatis tampil di halaman `/artikel` lengkap dengan
-                    kategori dan gambar sampul.
+                  <p className="mt-2 text-xs leading-relaxed text-[#526770]">
+                    Kelola artikel edukasi langsung dari menu Kelola Artikel
+                    atau WordPress Posts.
                   </p>
                   <div className="mt-4 flex flex-wrap gap-2">
+                    <Button asChild variant="secondary" size="sm">
+                      <Link to="/admin/artikel">Kelola Artikel</Link>
+                    </Button>
                     {wpBase ? (
-                      <Button asChild variant="secondary" size="sm">
+                      <Button asChild variant="outline" size="sm">
                         <a
                           href={`${wpBase}/wp-admin/edit.php`}
                           target="_blank"
                           rel="noopener noreferrer"
                         >
-                          Buka WP Posts
+                          WP Posts
                         </a>
                       </Button>
                     ) : null}
-                    <Button asChild variant="outline" size="sm">
-                      <Link to="/artikel">Lihat Halaman Artikel</Link>
-                    </Button>
                   </div>
                 </div>
               </div>
@@ -681,21 +674,21 @@ export default function AdminContentPage() {
           ) : null}
 
           {activeTab === "footer" ? (
-            <section className="rounded-lg border border-seafoam/60 bg-surface p-6">
-              <div className="mb-5 border-b border-seafoam/40 pb-4">
-                <h2 className="font-serif text-lg font-medium text-petrol">
+            <section className="rounded-[26px] border border-[#EAE2DE] bg-white p-6 shadow-xs sm:p-7">
+              <div className="mb-5 border-b border-[#F0EAE7] pb-4">
+                <p className="font-editorial text-xl leading-none text-[#2B687B]">
+                  Penutup Halaman
+                </p>
+                <h2 className="mt-1 font-display text-lg font-bold text-[#18292F]">
                   Footer & Informasi Legal
                 </h2>
-                <p className="mt-1 text-xs text-petrol-muted">
-                  Teks ringkasan di footer seluruh halaman publik.
-                </p>
               </div>
 
               <div className="space-y-4">
                 <div>
                   <label
                     htmlFor="ec-footer-desc"
-                    className="mb-1.5 block text-xs font-semibold text-petrol-muted"
+                    className="mb-1.5 block text-xs font-semibold text-[#18292F]"
                   >
                     Deskripsi Singkat Footer
                   </label>
@@ -709,14 +702,14 @@ export default function AdminContentPage() {
                         footerDescription: e.target.value,
                       })
                     }
-                    className="w-full rounded border border-seafoam/60 bg-canvas p-3.5 text-sm text-petrol"
+                    className={TEXTAREA_CLASS}
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="ec-copyright"
-                    className="mb-1.5 block text-xs font-semibold text-petrol-muted"
+                    className="mb-1.5 block text-xs font-semibold text-[#18292F]"
                   >
                     Teks Hak Cipta (Copyright)
                   </label>
@@ -726,16 +719,16 @@ export default function AdminContentPage() {
                     onChange={(e) =>
                       setContent({ ...content, copyrightText: e.target.value })
                     }
-                    className="min-h-11 w-full rounded border border-seafoam/60 bg-canvas px-3.5 text-sm text-petrol"
+                    className={INPUT_CLASS}
                   />
                 </div>
 
-                <div className="rounded border border-seafoam/50 bg-canvas p-4 text-xs text-petrol-muted">
+                <div className="rounded-2xl border border-[#CFE4E2] bg-[#E8F4F3] p-4 text-xs text-[#1C4856]">
                   Untuk mengubah nomor WhatsApp resmi, email, alamat kantor, jam
                   operasional, dan pemberitahuan privasi formulir, buka{" "}
                   <Link
                     to="/admin/pengaturan"
-                    className="font-semibold text-petrol underline"
+                    className="font-bold underline"
                   >
                     Pengaturan Kontak & Identitas
                   </Link>
@@ -746,30 +739,31 @@ export default function AdminContentPage() {
           ) : null}
         </div>
 
-        {/* RIGHT COLUMN (5 cols, sticky — matching FigCraft Frame 08) */}
-        <aside className="space-y-6 lg:sticky lg:top-6 lg:col-span-5">
-          {/* Card 1: Status Publikasi */}
-          <section className="rounded-lg border border-seafoam/60 bg-surface p-6">
-            <div className="flex items-center justify-between gap-2 border-b border-seafoam/40 pb-4">
-              <h2 className="font-serif text-lg font-medium text-petrol">
+        {/* RIGHT COLUMN (5 cols, sticky) */}
+        <aside className="space-y-6 lg:sticky lg:top-24 lg:col-span-5">
+          <section className="rounded-[26px] border border-[#EAE2DE] bg-white p-6 shadow-xs">
+            <div className="flex items-center justify-between gap-2 border-b border-[#F0EAE7] pb-4">
+              <h2 className="font-display text-lg font-bold text-[#18292F]">
                 Status Publikasi
               </h2>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-seafoam-soft px-2.5 py-1 text-[11px] font-semibold text-petrol">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E8F4F3] px-3 py-1 text-[11px] font-semibold text-[#1C4856]">
                 <span
                   aria-hidden="true"
-                  className="h-2 w-2 rounded-full bg-emerald-600"
+                  className={`h-2 w-2 rounded-full ${
+                    preview ? "bg-amber-500" : "bg-[#2B687B]"
+                  }`}
                 />
                 {preview ? "Mode Pratinjau" : "Tersinkron"}
               </span>
             </div>
 
-            <p className="mt-4 text-xs leading-relaxed text-petrol-muted">
+            <p className="mt-4 text-xs leading-relaxed text-[#526770]">
               {lastSavedAt
                 ? `Terakhir disimpan pada pukul ${lastSavedAt}. Perubahan langsung aktif di website publik.`
                 : "Klik Simpan Perubahan untuk memublikasikan konten ke seluruh halaman website."}
             </p>
 
-            <div className="mt-5 flex flex-col gap-2">
+            <div className="mt-5 flex flex-col gap-2.5">
               <Button
                 type="submit"
                 variant="primary"
@@ -791,44 +785,41 @@ export default function AdminContentPage() {
             </div>
           </section>
 
-          {/* Card 2: Pratinjau Ringkas Banner (Compact Split Hero Preview) */}
-          <section className="rounded-lg border border-seafoam/60 bg-surface p-6">
-            <div className="mb-4 border-b border-seafoam/40 pb-3">
-              <h2 className="font-serif text-lg font-medium text-petrol">
+          <section className="rounded-[26px] border border-[#EAE2DE] bg-white p-6 shadow-xs">
+            <div className="mb-4 border-b border-[#F0EAE7] pb-3">
+              <h2 className="font-display text-lg font-bold text-[#18292F]">
                 Pratinjau Ringkas Banner
               </h2>
-              <p className="mt-0.5 text-xs text-petrol-muted">
+              <p className="mt-0.5 text-xs text-[#526770]">
                 Simulasi langsung perubahan teks & foto Hero Beranda.
               </p>
             </div>
 
-            <div className="grid grid-cols-12 overflow-hidden rounded-lg border border-seafoam/50">
-              <div className="col-span-7 flex flex-col justify-center bg-petrol p-4 text-canvas">
-                <p className="truncate text-[10px] font-semibold uppercase tracking-widest text-seafoam-light">
-                  {content.heroEyebrow || "Amanah Selaras Karya"}
+            <div className="overflow-hidden rounded-[20px] border border-[#EAE2DE] bg-[#FFF7F5] text-center">
+              <div className="px-4 pb-3 pt-4">
+                <p className="font-editorial text-lg text-[#2B687B]">
+                  Amanah Selaras Karya
                 </p>
-                <p className="mt-1.5 line-clamp-3 font-serif text-sm font-medium leading-snug text-white">
+                <p className="mt-0.5 line-clamp-2 font-display text-sm font-bold leading-snug text-[#18292F]">
                   {content.heroHeadline || "Judul Utama Hero"}
                 </p>
-                <div className="mt-3 flex flex-wrap gap-1.5">
-                  <span className="rounded bg-crimson px-2 py-1 text-[10px] font-semibold text-white">
-                    {content.heroCtaPrimary || "Cari Properti"}
-                  </span>
-                </div>
               </div>
-              <div className="col-span-5 bg-seafoam-soft">
+              <div className="relative h-32 w-full overflow-hidden">
                 <img
-                  src={content.heroImageUrl || "/images/hero-villa.jpg"}
+                  src={content.heroImageUrl || "/images/ask-hero.jpg"}
                   alt="Pratinjau banner"
                   referrerPolicy="no-referrer"
-                  className="h-full min-h-36 w-full object-cover"
+                  className="h-full w-full object-cover"
                 />
+                <span className="absolute bottom-2.5 left-1/2 -translate-x-1/2 rounded-full bg-[#18292F] px-3.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white shadow-sm">
+                  {content.heroCtaPrimary || "Cari Properti"}
+                </span>
               </div>
             </div>
 
             <Link
               to="/"
-              className="mt-4 inline-flex min-h-10 items-center gap-1.5 text-xs font-semibold text-petrol hover:underline"
+              className="mt-4 inline-flex min-h-10 items-center gap-1.5 text-xs font-semibold text-[#2B687B] hover:text-[#DB1B1A]"
             >
               <span>Buka Halaman Publik</span>
               <ExternalLink aria-hidden="true" className="h-3.5 w-3.5" />

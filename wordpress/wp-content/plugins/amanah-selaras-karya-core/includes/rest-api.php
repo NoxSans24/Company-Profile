@@ -213,36 +213,50 @@ function ask_rest_get_properties(WP_REST_Request $request): WP_REST_Response {
     $query = new WP_Query($args);
     $items = array_map('ask_format_property', $query->posts);
 
-    // Derive available filter facets strictly from published properties.
-    $all_posts = get_posts([
-        'post_type' => 'properti',
-        'post_status' => 'publish',
-        'posts_per_page' => 200,
-        'fields' => 'ids',
-    ]);
-    $locations = [];
-    $types = [];
-    $has_lt = false;
-    $has_lb = false;
-    $has_kt = false;
-    foreach ($all_posts as $pid) {
-        $loc = trim((string) get_post_meta($pid, '_ask_lokasi', true));
-        if ($loc !== '') {
-            $locations[$loc] = true;
+    // Derive available filter facets strictly from published properties (cached + bulk meta load to avoid N+1).
+    $facets = get_transient('ask_property_facets_v1');
+    if (!is_array($facets)) {
+        $all_posts = get_posts([
+            'post_type' => 'properti',
+            'post_status' => 'publish',
+            'posts_per_page' => 200,
+            'fields' => 'ids',
+        ]);
+        if (!empty($all_posts)) {
+            update_meta_cache('post', $all_posts);
         }
-        $tp = trim((string) get_post_meta($pid, '_ask_tipe', true));
-        if ($tp !== '') {
-            $types[$tp] = true;
+        $locations = [];
+        $types = [];
+        $has_lt = false;
+        $has_lb = false;
+        $has_kt = false;
+        foreach ($all_posts as $pid) {
+            $loc = trim((string) get_post_meta($pid, '_ask_lokasi', true));
+            if ($loc !== '') {
+                $locations[$loc] = true;
+            }
+            $tp = trim((string) get_post_meta($pid, '_ask_tipe', true));
+            if ($tp !== '') {
+                $types[$tp] = true;
+            }
+            if ((int) get_post_meta($pid, '_ask_luas_tanah', true) > 0) {
+                $has_lt = true;
+            }
+            if ((int) get_post_meta($pid, '_ask_luas_bangunan', true) > 0) {
+                $has_lb = true;
+            }
+            if ((int) get_post_meta($pid, '_ask_kamar_tidur', true) > 0) {
+                $has_kt = true;
+            }
         }
-        if ((int) get_post_meta($pid, '_ask_luas_tanah', true) > 0) {
-            $has_lt = true;
-        }
-        if ((int) get_post_meta($pid, '_ask_luas_bangunan', true) > 0) {
-            $has_lb = true;
-        }
-        if ((int) get_post_meta($pid, '_ask_kamar_tidur', true) > 0) {
-            $has_kt = true;
-        }
+        $facets = [
+            'locations' => array_keys($locations),
+            'types' => array_keys($types),
+            'hasLandArea' => $has_lt,
+            'hasBuildingArea' => $has_lb,
+            'hasBedrooms' => $has_kt,
+        ];
+        set_transient('ask_property_facets_v1', $facets, 5 * MINUTE_IN_SECONDS);
     }
 
     $response = new WP_REST_Response([
@@ -250,13 +264,7 @@ function ask_rest_get_properties(WP_REST_Request $request): WP_REST_Response {
         'total' => (int) $query->found_posts,
         'page' => $page,
         'totalPages' => max(1, (int) $query->max_num_pages),
-        'availableFilters' => [
-            'locations' => array_keys($locations),
-            'types' => array_keys($types),
-            'hasLandArea' => $has_lt,
-            'hasBuildingArea' => $has_lb,
-            'hasBedrooms' => $has_kt,
-        ],
+        'availableFilters' => $facets,
     ], 200);
     $response->header('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
     return $response;
@@ -397,8 +405,30 @@ function ask_rest_create_inquiry(WP_REST_Request $request): WP_REST_Response {
     }
 
     $jenis = sanitize_text_field((string) ($params['jenis'] ?? ''));
-    if (!in_array($jenis, ['titip_jual', 'survei', 'kontak'], true)) {
+    if (!in_array($jenis, ['titip_jual', 'survei', 'kontak', 'newsletter'], true)) {
         return new WP_REST_Response(['error' => 'Jenis permintaan tidak valid.'], 422);
+    }
+
+    if ($jenis === 'newsletter') {
+        $email = sanitize_email((string) ($params['email'] ?? ''));
+        if ($email === '' || !is_email($email)) {
+            return new WP_REST_Response(['error' => 'Masukkan alamat email yang valid.'], 422);
+        }
+        $post_id = wp_insert_post([
+            'post_type' => 'ask_inquiry',
+            'post_status' => 'private',
+            'post_title' => sprintf('[NEWSLETTER] %s', $email),
+            'post_content' => "Jenis: newsletter\nEmail: " . $email,
+        ], true);
+        if (is_wp_error($post_id)) {
+            return new WP_REST_Response(['error' => 'Gagal menyimpan langganan. Silakan coba lagi.'], 500);
+        }
+        set_transient($rate_key, $hits + 1, 10 * MINUTE_IN_SECONDS);
+        return new WP_REST_Response([
+            'ok' => true,
+            'id' => $post_id,
+            'message' => 'Terima kasih! Email Anda telah terdaftar untuk kabar properti.',
+        ], 201);
     }
 
     $nama = sanitize_text_field((string) ($params['nama'] ?? ''));

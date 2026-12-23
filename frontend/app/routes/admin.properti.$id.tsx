@@ -17,7 +17,7 @@ import {
   adminSaveProperty,
   adminUploadMedia,
 } from "~/lib/admin-api";
-import { formatRupiah } from "~/lib/utils";
+import { formatRupiah, htmlToEditableText } from "~/lib/utils";
 import { AdminLayout } from "~/components/admin/admin-layout";
 import { Button } from "~/components/ui/button";
 import { ConfirmDialog } from "~/components/ui/confirm-dialog";
@@ -37,6 +37,11 @@ const PRESET_FACILITIES = [
   "Akses Jalan 2 Mobil",
   "Internet Fiber Ready",
 ];
+
+const INPUT_CLASS =
+  "h-11 w-full rounded-full border border-[#E6DDD9] bg-[#FFF7F5] px-4 text-sm text-[#18292F] placeholder:text-[#526770] focus:border-[#2B687B]";
+const TEXTAREA_CLASS =
+  "w-full rounded-[18px] border border-[#E6DDD9] bg-[#FFF7F5] px-4 py-3 text-sm text-[#18292F] placeholder:text-[#526770] focus:border-[#2B687B]";
 
 export default function AdminEditPropertyPage() {
   const { id } = useParams();
@@ -110,7 +115,7 @@ export default function AdminEditPropertyPage() {
         setFasilitas(p.fasilitas || []);
         setFasilitasSekitarText((p.fasilitasSekitar || []).join("\n"));
         setPetaEmbedUrl(p.petaEmbedUrl || "");
-        setDescription(p.description.replace(/<[^>]+>/g, ""));
+        setDescription(htmlToEditableText(p.description));
         setImageUrls(
           p.imageUrls && p.imageUrls.length > 0
             ? p.imageUrls
@@ -257,7 +262,9 @@ export default function AdminEditPropertyPage() {
       return;
     }
     toast(
-      isNew ? "Properti baru berhasil ditambahkan." : "Perubahan properti disimpan.",
+      isNew
+        ? "Properti baru berhasil ditambahkan."
+        : "Perubahan properti disimpan.",
       "success"
     );
     navigate("/admin");
@@ -282,7 +289,7 @@ export default function AdminEditPropertyPage() {
 
   return (
     <AdminLayout
-      eyebrow={`Daftar Properti / ${isNew ? "Tambah Unit" : "Edit Unit"}`}
+      eyebrow={`Daftar Properti · ${isNew ? "Tambah Unit" : "Edit Unit"}`}
       title={isNew ? "Tambah Properti Baru" : `Edit Unit: ${title || "..."}`}
       actions={
         <div className="flex items-center gap-2">
@@ -302,21 +309,22 @@ export default function AdminEditPropertyPage() {
         </div>
       }
     >
-      {/* Breadcrumb Back Link (matching FigCraft Frame 07 Header) */}
       <div className="mb-5">
         <Link
           to="/admin"
-          className="inline-flex min-h-10 items-center gap-1.5 text-xs font-semibold text-petrol-muted hover:text-petrol"
+          className="group inline-flex min-h-10 items-center gap-2 text-xs font-semibold text-[#526770] hover:text-[#18292F]"
         >
-          <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" />
-          Kembali ke Daftar Properti
+          <span className="flex h-8 w-8 items-center justify-center rounded-full border border-[#E5DDD9] bg-white group-hover:border-[#2B687B]">
+            <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" />
+          </span>
+          <span>Kembali ke Daftar Properti</span>
         </Link>
       </div>
 
       {notice ? (
         <div
           role="alert"
-          className="mb-5 rounded-lg border border-crimson/40 bg-crimson/5 px-4 py-3 text-xs font-medium text-crimson"
+          className="mb-5 rounded-2xl border border-[#F5C5C4] bg-[#FFF0EF] px-4 py-3 text-xs font-medium text-[#DB1B1A]"
         >
           {notice}
         </div>
@@ -327,16 +335,21 @@ export default function AdminEditPropertyPage() {
         onSubmit={handleSubmit}
         className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12"
       >
-        {/* LEFT COLUMN (8 cols): 3 Structured Sections matching FigCraft Frame 07 */}
+        {/* LEFT COLUMN (8 cols) */}
         <div className="space-y-6 lg:col-span-8">
           {/* Section 1: Informasi Dasar */}
-          <section className="rounded-lg border border-seafoam/60 bg-surface p-6">
-            <div className="mb-5 flex items-center justify-between gap-3 border-b border-seafoam/40 pb-4">
-              <h2 className="font-serif text-lg font-medium text-petrol">
-                Informasi Dasar
-              </h2>
-              <span className="rounded bg-seafoam-soft px-2.5 py-1 font-mono text-[11px] font-semibold text-petrol">
-                ID: {unitCode}
+          <section className="rounded-[26px] border border-[#EAE2DE] bg-white p-6 shadow-xs sm:p-7">
+            <div className="mb-5 flex items-center justify-between gap-3 border-b border-[#F0EAE7] pb-4">
+              <div>
+                <p className="font-editorial text-xl leading-none text-[#2B687B]">
+                  Langkah 01
+                </p>
+                <h2 className="mt-1 font-display text-lg font-bold text-[#18292F]">
+                  Informasi Dasar
+                </h2>
+              </div>
+              <span className="rounded-full bg-[#E8F4F3] px-3 py-1 font-mono text-[11px] font-semibold text-[#1C4856]">
+                {unitCode}
               </span>
             </div>
 
@@ -344,7 +357,7 @@ export default function AdminEditPropertyPage() {
               <div className="sm:col-span-2">
                 <label
                   htmlFor="ep-title"
-                  className="mb-1.5 block text-xs font-semibold text-petrol-muted"
+                  className="mb-1.5 block text-xs font-semibold text-[#18292F]"
                 >
                   Nama Properti *
                 </label>
@@ -354,14 +367,14 @@ export default function AdminEditPropertyPage() {
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="Contoh: Cluster Harmoni Residence 2 Lantai"
-                  className="min-h-11 w-full rounded border border-seafoam/60 bg-canvas px-3.5 text-sm text-petrol"
+                  className={INPUT_CLASS}
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="ep-lokasi"
-                  className="mb-1.5 block text-xs font-semibold text-petrol-muted"
+                  className="mb-1.5 block text-xs font-semibold text-[#18292F]"
                 >
                   Kawasan / Lokasi
                 </label>
@@ -370,14 +383,14 @@ export default function AdminEditPropertyPage() {
                   value={lokasi}
                   onChange={(e) => setLokasi(e.target.value)}
                   placeholder="Contoh: Tangerang Selatan"
-                  className="min-h-11 w-full rounded border border-seafoam/60 bg-canvas px-3.5 text-sm text-petrol"
+                  className={INPUT_CLASS}
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="ep-tujuan"
-                  className="mb-1.5 block text-xs font-semibold text-petrol-muted"
+                  className="mb-1.5 block text-xs font-semibold text-[#18292F]"
                 >
                   Tujuan Transaksi
                 </label>
@@ -387,7 +400,7 @@ export default function AdminEditPropertyPage() {
                   onChange={(e) =>
                     setTujuan(e.target.value === "sewa" ? "sewa" : "jual")
                   }
-                  className="min-h-11 w-full rounded border border-seafoam/60 bg-canvas px-3 text-sm text-petrol"
+                  className={INPUT_CLASS}
                 >
                   <option value="jual">Dijual</option>
                   <option value="sewa">Disewa</option>
@@ -397,7 +410,7 @@ export default function AdminEditPropertyPage() {
               <div>
                 <label
                   htmlFor="ep-tipe"
-                  className="mb-1.5 block text-xs font-semibold text-petrol-muted"
+                  className="mb-1.5 block text-xs font-semibold text-[#18292F]"
                 >
                   Tipe Properti
                 </label>
@@ -405,7 +418,7 @@ export default function AdminEditPropertyPage() {
                   id="ep-tipe"
                   value={tipe}
                   onChange={(e) => setTipe(e.target.value)}
-                  className="min-h-11 w-full rounded border border-seafoam/60 bg-canvas px-3 text-sm text-petrol"
+                  className={INPUT_CLASS}
                 >
                   <option value="rumah_primary">Rumah Primary</option>
                   <option value="rumah_secondary">Rumah Secondary</option>
@@ -419,7 +432,7 @@ export default function AdminEditPropertyPage() {
               <div>
                 <label
                   htmlFor="ep-leg"
-                  className="mb-1.5 block text-xs font-semibold text-petrol-muted"
+                  className="mb-1.5 block text-xs font-semibold text-[#18292F]"
                 >
                   Legalitas (kosongkan jika belum diverifikasi)
                 </label>
@@ -428,7 +441,7 @@ export default function AdminEditPropertyPage() {
                   value={legalitas}
                   onChange={(e) => setLegalitas(e.target.value)}
                   placeholder="Contoh: SHM / HGB"
-                  className="min-h-11 w-full rounded border border-seafoam/60 bg-canvas px-3.5 text-sm text-petrol"
+                  className={INPUT_CLASS}
                 />
               </div>
 
@@ -436,12 +449,12 @@ export default function AdminEditPropertyPage() {
                 <div className="mb-1.5 flex items-center justify-between gap-2">
                   <label
                     htmlFor="ep-harga"
-                    className="block text-xs font-semibold text-petrol-muted"
+                    className="block text-xs font-semibold text-[#18292F]"
                   >
                     Harga (Rupiah) *
                   </label>
                   {harga && Number(harga) > 0 ? (
-                    <span className="font-serif text-xs font-semibold text-crimson">
+                    <span className="font-display text-xs font-bold tabular-nums text-[#DB1B1A]">
                       Pratinjau: {formatRupiah(Number(harga))}
                     </span>
                   ) : null}
@@ -454,14 +467,14 @@ export default function AdminEditPropertyPage() {
                   value={harga}
                   onChange={(e) => setHarga(e.target.value)}
                   placeholder="Contoh: 1450000000"
-                  className="min-h-11 w-full rounded border border-seafoam/60 bg-canvas px-3.5 text-sm text-petrol"
+                  className={`${INPUT_CLASS} tabular-nums`}
                 />
               </div>
 
               <div className="sm:col-span-2">
                 <label
                   htmlFor="ep-kondisi"
-                  className="mb-1.5 block text-xs font-semibold text-petrol-muted"
+                  className="mb-1.5 block text-xs font-semibold text-[#18292F]"
                 >
                   Kondisi Fisik (jujur & terverifikasi)
                 </label>
@@ -470,14 +483,14 @@ export default function AdminEditPropertyPage() {
                   value={kondisi}
                   onChange={(e) => setKondisi(e.target.value)}
                   placeholder="Contoh: Bangunan terawat, siap huni, bebas banjir"
-                  className="min-h-11 w-full rounded border border-seafoam/60 bg-canvas px-3.5 text-sm text-petrol"
+                  className={INPUT_CLASS}
                 />
               </div>
 
               <div className="sm:col-span-2">
                 <label
                   htmlFor="ep-desc"
-                  className="mb-1.5 block text-xs font-semibold text-petrol-muted"
+                  className="mb-1.5 block text-xs font-semibold text-[#18292F]"
                 >
                   Deskripsi Properti
                 </label>
@@ -487,16 +500,19 @@ export default function AdminEditPropertyPage() {
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Jelaskan keunggulan tata ruang, lingkungan sekitar, dan informasi penting lainnya."
-                  className="w-full rounded border border-seafoam/60 bg-canvas p-3.5 text-sm text-petrol"
+                  className={TEXTAREA_CLASS}
                 />
               </div>
             </div>
           </section>
 
           {/* Section 2: Spesifikasi Teknis & Fasilitas */}
-          <section className="rounded-lg border border-seafoam/60 bg-surface p-6">
-            <div className="mb-5 border-b border-seafoam/40 pb-4">
-              <h2 className="font-serif text-lg font-medium text-petrol">
+          <section className="rounded-[26px] border border-[#EAE2DE] bg-white p-6 shadow-xs sm:p-7">
+            <div className="mb-5 border-b border-[#F0EAE7] pb-4">
+              <p className="font-editorial text-xl leading-none text-[#2B687B]">
+                Langkah 02
+              </p>
+              <h2 className="mt-1 font-display text-lg font-bold text-[#18292F]">
                 Spesifikasi Teknis & Fasilitas
               </h2>
             </div>
@@ -505,9 +521,9 @@ export default function AdminEditPropertyPage() {
               <div>
                 <label
                   htmlFor="ep-lb"
-                  className="mb-1.5 block text-xs font-semibold text-petrol-muted"
+                  className="mb-1.5 block text-xs font-semibold text-[#18292F]"
                 >
-                  Luas Bangunan (m²)
+                  LB (m²)
                 </label>
                 <input
                   id="ep-lb"
@@ -515,16 +531,16 @@ export default function AdminEditPropertyPage() {
                   min={0}
                   value={luasBangunan}
                   onChange={(e) => setLuasBangunan(e.target.value)}
-                  className="min-h-11 w-full rounded border border-seafoam/60 bg-canvas px-3 text-sm text-petrol"
+                  className={`${INPUT_CLASS} tabular-nums`}
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="ep-lt"
-                  className="mb-1.5 block text-xs font-semibold text-petrol-muted"
+                  className="mb-1.5 block text-xs font-semibold text-[#18292F]"
                 >
-                  Luas Tanah (m²)
+                  LT (m²)
                 </label>
                 <input
                   id="ep-lt"
@@ -532,14 +548,14 @@ export default function AdminEditPropertyPage() {
                   min={0}
                   value={luasTanah}
                   onChange={(e) => setLuasTanah(e.target.value)}
-                  className="min-h-11 w-full rounded border border-seafoam/60 bg-canvas px-3 text-sm text-petrol"
+                  className={`${INPUT_CLASS} tabular-nums`}
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="ep-kt"
-                  className="mb-1.5 block text-xs font-semibold text-petrol-muted"
+                  className="mb-1.5 block text-xs font-semibold text-[#18292F]"
                 >
                   Kamar Tidur
                 </label>
@@ -549,14 +565,14 @@ export default function AdminEditPropertyPage() {
                   min={0}
                   value={kamarTidur}
                   onChange={(e) => setKamarTidur(e.target.value)}
-                  className="min-h-11 w-full rounded border border-seafoam/60 bg-canvas px-3 text-sm text-petrol"
+                  className={`${INPUT_CLASS} tabular-nums`}
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="ep-km"
-                  className="mb-1.5 block text-xs font-semibold text-petrol-muted"
+                  className="mb-1.5 block text-xs font-semibold text-[#18292F]"
                 >
                   Kamar Mandi
                 </label>
@@ -566,14 +582,14 @@ export default function AdminEditPropertyPage() {
                   min={0}
                   value={kamarMandi}
                   onChange={(e) => setKamarMandi(e.target.value)}
-                  className="min-h-11 w-full rounded border border-seafoam/60 bg-canvas px-3 text-sm text-petrol"
+                  className={`${INPUT_CLASS} tabular-nums`}
                 />
               </div>
 
               <div className="col-span-2 sm:col-span-1">
                 <label
                   htmlFor="ep-garasi"
-                  className="mb-1.5 block text-xs font-semibold text-petrol-muted"
+                  className="mb-1.5 block text-xs font-semibold text-[#18292F]"
                 >
                   Garasi
                 </label>
@@ -582,14 +598,14 @@ export default function AdminEditPropertyPage() {
                   value={garasi}
                   onChange={(e) => setGarasi(e.target.value)}
                   placeholder="2 Mobil"
-                  className="min-h-11 w-full rounded border border-seafoam/60 bg-canvas px-3 text-sm text-petrol"
+                  className={INPUT_CLASS}
                 />
               </div>
             </div>
 
-            {/* Fasilitas Unggulan Chips */}
+            {/* Fasilitas Chips */}
             <div className="mt-6">
-              <p className="mb-2 text-xs font-semibold text-petrol-muted">
+              <p className="mb-2.5 text-xs font-semibold text-[#18292F]">
                 Fasilitas Unggulan
               </p>
               <div className="flex flex-wrap gap-2">
@@ -601,10 +617,10 @@ export default function AdminEditPropertyPage() {
                         key={item}
                         type="button"
                         onClick={() => toggleFacility(item)}
-                        className={`min-h-10 rounded-md px-3 text-xs font-semibold transition-colors ${
+                        className={`min-h-10 rounded-full px-4 text-xs font-semibold transition-all ask-press ${
                           selected
-                            ? "bg-petrol text-white"
-                            : "border border-seafoam/60 bg-canvas text-petrol hover:bg-seafoam-soft"
+                            ? "bg-[#2B687B] text-white shadow-xs"
+                            : "border border-[#E5DDD9] bg-[#FFF7F5] text-[#18292F] hover:border-[#8CC7C3]"
                         }`}
                       >
                         {selected ? "✓ " : "+ "}
@@ -628,7 +644,7 @@ export default function AdminEditPropertyPage() {
                     }
                   }}
                   placeholder="Tambah fasilitas lain (contoh: Kolam Renang Privat)"
-                  className="min-h-11 flex-1 rounded border border-seafoam/60 bg-canvas px-3 text-sm text-petrol"
+                  className={`${INPUT_CLASS} flex-1`}
                 />
                 <Button
                   type="button"
@@ -645,7 +661,7 @@ export default function AdminEditPropertyPage() {
               <div>
                 <label
                   htmlFor="ep-sekitar"
-                  className="mb-1.5 block text-xs font-semibold text-petrol-muted"
+                  className="mb-1.5 block text-xs font-semibold text-[#18292F]"
                 >
                   Fasilitas Sekitar (1 item per baris)
                 </label>
@@ -655,14 +671,14 @@ export default function AdminEditPropertyPage() {
                   value={fasilitasSekitarText}
                   onChange={(e) => setFasilitasSekitarText(e.target.value)}
                   placeholder={"5 menit ke Tol\nDekat RS & Sekolah"}
-                  className="w-full rounded border border-seafoam/60 bg-canvas p-3 text-sm text-petrol"
+                  className={TEXTAREA_CLASS}
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="ep-peta"
-                  className="mb-1.5 block text-xs font-semibold text-petrol-muted"
+                  className="mb-1.5 block text-xs font-semibold text-[#18292F]"
                 >
                   URL Embed Google Maps (Opsional)
                 </label>
@@ -672,27 +688,31 @@ export default function AdminEditPropertyPage() {
                   value={petaEmbedUrl}
                   onChange={(e) => setPetaEmbedUrl(e.target.value)}
                   placeholder="https://www.google.com/maps/embed?pb=..."
-                  className="min-h-11 w-full rounded border border-seafoam/60 bg-canvas px-3 text-sm text-petrol"
+                  className={INPUT_CLASS}
                 />
-                <p className="mt-1.5 text-[11px] text-petrol-muted">
+                <p className="mt-1.5 pl-2 text-[11px] text-[#526770]">
                   Kosongkan bila koordinat lokasi unit belum diverifikasi.
                 </p>
               </div>
             </div>
           </section>
 
-          {/* Section 3: Galeri Foto & Brosur PDF (matching FigCraft Frame 07) */}
-          <section className="rounded-lg border border-seafoam/60 bg-surface p-6">
-            <div className="mb-5 flex items-center justify-between gap-3 border-b border-seafoam/40 pb-4">
-              <h2 className="font-serif text-lg font-medium text-petrol">
-                Galeri Foto & Brosur PDF
-              </h2>
-              <span className="rounded bg-seafoam-soft px-2.5 py-1 text-xs font-semibold text-petrol">
-                {imageUrls.length} Foto Terunggah
+          {/* Section 3: Galeri Foto & Brosur PDF */}
+          <section className="rounded-[26px] border border-[#EAE2DE] bg-white p-6 shadow-xs sm:p-7">
+            <div className="mb-5 flex items-center justify-between gap-3 border-b border-[#F0EAE7] pb-4">
+              <div>
+                <p className="font-editorial text-xl leading-none text-[#2B687B]">
+                  Langkah 03
+                </p>
+                <h2 className="mt-1 font-display text-lg font-bold text-[#18292F]">
+                  Galeri Foto & Brosur PDF
+                </h2>
+              </div>
+              <span className="rounded-full bg-[#E8F4F3] px-3 py-1 text-xs font-semibold tabular-nums text-[#1C4856]">
+                {imageUrls.length} Foto
               </span>
             </div>
 
-            {/* Drag & Drop Zone */}
             <label
               onDragOver={(e) => {
                 e.preventDefault();
@@ -706,20 +726,22 @@ export default function AdminEditPropertyPage() {
                   void uploadImageFiles(e.dataTransfer.files);
                 }
               }}
-              className={`flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed px-6 py-8 text-center transition-colors ${
+              className={`flex cursor-pointer flex-col items-center justify-center rounded-[22px] border-2 border-dashed px-6 py-8 text-center transition-colors ${
                 isDragging
-                  ? "border-crimson bg-seafoam-soft"
-                  : "border-seafoam/70 bg-canvas hover:bg-seafoam-soft/50"
+                  ? "border-[#DB1B1A] bg-[#E8F4F3]"
+                  : "border-[#D4CBC7] bg-[#FFF7F5] hover:border-[#8CC7C3] hover:bg-[#E8F4F3]/50"
               }`}
             >
-              <ImagePlus aria-hidden="true" className="h-8 w-8 text-petrol" />
-              <p className="mt-2 text-sm font-semibold text-petrol">
+              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E8F4F3] text-[#2B687B]">
+                <ImagePlus aria-hidden="true" className="h-6 w-6" />
+              </span>
+              <p className="mt-3 text-sm font-semibold text-[#18292F]">
                 {uploading
                   ? "Mengunggah foto ke WordPress..."
-                  : "Seret & lepas foto arsitektural di sini atau klik untuk memilih file"}
+                  : "Seret & lepas foto properti di sini atau klik untuk memilih file"}
               </p>
-              <p className="mt-1 text-[11px] font-semibold uppercase tracking-wider text-petrol-muted">
-                JPG, PNG, WEBP (MAKS. 10 MB PER FILE)
+              <p className="mt-1 text-[11px] font-semibold uppercase tracking-wider text-[#526770]">
+                JPG, PNG, WEBP (Maks. 10 MB per file)
               </p>
               <input
                 type="file"
@@ -736,7 +758,6 @@ export default function AdminEditPropertyPage() {
               />
             </label>
 
-            {/* Hidden input for "Ganti" single photo action */}
             <input
               ref={replaceInputRef}
               type="file"
@@ -745,7 +766,6 @@ export default function AdminEditPropertyPage() {
               className="sr-only"
             />
 
-            {/* Quick External URL Input (Pinterest / Media URL) */}
             <div className="mt-4 flex flex-col gap-2 sm:flex-row">
               <input
                 id="ep-images"
@@ -758,8 +778,8 @@ export default function AdminEditPropertyPage() {
                     handleAddImageUrl();
                   }
                 }}
-                placeholder="Atau tempel URL foto (mis. https://i.pinimg.com/...)"
-                className="min-h-11 flex-1 rounded border border-seafoam/60 bg-canvas px-3.5 text-sm text-petrol"
+                placeholder="Atau tempel URL foto (mis. https://...)"
+                className={`${INPUT_CLASS} flex-1`}
               />
               <Button
                 type="button"
@@ -767,19 +787,18 @@ export default function AdminEditPropertyPage() {
                 onClick={handleAddImageUrl}
               >
                 <Plus aria-hidden="true" className="h-4 w-4" />
-                Tambah URL Foto
+                Tambah URL
               </Button>
             </div>
 
-            {/* Uploaded Photos Grid with Foto Utama / Ganti / Hapus */}
             {imageUrls.length > 0 ? (
               <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
                 {imageUrls.map((url, idx) => (
                   <div
                     key={`${url}-${idx}`}
-                    className="overflow-hidden rounded-lg border border-seafoam/60 bg-canvas"
+                    className="overflow-hidden rounded-[18px] border border-[#EAE2DE] bg-[#FFF7F5]"
                   >
-                    <div className="relative aspect-[4/3] bg-seafoam-soft">
+                    <div className="relative aspect-[4/3] bg-[#E8F4F3]">
                       <img
                         src={url}
                         alt={`Foto properti ${idx + 1}`}
@@ -787,23 +806,23 @@ export default function AdminEditPropertyPage() {
                         className="h-full w-full object-cover"
                       />
                       {idx === 0 ? (
-                        <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded bg-petrol px-2 py-0.5 text-[10px] font-semibold uppercase text-white">
+                        <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-[#18292F]/80 px-2.5 py-1 text-[10px] font-semibold uppercase text-white">
                           <Star aria-hidden="true" className="h-3 w-3" />
                           Foto Utama
                         </span>
                       ) : null}
                     </div>
-                    <div className="flex flex-wrap items-center justify-between gap-1.5 p-2.5 text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5 p-3 text-xs">
                       {idx > 0 ? (
                         <button
                           type="button"
                           onClick={() => handleMakePrimary(idx)}
-                          className="font-semibold text-petrol hover:underline"
+                          className="font-semibold text-[#2B687B] hover:underline"
                         >
                           Jadikan Utama
                         </button>
                       ) : (
-                        <span className="text-[11px] text-petrol-muted">
+                        <span className="text-[11px] text-[#526770]">
                           Cover Katalog
                         </span>
                       )}
@@ -814,14 +833,14 @@ export default function AdminEditPropertyPage() {
                             setReplaceIndex(idx);
                             replaceInputRef.current?.click();
                           }}
-                          className="font-semibold text-petrol hover:underline"
+                          className="font-semibold text-[#18292F] hover:underline"
                         >
                           Ganti
                         </button>
                         <button
                           type="button"
                           onClick={() => handleRemoveImage(idx)}
-                          className="font-semibold text-crimson hover:underline"
+                          className="font-semibold text-[#DB1B1A] hover:underline"
                         >
                           Hapus
                         </button>
@@ -832,17 +851,20 @@ export default function AdminEditPropertyPage() {
               </div>
             ) : null}
 
-            {/* Brosur PDF Section */}
-            <div className="mt-6 border-t border-seafoam/40 pt-5">
+            {/* Brosur PDF */}
+            <div className="mt-6 border-t border-[#F0EAE7] pt-5">
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                 <label
                   htmlFor="ep-brochure"
-                  className="flex items-center gap-1.5 text-xs font-semibold text-petrol-muted"
+                  className="flex items-center gap-1.5 text-xs font-semibold text-[#18292F]"
                 >
-                  <FileText aria-hidden="true" className="h-4 w-4 text-petrol" />
+                  <FileText
+                    aria-hidden="true"
+                    className="h-4 w-4 text-[#2B687B]"
+                  />
                   Brosur PDF Properti (Opsional)
                 </label>
-                <label className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded border border-seafoam/70 bg-seafoam-soft px-3 text-xs font-semibold text-petrol hover:bg-seafoam/40">
+                <label className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-[#CFE4E2] bg-[#E8F4F3] px-3.5 text-xs font-semibold text-[#1C4856] hover:bg-[#D5EBE8] ask-press">
                   <Upload aria-hidden="true" className="h-3.5 w-3.5" />
                   <span>{uploadingPdf ? "Mengunggah..." : "Unggah PDF"}</span>
                   <input
@@ -861,14 +883,14 @@ export default function AdminEditPropertyPage() {
                   value={brochureUrl}
                   onChange={(e) => setBrochureUrl(e.target.value)}
                   placeholder="https://.../brosur-unit.pdf"
-                  className="min-h-11 flex-1 rounded border border-seafoam/60 bg-canvas px-3 text-sm text-petrol"
+                  className={`${INPUT_CLASS} flex-1`}
                 />
                 {brochureUrl ? (
                   <button
                     type="button"
                     onClick={() => setBrochureUrl("")}
                     aria-label="Hapus tautan brosur PDF"
-                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded border border-seafoam/60 text-crimson hover:bg-canvas"
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#E5DDD9] text-[#DB1B1A] hover:bg-[#FFF0EF]"
                   >
                     <X aria-hidden="true" className="h-4 w-4" />
                   </button>
@@ -878,18 +900,23 @@ export default function AdminEditPropertyPage() {
           </section>
         </div>
 
-        {/* RIGHT COLUMN (4 cols): Sticky Publikasi & Visibilitas matching FigCraft Frame 07 */}
-        <aside className="space-y-6 lg:sticky lg:top-6 lg:col-span-4">
-          <section className="rounded-lg border border-seafoam/60 bg-surface p-6">
-            <h2 className="border-b border-seafoam/40 pb-4 font-serif text-lg font-medium text-petrol">
-              Publikasi & Visibilitas
-            </h2>
+        {/* RIGHT COLUMN (4 cols): Sticky Publikasi & Visibilitas */}
+        <aside className="space-y-6 lg:sticky lg:top-24 lg:col-span-4">
+          <section className="rounded-[26px] border border-[#EAE2DE] bg-white p-6 shadow-xs">
+            <div className="border-b border-[#F0EAE7] pb-4">
+              <p className="font-editorial text-xl leading-none text-[#2B687B]">
+                Visibilitas
+              </p>
+              <h2 className="mt-1 font-display text-lg font-bold text-[#18292F]">
+                Publikasi Unit
+              </h2>
+            </div>
 
             <div className="mt-5 space-y-5">
               <div>
                 <label
                   htmlFor="ep-status"
-                  className="mb-1.5 block text-xs font-semibold text-petrol-muted"
+                  className="mb-1.5 block text-xs font-semibold text-[#18292F]"
                 >
                   Status Unit
                 </label>
@@ -905,7 +932,7 @@ export default function AdminEditPropertyPage() {
                         : "tersedia"
                     )
                   }
-                  className="min-h-11 w-full rounded border border-seafoam/60 bg-canvas px-3 text-sm text-petrol"
+                  className={INPUT_CLASS}
                 >
                   <option value="tersedia">Tersedia</option>
                   <option value="siap_huni">Siap Huni</option>
@@ -914,13 +941,12 @@ export default function AdminEditPropertyPage() {
                 </select>
               </div>
 
-              {/* Toggle: Sorotan Utama Beranda */}
-              <div className="flex items-start justify-between gap-4 border-t border-seafoam/30 pt-4">
+              <div className="flex items-start justify-between gap-4 border-t border-[#F0EAE7] pt-4">
                 <div>
-                  <p className="text-sm font-semibold text-petrol">
+                  <p className="text-sm font-semibold text-[#18292F]">
                     Sorotan Utama Beranda
                   </p>
-                  <p className="mt-0.5 text-xs text-petrol-muted">
+                  <p className="mt-0.5 text-xs text-[#526770]">
                     Tampilkan di bagian unggulan halaman depan.
                   </p>
                 </div>
@@ -931,24 +957,23 @@ export default function AdminEditPropertyPage() {
                   aria-label="Sorotan Utama Beranda"
                   onClick={() => setUnggulan((v) => !v)}
                   className={`relative mt-0.5 inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
-                    unggulan ? "bg-crimson" : "bg-seafoam/60"
+                    unggulan ? "bg-[#DB1B1A]" : "bg-[#D4CBC7]"
                   }`}
                 >
                   <span
-                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                    className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-xs transition-transform ${
                       unggulan ? "translate-x-6" : "translate-x-1"
                     }`}
                   />
                 </button>
               </div>
 
-              {/* Toggle: Aktifkan Kalkulator KPR */}
-              <div className="flex items-start justify-between gap-4 border-t border-seafoam/30 pt-4">
+              <div className="flex items-start justify-between gap-4 border-t border-[#F0EAE7] pt-4">
                 <div>
-                  <p className="text-sm font-semibold text-petrol">
+                  <p className="text-sm font-semibold text-[#18292F]">
                     Aktifkan Kalkulator KPR
                   </p>
-                  <p className="mt-0.5 text-xs text-petrol-muted">
+                  <p className="mt-0.5 text-xs text-[#526770]">
                     Sediakan simulasi cicilan pada halaman detail.
                   </p>
                 </div>
@@ -959,53 +984,52 @@ export default function AdminEditPropertyPage() {
                   aria-label="Aktifkan Kalkulator KPR"
                   onClick={() => setEnableKpr((v) => !v)}
                   className={`relative mt-0.5 inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
-                    enableKpr ? "bg-petrol" : "bg-seafoam/60"
+                    enableKpr ? "bg-[#2B687B]" : "bg-[#D4CBC7]"
                   }`}
                 >
                   <span
-                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                    className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-xs transition-transform ${
                       enableKpr ? "translate-x-6" : "translate-x-1"
                     }`}
                   />
                 </button>
               </div>
 
-              {/* Mini Live Card Preview */}
-              <div className="border-t border-seafoam/30 pt-4">
-                <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-petrol-muted">
-                  Pratinjau Singkat Katalog
+              {/* Mini Live Card Preview matching public PropertyCard */}
+              <div className="border-t border-[#F0EAE7] pt-4">
+                <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-[#526770]">
+                  Pratinjau Kartu Katalog
                 </p>
-                <div className="overflow-hidden rounded border border-seafoam/50 bg-canvas">
+                <div className="rounded-[20px] border border-[#EAE2DE] bg-[#FFF7F5] p-2">
                   {imageUrls[0] ? (
                     <img
                       src={imageUrls[0]}
                       alt="Pratinjau cover"
                       referrerPolicy="no-referrer"
-                      className="aspect-[16/9] w-full object-cover"
+                      className="aspect-[4/3] w-full rounded-[14px] object-cover"
                     />
                   ) : (
-                    <div className="flex aspect-[16/9] items-center justify-center bg-seafoam-soft text-xs text-petrol-muted">
+                    <div className="flex aspect-[4/3] items-center justify-center rounded-[14px] bg-[#E8F4F3] text-xs text-[#526770]">
                       Belum ada foto utama
                     </div>
                   )}
-                  <div className="p-3">
-                    <p className="truncate text-xs font-semibold text-petrol">
-                      {title || "Nama Properti"}
-                    </p>
-                    <p className="truncate text-[11px] text-petrol-muted">
+                  <div className="px-2 pb-1.5 pt-3">
+                    <p className="truncate text-[11px] text-[#526770]">
                       {lokasi || "Lokasi belum diisi"}
                     </p>
-                    <p className="mt-1 font-serif text-sm font-semibold text-crimson">
+                    <p className="truncate font-display text-sm font-bold text-[#18292F]">
+                      {title || "Nama Properti"}
+                    </p>
+                    <p className="mt-1.5 font-display text-sm font-bold tabular-nums text-[#DB1B1A]">
                       {harga && Number(harga) > 0
                         ? formatRupiah(Number(harga))
-                        : "Hubungi Kami"}
+                        : "Hubungi Agen"}
                     </p>
                   </div>
                 </div>
               </div>
 
-              {/* Save + Delete Buttons */}
-              <div className="space-y-2 border-t border-seafoam/30 pt-4">
+              <div className="space-y-2.5 border-t border-[#F0EAE7] pt-4">
                 <Button
                   type="submit"
                   variant="primary"
@@ -1022,7 +1046,7 @@ export default function AdminEditPropertyPage() {
                     variant="outline"
                     disabled={deleting}
                     onClick={() => setConfirmDeleteOpen(true)}
-                    className="w-full border-crimson/50 text-crimson hover:bg-crimson/10"
+                    className="w-full border-[#F5C5C4] text-[#DB1B1A] hover:border-[#DB1B1A] hover:bg-[#FFF0EF]"
                   >
                     <Trash2 aria-hidden="true" className="h-4 w-4" />
                     {deleting ? "Menghapus..." : "Hapus Properti"}

@@ -1,10 +1,8 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router";
-import { AnimatePresence, motion } from "motion/react";
+import { Link, useLocation } from "react-router";
 import { ArrowUp, MessageCircle, Send, X } from "lucide-react";
 import type { BusinessSettings } from "~/lib/wp-api";
 import { buildWhatsAppUrl } from "~/lib/utils";
-import { Button } from "~/components/ui/button";
 
 const QUICK_TOPICS = [
   {
@@ -23,18 +21,22 @@ const QUICK_TOPICS = [
     label: "Konsultasi KPR",
     text: "Halo Amanah Selaras Karya, saya ingin bertanya mengenai panduan dan bantuan proses KPR.",
   },
+  {
+    label: "Lainnya",
+    text: "Halo Amanah Selaras Karya, saya ingin berkonsultasi mengenai keperluan properti lainnya.",
+  },
 ];
 
 export function FloatingActions({ settings }: { settings: BusinessSettings }) {
+  const { pathname } = useLocation();
+  const isDetailPage = pathname.startsWith("/properti/");
   const [showTop, setShowTop] = useState(false);
   const [waOpen, setWaOpen] = useState(false);
   const [selectedTopic, setSelectedTopic] = useState(0);
   const [customNote, setCustomNote] = useState("");
 
   useEffect(() => {
-    const onScroll = () => {
-      setShowTop(window.scrollY > 320);
-    };
+    const onScroll = () => setShowTop(window.scrollY > 360);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -63,150 +65,144 @@ export function FloatingActions({ settings }: { settings: BusinessSettings }) {
   return (
     <>
       {/* Left: WhatsApp Quick Popup & Trigger */}
-      <div className="fixed bottom-4 left-4 z-50 flex flex-col items-start gap-2.5 sm:bottom-5 sm:left-5">
-        <AnimatePresence>
+      <div
+        className={`fixed left-4 z-40 flex flex-col items-start gap-2.5 sm:left-5 ${
+          isDetailPage ? "bottom-20 lg:bottom-5" : "bottom-5"
+        }`}
+      >
         {waOpen ? (
-          <motion.div
+          <div
             role="dialog"
             aria-label="Popup konsultasi WhatsApp"
-            initial={{ opacity: 0, y: 12, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 10, scale: 0.96 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
-            className="w-[calc(100vw-2.5rem)] max-w-sm overflow-hidden rounded-xl border border-seafoam/60 bg-surface shadow-xl"
+            className="w-[calc(100vw-2rem)] max-w-sm overflow-hidden rounded-[24px] border border-[#EAE2DE] bg-surface shadow-2xl shadow-ask-ink/15 ask-card-enter"
           >
-            <div className="flex items-center justify-between bg-petrol px-4 py-3 text-white">
-              <div className="flex items-center gap-2.5">
-                <img
-                  src="/images/logo-ask-icon.png"
-                  alt=""
-                  aria-hidden="true"
-                  width={28}
-                  height={28}
-                  className="h-7 w-7 rounded bg-canvas p-0.5 object-contain"
-                />
-                <div>
-                  <p className="font-serif text-sm font-semibold leading-tight">
-                    Amanah Selaras Karya
-                  </p>
-                  <p className="text-[11px] text-seafoam-light">
-                    Konsultasi & Survei Properti
-                  </p>
+              <div className="flex items-center justify-between bg-petrol-dark px-5 py-3.5 text-white">
+                <div className="flex items-center gap-2.5">
+                  <img
+                    src="/images/logo-ask-icon.png"
+                    alt=""
+                    aria-hidden="true"
+                    width={28}
+                    height={28}
+                    className="h-8 w-8 rounded-full bg-canvas p-1 object-contain"
+                  />
+                  <div>
+                    <p className="font-display text-sm font-bold leading-tight">
+                      Amanah Selaras Karya
+                    </p>
+                    <p className="text-[11px] text-seafoam">
+                      Konsultasi & Survei Properti
+                    </p>
+                  </div>
                 </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setWaOpen(false)}
-                aria-label="Tutup popup WhatsApp"
-                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded text-white/90 hover:bg-petrol-dark"
-              >
-                <X aria-hidden="true" className="h-4 w-4" />
-              </button>
-            </div>
-
-            <div className="space-y-3 p-4">
-              <p className="text-xs leading-relaxed text-petrol-muted">
-                Pilih topik yang ingin Anda tanyakan untuk langsung terhubung
-                dengan tim kami:
-              </p>
-
-              <div className="flex flex-wrap gap-1.5">
-                {QUICK_TOPICS.map((topic, idx) => (
-                  <button
-                    key={topic.label}
-                    type="button"
-                    onClick={() => setSelectedTopic(idx)}
-                    className={`min-h-9 rounded px-2.5 py-1.5 text-xs font-medium transition-colors ${
-                      selectedTopic === idx
-                        ? "bg-petrol text-white"
-                        : "border border-seafoam/60 bg-canvas text-petrol hover:bg-seafoam-soft"
-                    }`}
-                  >
-                    {topic.label}
-                  </button>
-                ))}
-              </div>
-
-              <div>
-                <label
-                  htmlFor="wa-popup-note"
-                  className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-petrol-muted"
+                <button
+                  type="button"
+                  onClick={() => setWaOpen(false)}
+                  aria-label="Tutup popup WhatsApp"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full text-white/90 hover:bg-white/15"
                 >
-                  Pesan Tambahan (Opsional)
-                </label>
-                <textarea
-                  id="wa-popup-note"
-                  rows={2}
-                  value={customNote}
-                  onChange={(e) => setCustomNote(e.target.value)}
-                  placeholder="Contoh: lokasi yang dicari atau jadwal survei"
-                  className="w-full rounded border border-seafoam/60 bg-canvas p-2.5 text-xs text-petrol placeholder:text-petrol-muted/80"
-                />
+                  <X aria-hidden="true" className="h-4 w-4" />
+                </button>
               </div>
 
-              {waUrl ? (
-                <Button asChild variant="primary" className="w-full">
+              <div className="space-y-3.5 p-5">
+                <p className="text-xs leading-relaxed text-ask-muted">
+                  Pilih topik untuk langsung terhubung dengan penasihat properti
+                  kami:
+                </p>
+
+                <div className="flex flex-wrap gap-1.5">
+                  {QUICK_TOPICS.map((topic, idx) => (
+                    <button
+                      key={topic.label}
+                      type="button"
+                      onClick={() => setSelectedTopic(idx)}
+                      className={`min-h-10 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ask-press ${
+                        selectedTopic === idx
+                          ? "bg-petrol text-white"
+                          : "border border-[#E5DDD9] bg-canvas text-ask-ink hover:border-seafoam"
+                      }`}
+                    >
+                      {topic.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="wa-popup-note"
+                    className="mb-1.5 block text-[11px] font-semibold text-ask-ink"
+                  >
+                    Pesan Tambahan (Opsional)
+                  </label>
+                  <textarea
+                    id="wa-popup-note"
+                    rows={2}
+                    value={customNote}
+                    onChange={(e) => setCustomNote(e.target.value)}
+                    placeholder="Contoh: lokasi yang dicari atau jadwal survei"
+                    className="w-full rounded-2xl border border-[#E6DDD9] bg-canvas px-3.5 py-2.5 text-xs text-ask-ink placeholder:text-ask-muted"
+                  />
+                </div>
+
+                {waUrl ? (
                   <a
                     href={waUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => setWaOpen(false)}
+                    className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-crimson text-xs font-bold uppercase tracking-wider text-white shadow-sm hover:bg-crimson-hover ask-press"
                   >
-                    <Send aria-hidden="true" className="h-4 w-4" />
-                    Mulai Chat di WhatsApp
+                    <Send aria-hidden="true" className="h-3.5 w-3.5" />
+                    <span>Mulai Chat di WhatsApp</span>
                   </a>
-                </Button>
-              ) : (
-                <div className="space-y-2">
-                  <p className="text-[11px] text-petrol-muted">
-                    Nomor WhatsApp resmi belum diatur di WordPress CMS. Anda
-                    dapat mengirim pesan lewat halaman Kontak.
-                  </p>
-                  <Button asChild variant="primary" className="w-full">
-                    <Link to="/kontak" onClick={() => setWaOpen(false)}>
+                ) : (
+                  <div className="space-y-2">
+                    <p className="text-[11px] text-ask-muted">
+                      Nomor WhatsApp resmi belum diatur di WordPress CMS. Anda
+                      dapat mengirim pesan melalui halaman Kontak.
+                    </p>
+                    <Link
+                      to="/kontak"
+                      onClick={() => setWaOpen(false)}
+                      className="inline-flex h-11 w-full items-center justify-center rounded-full bg-crimson text-xs font-bold uppercase tracking-wider text-white hover:bg-crimson-hover ask-press"
+                    >
                       Buka Halaman Kontak
                     </Link>
-                  </Button>
-                </div>
-              )}
+                  </div>
+                )}
             </div>
-          </motion.div>
+          </div>
         ) : null}
-      </AnimatePresence>
 
-        {/* Floating WhatsApp Trigger Button */}
-        <motion.button
+        {/* Trigger Button (Icon Only) */}
+        <button
           type="button"
           onClick={() => setWaOpen((prev) => !prev)}
           aria-expanded={waOpen}
           aria-label="Buka konsultasi WhatsApp"
-          whileHover={{ scale: 1.04 }}
-          whileTap={{ scale: 0.97 }}
-          className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#1E7A52] px-3.5 text-sm font-semibold text-white shadow-lg transition-colors hover:bg-[#176242] sm:min-h-12 sm:px-4"
+          className="flex h-12 w-12 items-center justify-center rounded-full bg-crimson text-white shadow-lg shadow-ask-ink/20 hover:scale-105 hover:bg-crimson-hover ask-press"
         >
           <MessageCircle aria-hidden="true" className="h-5 w-5" />
-          <span className="hidden sm:inline">WhatsApp</span>
-        </motion.button>
+        </button>
       </div>
 
-      {/* Right: Scroll-to-Top Popup Button */}
-      <div className="fixed bottom-4 right-4 z-50 sm:bottom-5 sm:right-5">
-        <AnimatePresence>
-          {showTop ? (
-            <motion.button
-              type="button"
-              onClick={scrollToTop}
-              aria-label="Kembali ke atas"
-              initial={{ opacity: 0, y: 10, scale: 0.9 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 10, scale: 0.9 }}
-              transition={{ duration: 0.18 }}
-              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-seafoam/70 bg-petrol text-white shadow-md transition-colors hover:bg-petrol-dark"
-            >
-              <ArrowUp aria-hidden="true" className="h-5 w-5" />
-            </motion.button>
-          ) : null}
-        </AnimatePresence>
+      {/* Right: Scroll-to-Top */}
+      <div
+        className={`fixed right-4 z-40 sm:right-5 ${
+          isDetailPage ? "bottom-20 lg:bottom-5" : "bottom-5"
+        }`}
+      >
+        {showTop ? (
+          <button
+            type="button"
+            onClick={scrollToTop}
+            aria-label="Kembali ke atas"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-ask-border bg-surface text-ask-ink shadow-md hover:border-petrol-dark hover:bg-petrol-dark hover:text-white ask-arrow-btn ask-fade-in"
+          >
+            <ArrowUp aria-hidden="true" className="h-4 w-4" />
+          </button>
+        ) : null}
       </div>
     </>
   );

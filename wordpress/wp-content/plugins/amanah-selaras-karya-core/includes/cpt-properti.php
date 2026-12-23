@@ -61,6 +61,33 @@ function ask_register_post_types(): void {
 }
 add_action('init', 'ask_register_post_types');
 
+function ask_sanitize_maps_embed_url(string $url): string {
+    $clean = esc_url_raw(trim($url), ['https']);
+    if ($clean === '') {
+        return '';
+    }
+    $host = strtolower((string) wp_parse_url($clean, PHP_URL_HOST));
+    if (!in_array($host, ['maps.google.com', 'www.google.com'], true)) {
+        return '';
+    }
+    return $clean;
+}
+
+function ask_invalidate_property_facets_cache(): void {
+    delete_transient('ask_property_facets_v1');
+}
+
+add_action('trashed_post', function (int $post_id) {
+    if (get_post_type($post_id) === 'properti') {
+        ask_invalidate_property_facets_cache();
+    }
+});
+add_action('deleted_post', function (int $post_id) {
+    if (get_post_type($post_id) === 'properti') {
+        ask_invalidate_property_facets_cache();
+    }
+});
+
 function ask_register_property_meta(): void {
     $string_fields = [
         '_ask_tujuan',
@@ -81,7 +108,7 @@ function ask_register_property_meta(): void {
             'type' => 'string',
             'single' => true,
             'show_in_rest' => true,
-            'sanitize_callback' => $key === '_ask_peta_embed_url' ? 'esc_url_raw' : 'sanitize_textarea_field',
+            'sanitize_callback' => $key === '_ask_peta_embed_url' ? 'ask_sanitize_maps_embed_url' : 'sanitize_textarea_field',
             'auth_callback' => fn() => current_user_can('edit_posts'),
         ]);
     }
@@ -143,6 +170,7 @@ function ask_render_property_metabox(WP_Post $post): void {
             <td>
                 <select name="ask_status" id="ask_status">
                     <option value="tersedia" <?php selected($get('_ask_status') ?: 'tersedia', 'tersedia'); ?>>Tersedia</option>
+                    <option value="siap_huni" <?php selected($get('_ask_status'), 'siap_huni'); ?>>Siap Huni</option>
                     <option value="terjual" <?php selected($get('_ask_status'), 'terjual'); ?>>Terjual</option>
                     <option value="tersewa" <?php selected($get('_ask_status'), 'tersewa'); ?>>Tersewa</option>
                 </select>
@@ -243,7 +271,7 @@ add_action('save_post_properti', function (int $post_id) {
     $tujuan = isset($_POST['ask_tujuan']) ? sanitize_text_field(wp_unslash($_POST['ask_tujuan'])) : 'jual';
     update_post_meta($post_id, '_ask_tujuan', in_array($tujuan, $allowed_tujuan, true) ? $tujuan : 'jual');
 
-    $allowed_status = ['tersedia', 'terjual', 'tersewa'];
+    $allowed_status = ['tersedia', 'siap_huni', 'terjual', 'tersewa'];
     $status = isset($_POST['ask_status']) ? sanitize_text_field(wp_unslash($_POST['ask_status'])) : 'tersedia';
     update_post_meta($post_id, '_ask_status', in_array($status, $allowed_status, true) ? $status : 'tersedia');
 
@@ -272,7 +300,7 @@ add_action('save_post_properti', function (int $post_id) {
     }
 
     if (isset($_POST['ask_peta_embed_url'])) {
-        update_post_meta($post_id, '_ask_peta_embed_url', esc_url_raw(wp_unslash($_POST['ask_peta_embed_url'])));
+        update_post_meta($post_id, '_ask_peta_embed_url', ask_sanitize_maps_embed_url((string) wp_unslash($_POST['ask_peta_embed_url'])));
     }
 
     $int_map = [
@@ -291,4 +319,5 @@ add_action('save_post_properti', function (int $post_id) {
     }
 
     update_post_meta($post_id, '_ask_unggulan', !empty($_POST['ask_unggulan']));
+    ask_invalidate_property_facets_cache();
 });

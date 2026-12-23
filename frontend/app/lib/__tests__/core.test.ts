@@ -1,13 +1,22 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   buildWhatsAppUrl,
   calculateKprMonthly,
+  escapeCsvCell,
   formatRupiah,
+  htmlToEditableText,
   propertyTypeLabel,
+  sanitizeMapsEmbedUrl,
   sanitizeRichHtml,
 } from "../utils";
 import { surveiSchema, titipJualSchema } from "../validation";
 import { queryDummyProperties } from "../dummy-data";
+import {
+  adminVerifySession,
+  clearAdminSession,
+  getAdminToken,
+  saveAdminSession,
+} from "../admin-api";
 
 describe("Currency Formatting (formatRupiah)", () => {
   it("returns fallback label for empty or non-positive amounts", () => {
@@ -140,13 +149,98 @@ describe("Catalog Filtering & Sorting (queryDummyProperties)", () => {
 });
 
 describe("HTML Sanitizer Edge Cases", () => {
-  it("strips iframe, style, and data: URI vectors", () => {
+  it("strips iframe, style, svg, meta, and unquoted/data: URI vectors", () => {
     const dirty =
-      '<iframe src="https://evil.test"></iframe><style>body{display:none}</style><a href="data:text/html,<script>alert(1)</script>">link</a><p>Bersih</p>';
+      '<iframe src="https://evil.test"></iframe><style>body{display:none}</style><svg><a xlink:href="javascript:alert(1)">x</a></svg><meta http-equiv="refresh" content="0"><a href=javascript:alert(2)>unquoted</a><a href="data:text/html,<script>alert(1)</script>">link</a><p>Bersih</p>';
     const clean = sanitizeRichHtml(dirty);
     expect(clean).toContain("<p>Bersih</p>");
     expect(clean).not.toContain("<iframe");
     expect(clean).not.toContain("<style");
+    expect(clean).not.toContain("<svg");
+    expect(clean).not.toContain("<meta");
+    expect(clean).not.toContain("javascript:");
     expect(clean).not.toContain("data:text/html");
+  });
+});
+
+describe("CSV Export Sanitization (escapeCsvCell)", () => {
+  it("neutralizes formula injection prefixes and escapes quotes/newlines", () => {
+    expect(escapeCsvCell('=HYPERLINK("https://evil.test")')).toBe(
+      `"'=HYPERLINK(""https://evil.test"")"`
+    );
+    expect(escapeCsvCell("+1+2")).toBe(`"'+1+2"`);
+    expect(escapeCsvCell("-cmd")).toBe(`"'-cmd"`);
+    expect(escapeCsvCell("@SUM(A1)")).toBe(`"'@SUM(A1)"`);
+    expect(escapeCsvCell("Baris 1\nBaris 2")).toBe('"Baris 1 | Baris 2"');
+  });
+});
+
+describe("Google Maps Embed Validation (sanitizeMapsEmbedUrl)", () => {
+  it("accepts https Google Maps URLs and rejects non-https or external hosts", () => {
+    expect(
+      sanitizeMapsEmbedUrl(
+        "https://maps.google.com/maps?q=BSD+City&output=embed"
+      )
+    ).toBe("https://maps.google.com/maps?q=BSD+City&output=embed");
+    expect(
+      sanitizeMapsEmbedUrl("https://www.google.com/maps/embed?pb=123")
+    ).toBe("https://www.google.com/maps/embed?pb=123");
+    expect(sanitizeMapsEmbedUrl("http://maps.google.com/maps")).toBeNull();
+    expect(sanitizeMapsEmbedUrl("https://evil.example/embed")).toBeNull();
+    expect(sanitizeMapsEmbedUrl("javascript:alert(1)")).toBeNull();
+  });
+});
+
+describe("HTML to Editable Text (htmlToEditableText)", () => {
+  it("preserves paragraph breaks and line breaks cleanly", () => {
+    const html = "<p>Paragraf satu.</p>\n<p>Paragraf dua<br/>baris baru.</p>";
+    expect(htmlToEditableText(html)).toBe(
+      "Paragraf satu.\n\nParagraf dua\nbaris baru."
+    );
+  });
+});
+
+describe("Admin Session Verification (401 auto-clear)", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it("clears stored token and returns false when /admin/me responds 401", async () => {
+    const store = new Map<string, string>();
+    const storage = {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => {
+        store.set(k, v);
+      },
+      removeItem: (k: string) => {
+        store.delete(k);
+      },
+    };
+    vi.stubGlobal("window", {
+      localStorage: storage,
+      sessionStorage: storage,
+    });
+    vi.stubEnv("WP_API_URL", "http://localhost:10011");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: false,
+        status: 401,
+        json: async () => ({ error: "Unauthorized" }),
+      })
+    );
+
+    saveAdminSession("expired-token-123", {
+      id: 1,
+      name: "Admin",
+      email: "admin@example.test",
+    });
+    expect(getAdminToken()).toBe("expired-token-123");
+
+    const ok = await adminVerifySession();
+    expect(ok).toBe(false);
+    expect(getAdminToken()).toBeNull();
+    clearAdminSession();
   });
 });

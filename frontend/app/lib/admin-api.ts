@@ -83,15 +83,18 @@ export function isPreviewSession(): boolean {
 async function adminFetch<T>(
   path: string,
   init?: RequestInit
-): Promise<{ data: T | null; error: string | null }> {
+): Promise<{ data: T | null; error: string | null; status?: number }> {
   const base = getWpBaseUrl();
   if (!base) {
     return { data: null, error: "URL API WordPress belum dikonfigurasi." };
   }
   const token = getAdminToken();
   try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10000);
     const res = await fetch(`${base}/wp-json/ask/v1${path}`, {
       ...init,
+      signal: controller.signal,
       headers: {
         Accept: "application/json",
         "Content-Type": "application/json",
@@ -101,20 +104,48 @@ async function adminFetch<T>(
         ...(init?.headers ?? {}),
       },
     });
-    const json = (await res.json()) as T & { error?: string; message?: string };
+    clearTimeout(timer);
+
+    let json: (T & { error?: string; message?: string }) | null = null;
+    try {
+      json = (await res.json()) as T & { error?: string; message?: string };
+    } catch {
+      json = null;
+    }
+
     if (!res.ok) {
+      if (
+        (res.status === 401 || res.status === 403) &&
+        path !== "/admin/login"
+      ) {
+        clearAdminSession();
+      }
       return {
         data: null,
-        error: json.error || json.message || `Permintaan gagal (${res.status})`,
+        status: res.status,
+        error:
+          json?.error || json?.message || `Permintaan gagal (${res.status})`,
       };
     }
-    return { data: json, error: null };
+    return { data: json, error: null, status: res.status };
   } catch {
     return {
       data: null,
       error: "Tidak dapat terhubung ke server WordPress.",
     };
   }
+}
+
+export async function adminVerifySession(): Promise<boolean> {
+  if (isPreviewSession()) return true;
+  if (!getAdminToken()) return false;
+  const res = await adminFetch<AdminUser>("/admin/me");
+  if (res.data) return true;
+  if (res.status === 401 || res.status === 403) {
+    clearAdminSession();
+    return false;
+  }
+  return true;
 }
 
 export async function adminLogin(username: string, password: string) {
@@ -225,13 +256,13 @@ export const DEFAULT_SITE_CONTENT: SiteContentData = {
     "Layanan jual, beli, sewa, dan perantara rumah tinggal, tanah kavling, ruko, apartemen, hingga properti komersial untuk keluarga maupun pelaku usaha.",
   heroCtaPrimary: "Cari Properti",
   heroCtaSecondary: "Titip Jual / Sewa Properti",
-  heroImageUrl: "/images/hero-villa.jpg",
+  heroImageUrl: "/images/ask-hero.jpg",
   featuredPropertyId: "",
   aboutIntro:
     "Amanah Selaras Karya adalah perusahaan jasa jual, beli, sewa, dan perantara (broker) properti untuk klien individu maupun pelaku usaha.",
   vision:
     "Menjadi mitra perantara properti yang dipercaya melalui proses transaksi yang amanah, transparan, dan terstruktur.",
-  aboutImageUrl: "/images/about-interior.jpg",
+  aboutImageUrl: "/images/ask-house-cluster.jpg",
   testimonials: [],
   footerDescription:
     "Jasa jual, beli, sewa, dan perantara properti dengan informasi transparan serta pendampingan transaksi dan legalitas.",
@@ -283,8 +314,11 @@ export async function adminUploadMedia(
   const body = new FormData();
   body.append("file", file);
   try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 20000);
     const res = await fetch(`${base}/wp-json/ask/v1/admin/media`, {
       method: "POST",
+      signal: controller.signal,
       headers: {
         Accept: "application/json",
         ...(token && token !== "PREVIEW_MODE"
@@ -293,16 +327,30 @@ export async function adminUploadMedia(
       },
       body,
     });
-    const json = (await res.json()) as {
+    clearTimeout(timer);
+    let json: {
       id?: number;
       url?: string;
       error?: string;
       message?: string;
-    };
-    if (!res.ok || !json.url) {
+    } | null = null;
+    try {
+      json = (await res.json()) as {
+        id?: number;
+        url?: string;
+        error?: string;
+        message?: string;
+      };
+    } catch {
+      json = null;
+    }
+    if (res.status === 401 || res.status === 403) {
+      clearAdminSession();
+    }
+    if (!res.ok || !json?.url) {
       return {
         data: null,
-        error: json.error || json.message || `Unggah gagal (${res.status})`,
+        error: json?.error || json?.message || `Unggah gagal (${res.status})`,
       };
     }
     return { data: { id: json.id ?? 0, url: json.url }, error: null };

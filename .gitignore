@@ -3,6 +3,7 @@ frontend/build/
 frontend/.react-router/
 frontend/.env
 .playwright-mcp/
+amanah-selaras-karya.zip
 *.log
 .DS_Store
 Thumbs.db

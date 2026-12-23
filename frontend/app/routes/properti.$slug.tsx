@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Link,
   useLoaderData,
@@ -9,13 +9,20 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  Bath,
+  BedDouble,
+  Bookmark,
   Building2,
+  Car,
   Check,
   CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
-  Expand,
+  Download,
+  LayoutGrid,
   MapPin,
+  Maximize2,
   MessageCircle,
   Share2,
   ShieldCheck,
@@ -28,16 +35,18 @@ import {
   submitInquiry,
   type BusinessSettings,
 } from "~/lib/wp-api";
-import { PropertyCard } from "~/components/property-card";
 import { surveiSchema, type SurveiFormValues } from "~/lib/validation";
 import {
   buildWhatsAppUrl,
   calculateKprMonthly,
   formatRupiah,
   propertyTypeLabel,
+  sanitizeMapsEmbedUrl,
   sanitizeRichHtml,
 } from "~/lib/utils";
-import { Button } from "~/components/ui/button";
+import { PropertyCard } from "~/components/property-card";
+import { SlidingTabs } from "~/components/sliding-tabs";
+import { useSavedProperties } from "~/components/saved-properties";
 import { useToast } from "~/components/ui/toast";
 import { ErrorState } from "~/components/ui-states";
 
@@ -49,7 +58,7 @@ export function meta({ data }: Route.MetaArgs) {
   const desc =
     prop?.excerpt ||
     "Informasi lengkap properti dijual dan disewa dari Amanah Selaras Karya.";
-  const image = prop?.gallery?.[0]?.url || "/images/hero-villa.jpg";
+  const image = prop?.gallery?.[0]?.url || "/images/ask-hero.jpg";
   return [
     { title },
     { name: "description", content: desc },
@@ -75,17 +84,34 @@ export async function loader({ params }: Route.LoaderArgs) {
   return { result, related, slug: params.slug };
 }
 
+type InfoTab = "spesifikasi" | "lokasi" | "kpr";
+const TENOR_OPTIONS = [5, 10, 15, 20, 25];
+
 export default function PropertyDetailPage() {
   const { toast } = useToast();
   const { result, related, slug } = useLoaderData<typeof loader>();
   const { settings } = useOutletContext<{ settings: BusinessSettings }>();
   const revalidator = useRevalidator();
+  const { isSaved, toggleSave } = useSavedProperties();
+
   const [activePhoto, setActivePhoto] = useState(0);
+  const [slideDir, setSlideDir] = useState<1 | -1>(1);
+  const [galleryGridOpen, setGalleryGridOpen] = useState(false);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<InfoTab>("spesifikasi");
   const [copied, setCopied] = useState(false);
+  const [popKey, setPopKey] = useState(0);
+
+  // Mobile swipe gesture state
+  const [dragOffset, setDragOffset] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const dragStartX = useRef<number | null>(null);
+
+  // KPR Simulator state
   const [dpPercent, setDpPercent] = useState(20);
   const [tenorYears, setTenorYears] = useState(15);
   const [interestRate, setInterestRate] = useState(7.5);
+
   const [submitState, setSubmitState] = useState<{
     status: "idle" | "submitting" | "success" | "error";
     message?: string;
@@ -101,6 +127,32 @@ export default function PropertyDetailPage() {
     defaultValues: { nama: "", whatsapp: "", catatan: "", website: "" },
   });
 
+  const gallery = result.data?.gallery ?? [];
+  const imageCount = gallery.length;
+
+  // Reset active photo when navigating between property slugs
+  useEffect(() => {
+    setActivePhoto(0);
+    setActiveTab("spesifikasi");
+    setSubmitState({ status: "idle" });
+  }, [slug]);
+
+  useEffect(() => {
+    if (!lightboxOpen || imageCount < 2) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "ArrowRight") {
+        setSlideDir(1);
+        setActivePhoto((prev) => (prev + 1) % imageCount);
+      }
+      if (e.key === "ArrowLeft") {
+        setSlideDir(-1);
+        setActivePhoto((prev) => (prev - 1 + imageCount) % imageCount);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [lightboxOpen, imageCount]);
+
   if (result.error || !result.data) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
@@ -110,63 +162,99 @@ export default function PropertyDetailPage() {
           onRetry={() => revalidator.revalidate()}
         />
         <div className="mt-6 text-center">
-          <Button asChild variant="outline">
-            <Link to="/katalog">Kembali ke Katalog</Link>
-          </Button>
+          <Link
+            to="/katalog"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-ask-border bg-surface px-6 text-xs font-semibold text-ask-ink hover:border-petrol ask-press"
+          >
+            <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+            <span>Kembali ke Katalog</span>
+          </Link>
         </div>
       </div>
     );
   }
 
   const property = result.data;
-  const currentImg = property.gallery[activePhoto] ?? property.gallery[0];
+  const saved = isSaved(property.slug);
+  const currentImg = gallery[activePhoto] ?? gallery[0];
   const priceValue = property.harga ?? 0;
   const showKprSim =
-    property.enableKpr !== false &&
-    property.tujuan !== "sewa" &&
-    priceValue > 0;
+    property.enableKpr !== false && property.tujuan !== "sewa" && priceValue > 0;
+
   const { dpAmount, loanPrincipal, estimatedMonthly } = showKprSim
     ? calculateKprMonthly(priceValue, dpPercent, tenorYears, interestRate)
     : { dpAmount: 0, loanPrincipal: 0, estimatedMonthly: 0 };
 
-  const listingJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "RealEstateListing",
-    name: property.title,
-    description: property.excerpt || property.kondisi || property.title,
-    ...(property.gallery[0]?.url ? { image: property.gallery.map((g) => g.url) } : {}),
-    ...(property.harga
-      ? {
-          offers: {
-            "@type": "Offer",
-            price: property.harga,
-            priceCurrency: "IDR",
-            availability:
-              property.status === "terjual" || property.status === "tersewa"
-                ? "https://schema.org/SoldOut"
-                : "https://schema.org/InStock",
-          },
-        }
-      : {}),
-  };
+  const statusBadgeLabel =
+    property.status === "terjual"
+      ? "Terjual"
+      : property.status === "tersewa"
+        ? "Tersewa"
+        : property.status === "siap_huni"
+          ? "Siap Huni"
+          : "Tersedia";
 
-  const waMessage = `Halo Amanah Selaras Karya, saya tertarik dengan properti "${property.title}" (${property.lokasi || slug}). Mohon informasi lebih lanjut dan jadwal survei.`;
+  const legalClean = property.legalitasTerverifikasi
+    ? property.legalitasTerverifikasi.replace(/^\[CONTOH\]\s*/i, "")
+    : "";
+
+  const waMessage = `Halo Amanah Selaras Karya, saya tertarik dengan properti "${property.title}" (${property.lokasi || slug}) seharga ${formatRupiah(property.harga)}. Mohon informasi lebih lanjut dan jadwal survei lokasi.`;
   const waUrl = buildWhatsAppUrl(settings.whatsappNumber, waMessage);
   const waKprUrl = buildWhatsAppUrl(
     settings.whatsappNumber,
     showKprSim
       ? `Halo Amanah Selaras Karya, saya ingin berkonsultasi mengenai proses KPR untuk properti "${property.title}" (estimasi DP ${dpPercent}%, tenor ${tenorYears} tahun, perkiraan cicilan ${formatRupiah(estimatedMonthly)}/bln).`
-      : `Halo Amanah Selaras Karya, saya ingin berkonsultasi mengenai proses KPR untuk properti "${property.title}".`
+      : `Halo Amanah Selaras Karya, saya ingin berkonsultasi mengenai pembiayaan properti "${property.title}".`
   );
 
-  const breadcrumbJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Beranda", item: "/" },
-      { "@type": "ListItem", position: 2, name: "Katalog", item: "/katalog" },
-      { "@type": "ListItem", position: 3, name: property.title },
-    ],
+  const stepImage = (dir: -1 | 1) => {
+    if (imageCount <= 1) return;
+    setSlideDir(dir);
+    setActivePhoto((prev) => (prev + dir + imageCount) % imageCount);
+  };
+
+  const openLightbox = (idx: number) => {
+    setSlideDir(idx >= activePhoto ? 1 : -1);
+    setActivePhoto(idx);
+    setGalleryGridOpen(false);
+    setLightboxOpen(true);
+  };
+
+  const openAllPhotos = () => {
+    setLightboxOpen(false);
+    setGalleryGridOpen(true);
+  };
+
+  const handleTouchStart = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (imageCount <= 1) return;
+    if ((e.target as HTMLElement).closest("button, a")) return;
+    dragStartX.current = e.clientX;
+    setIsDragging(true);
+    setDragOffset(0);
+  };
+
+  const handleTouchMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isDragging || dragStartX.current === null) return;
+    const dx = e.clientX - dragStartX.current;
+    setDragOffset(Math.max(-120, Math.min(120, dx)));
+  };
+
+  const handleTouchEnd = () => {
+    if (!isDragging) return;
+    if (dragOffset < -45) stepImage(1);
+    else if (dragOffset > 45) stepImage(-1);
+    dragStartX.current = null;
+    setIsDragging(false);
+    setDragOffset(0);
+  };
+
+  const handleSaveToggle = () => {
+    setPopKey((k) => k + 1);
+    toggleSave(property.slug);
+    toast(
+      saved ? "Properti dihapus dari tersimpan." : "Properti disimpan.",
+      "info"
+    );
   };
 
   const handleCopyLink = async () => {
@@ -179,18 +267,6 @@ export default function PropertyDetailPage() {
       setCopied(false);
       toast("Gagal menyalin tautan.", "error");
     }
-  };
-
-  const handlePrevPhoto = () => {
-    if (property.gallery.length < 2) return;
-    setActivePhoto((prev) =>
-      prev === 0 ? property.gallery.length - 1 : prev - 1
-    );
-  };
-
-  const handleNextPhoto = () => {
-    if (property.gallery.length < 2) return;
-    setActivePhoto((prev) => (prev + 1) % property.gallery.length);
   };
 
   const onSubmit = async (values: SurveiFormValues) => {
@@ -209,24 +285,100 @@ export default function PropertyDetailPage() {
       const msg =
         res.error ||
         "Permintaan gagal dikirim. Silakan coba lagi atau hubungi langsung via WhatsApp.";
-      setSubmitState({
-        status: "error",
-        message: msg,
-      });
+      setSubmitState({ status: "error", message: msg });
       toast(msg, "error");
       return;
     }
 
-    setSubmitState({
-      status: "success",
-      message: res.data.message,
-    });
+    setSubmitState({ status: "success", message: res.data.message });
     toast("Permintaan jadwal survei berhasil dikirim.", "success");
     reset();
   };
 
+  const tabOptions: { id: InfoTab; label: string }[] = showKprSim
+    ? [
+        { id: "spesifikasi", label: "Spesifikasi" },
+        { id: "lokasi", label: "Lokasi & Akses" },
+        { id: "kpr", label: "Simulasi KPR" },
+      ]
+    : [
+        { id: "spesifikasi", label: "Spesifikasi" },
+        { id: "lokasi", label: "Lokasi & Akses" },
+      ];
+
+  const dimensionSpecs = [
+    {
+      label: "Luas Tanah",
+      value: property.luasTanah ? `${property.luasTanah} m²` : "-",
+    },
+    {
+      label: "Luas Bangunan",
+      value: property.luasBangunan ? `${property.luasBangunan} m²` : "-",
+    },
+    {
+      label: "Kamar Tidur",
+      value: property.kamarTidur ? `${property.kamarTidur} Kamar` : "-",
+    },
+    {
+      label: "Kamar Mandi",
+      value: property.kamarMandi ? `${property.kamarMandi} Kamar` : "-",
+    },
+    {
+      label: "Garasi / Carport",
+      value: property.garasi || "-",
+    },
+  ];
+
+  const legalSpecs = [
+    { label: "Tipe Properti", value: propertyTypeLabel(property.tipe) },
+    {
+      label: "Tujuan Transaksi",
+      value: property.tujuan === "sewa" ? "Disewa" : "Dijual",
+    },
+    { label: "Status Unit", value: statusBadgeLabel },
+    {
+      label: "Legalitas",
+      value: property.legalitasTerverifikasi || "Konfirmasi dengan agen",
+    },
+    {
+      label: "Kondisi Fisik",
+      value: property.kondisi || "Siap survei lokasi",
+    },
+  ];
+
+  const listingJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "RealEstateListing",
+    name: property.title,
+    description: property.excerpt || property.kondisi || property.title,
+    ...(gallery[0]?.url ? { image: gallery.map((g) => g.url) } : {}),
+    ...(property.harga
+      ? {
+          offers: {
+            "@type": "Offer",
+            price: property.harga,
+            priceCurrency: "IDR",
+            availability:
+              property.status === "terjual" || property.status === "tersewa"
+                ? "https://schema.org/SoldOut"
+                : "https://schema.org/InStock",
+          },
+        }
+      : {}),
+  };
+
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Beranda", item: "/" },
+      { "@type": "ListItem", position: 2, name: "Katalog", item: "/katalog" },
+      { "@type": "ListItem", position: 3, name: property.title },
+    ],
+  };
+
   return (
-    <div className="pb-16">
+    <div className="overflow-x-clip bg-canvas pb-24 lg:pb-0">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(listingJsonLd) }}
@@ -235,548 +387,820 @@ export default function PropertyDetailPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
-      {/* Breadcrumb & Header */}
-      <section className="border-b border-seafoam/40 bg-canvas">
-        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-          <nav aria-label="Breadcrumb" className="text-xs text-petrol-muted">
-            <Link to="/" className="hover:underline">
-              Beranda
-            </Link>{" "}
-            /{" "}
-            <Link to="/katalog" className="hover:underline">
-              Katalog
-            </Link>{" "}
-            / <span className="font-semibold text-petrol">{property.title}</span>
-          </nav>
 
-          <div className="mt-4 flex flex-col justify-between gap-4 md:flex-row md:items-end">
-            <div>
-              <div className="flex flex-wrap gap-2">
-                <span className="rounded bg-seafoam-soft px-2.5 py-1 text-xs font-semibold uppercase text-petrol">
-                  {property.tujuan === "sewa" ? "Disewa" : "Dijual"}
+      {/* Desktop Top Utility Strip */}
+      <div className="mx-auto hidden max-w-7xl items-center justify-between gap-6 px-8 pb-5 pt-7 lg:flex">
+        <div className="flex items-center gap-4">
+          <Link
+            to="/katalog"
+            className="group inline-flex min-h-11 items-center gap-2.5 text-xs font-semibold text-ask-ink hover:text-crimson ask-press"
+          >
+            <span className="flex h-10 w-10 items-center justify-center rounded-full border border-ask-border bg-surface transition-colors group-hover:border-crimson">
+              <ArrowLeft
+                aria-hidden="true"
+                className="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-0.5"
+              />
+            </span>
+            <span>Kembali ke Katalog</span>
+          </Link>
+        </div>
+
+        <div className="flex items-center gap-2.5">
+          {property.brochureUrl ? (
+            <a
+              href={property.brochureUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-11 items-center gap-2 rounded-full border border-petrol bg-petrol px-4 text-xs font-semibold text-white hover:bg-petrol-dark ask-press"
+            >
+              <Download aria-hidden="true" className="h-3.5 w-3.5" />
+              <span>Brosur PDF</span>
+            </a>
+          ) : null}
+
+          <button
+            type="button"
+            onClick={() => void handleCopyLink()}
+            className="inline-flex h-11 items-center gap-2 rounded-full border border-ask-border bg-surface px-4 text-xs font-semibold text-ask-ink hover:border-petrol ask-press"
+          >
+            {copied ? (
+              <>
+                <Check aria-hidden="true" className="h-3.5 w-3.5 text-petrol" />
+                <span>Tautan Disalin</span>
+              </>
+            ) : (
+              <>
+                <Share2 aria-hidden="true" className="h-3.5 w-3.5 text-petrol" />
+                <span>Bagikan</span>
+              </>
+            )}
+          </button>
+
+          {imageCount > 1 ? (
+            <button
+              type="button"
+              onClick={openAllPhotos}
+              className="inline-flex h-11 items-center gap-2 rounded-full border border-ask-border bg-surface px-4 text-xs font-semibold text-ask-ink hover:border-petrol ask-press"
+            >
+              <LayoutGrid aria-hidden="true" className="h-3.5 w-3.5 text-petrol" />
+              <span className="tabular-nums">Semua Foto ({imageCount})</span>
+            </button>
+          ) : null}
+
+          <button
+            type="button"
+            onClick={handleSaveToggle}
+            aria-pressed={saved}
+            className={`inline-flex h-11 items-center gap-2 rounded-full border px-4 text-xs font-semibold ask-press ${
+              saved
+                ? "border-crimson bg-crimson text-white"
+                : "border-ask-border bg-surface text-ask-ink hover:border-petrol"
+            }`}
+          >
+            <span
+              key={popKey}
+              className={popKey > 0 ? "ask-pop inline-flex" : "inline-flex"}
+            >
+              <Bookmark
+                aria-hidden="true"
+                className="h-3.5 w-3.5"
+                fill={saved ? "currentColor" : "none"}
+              />
+            </span>
+            <span>{saved ? "Tersimpan" : "Simpan Unit"}</span>
+          </button>
+        </div>
+      </div>
+
+      {/* 1A. Mobile Full-Bleed Swipeable Gallery (< lg) */}
+      <section className="lg:hidden">
+        <div
+          className="relative aspect-[4/3] w-full touch-pan-y select-none overflow-hidden bg-ask-ink sm:aspect-[16/10]"
+          onPointerDown={handleTouchStart}
+          onPointerMove={handleTouchMove}
+          onPointerUp={handleTouchEnd}
+          onPointerCancel={handleTouchEnd}
+          onPointerLeave={handleTouchEnd}
+        >
+          {currentImg ? (
+            <div
+              key={`mob-img-${activePhoto}`}
+              style={{
+                transform: isDragging
+                  ? `translate3d(${dragOffset}px, 0, 0)`
+                  : "translate3d(0, 0, 0)",
+                transition: isDragging
+                  ? "none"
+                  : "transform 360ms cubic-bezier(0.22, 1, 0.36, 1)",
+              }}
+              className={`h-full w-full ${
+                !isDragging
+                  ? slideDir === 1
+                    ? "ask-slide-next"
+                    : "ask-slide-prev"
+                  : ""
+              }`}
+            >
+              <button
+                type="button"
+                onClick={() => openLightbox(activePhoto)}
+                className="block h-full w-full"
+                aria-label={`Perbesar foto ${activePhoto + 1}`}
+              >
+                <img
+                  src={currentImg.url}
+                  alt={currentImg.alt || `${property.title} - foto ${activePhoto + 1}`}
+                  width={currentImg.width || 1200}
+                  height={currentImg.height || 800}
+                  fetchPriority="high"
+                  referrerPolicy="no-referrer"
+                  className="pointer-events-none h-full w-full object-cover"
+                />
+              </button>
+            </div>
+          ) : (
+            <div className="flex h-full flex-col items-center justify-center gap-2 text-white/75">
+              <Building2 aria-hidden="true" className="h-10 w-10" />
+              <span className="text-sm">Foto properti belum tersedia</span>
+            </div>
+          )}
+
+          <div
+            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-ask-ink/40 via-transparent to-ask-ink/50"
+            aria-hidden="true"
+          />
+
+          {/* Top Floating Controls */}
+          <div className="absolute left-3.5 right-3.5 top-3.5 z-10 flex items-center justify-between gap-2">
+            <Link
+              to="/katalog"
+              aria-label="Kembali ke katalog"
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-surface/92 text-ask-ink shadow-md ask-press"
+            >
+              <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+            </Link>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => void handleCopyLink()}
+                aria-label="Bagikan tautan properti"
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-surface/92 text-ask-ink shadow-md ask-press"
+              >
+                {copied ? (
+                  <Check aria-hidden="true" className="h-4 w-4 text-petrol" />
+                ) : (
+                  <Share2 aria-hidden="true" className="h-4 w-4" />
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={handleSaveToggle}
+                aria-label={saved ? "Hapus dari tersimpan" : "Simpan unit"}
+                aria-pressed={saved}
+                className={`flex h-11 w-11 items-center justify-center rounded-full shadow-md ask-press ${
+                  saved
+                    ? "bg-crimson text-white"
+                    : "bg-surface/92 text-ask-ink"
+                }`}
+              >
+                <span
+                  key={`mob-${popKey}`}
+                  className={popKey > 0 ? "ask-pop inline-flex" : "inline-flex"}
+                >
+                  <Bookmark
+                    aria-hidden="true"
+                    className="h-4 w-4"
+                    fill={saved ? "currentColor" : "none"}
+                  />
                 </span>
-                {property.tipe ? (
-                  <span className="rounded bg-petrol px-2.5 py-1 text-xs font-semibold text-white">
-                    {propertyTypeLabel(property.tipe)}
-                  </span>
-                ) : null}
-                <span className="rounded border border-seafoam/60 bg-surface px-2.5 py-1 text-xs font-semibold uppercase text-petrol">
-                  {property.status === "terjual"
-                    ? "Terjual"
-                    : property.status === "tersewa"
-                      ? "Tersewa"
-                      : property.status === "siap_huni"
-                        ? "Siap Huni"
-                        : "Tersedia"}
+              </button>
+            </div>
+          </div>
+
+          {imageCount > 1 ? (
+            <>
+              <button
+                type="button"
+                onClick={() => stepImage(-1)}
+                aria-label="Foto sebelumnya"
+                className="absolute left-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-surface/85 text-ask-ink shadow-sm ask-press"
+              >
+                <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => stepImage(1)}
+                aria-label="Foto berikutnya"
+                className="absolute right-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-surface/85 text-ask-ink shadow-sm ask-press"
+              >
+                <ArrowRight aria-hidden="true" className="h-4 w-4" />
+              </button>
+            </>
+          ) : null}
+
+          <div className="absolute bottom-3.5 left-3.5 right-3.5 z-10 flex items-center justify-between gap-2">
+            <span className="rounded-full bg-ask-ink/70 px-3 py-1 text-[11px] font-semibold text-white">
+              {property.tujuan === "sewa" ? "Disewa" : "Dijual"} ·{" "}
+              {statusBadgeLabel}
+            </span>
+
+            {imageCount > 1 ? (
+              <button
+                type="button"
+                onClick={openAllPhotos}
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-surface/92 px-3 py-1 text-[11px] font-semibold tabular-nums text-ask-ink shadow-sm ask-press"
+              >
+                <LayoutGrid aria-hidden="true" className="h-3 w-3 text-petrol" />
+                <span>
+                  {activePhoto + 1}/{imageCount}
                 </span>
+              </button>
+            ) : null}
+          </div>
+        </div>
+
+        {/* Mobile Thumbnail Filmstrip */}
+        {imageCount > 1 ? (
+          <div className="no-scrollbar flex items-center gap-2 overflow-x-auto px-4 pb-1 pt-3">
+            {gallery.map((img, i) => (
+              <button
+                key={`mob-th-${img.url}-${i}`}
+                type="button"
+                onClick={() => {
+                  setSlideDir(i > activePhoto ? 1 : -1);
+                  setActivePhoto(i);
+                }}
+                aria-label={`Pilih foto ${i + 1}`}
+                className={`relative h-12 w-16 shrink-0 overflow-hidden rounded-xl border-2 transition-all ${
+                  i === activePhoto
+                    ? "scale-[1.03] border-crimson opacity-100"
+                    : "border-transparent opacity-65"
+                }`}
+              >
+                <img
+                  src={img.url}
+                  alt=""
+                  width={120}
+                  height={90}
+                  loading="lazy"
+                  referrerPolicy="no-referrer"
+                  className="h-full w-full object-cover"
+                />
+              </button>
+            ))}
+          </div>
+        ) : null}
+      </section>
+
+      {/* 1B. Desktop Cinematic Stage + Floating Filmstrip (lg+) */}
+      <section className="mx-auto hidden max-w-7xl px-8 lg:block">
+        <div className="group relative h-[460px] overflow-hidden rounded-[32px] bg-ask-ink shadow-2xl shadow-ask-ink/12 xl:h-[520px]">
+          {currentImg ? (
+            <button
+              type="button"
+              onClick={() => openLightbox(activePhoto)}
+              aria-label={`Perbesar foto ${activePhoto + 1}`}
+              className="absolute inset-0 block h-full w-full cursor-zoom-in"
+            >
+              <div
+                key={`desk-stage-${activePhoto}`}
+                className={`absolute inset-0 ${
+                  slideDir === 1 ? "ask-slide-next" : "ask-slide-prev"
+                }`}
+              >
+                <img
+                  src={currentImg.url}
+                  alt={currentImg.alt || `${property.title} - foto ${activePhoto + 1}`}
+                  width={currentImg.width || 1400}
+                  height={currentImg.height || 900}
+                  fetchPriority="high"
+                  referrerPolicy="no-referrer"
+                  className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.02]"
+                />
               </div>
-              <h1 className="mt-3 font-serif text-3xl font-medium text-petrol sm:text-4xl">
+            </button>
+          ) : (
+            <div className="flex h-full flex-col items-center justify-center gap-2 text-white/75">
+              <Building2 aria-hidden="true" className="h-12 w-12" />
+              <span className="text-sm">Foto properti belum tersedia</span>
+            </div>
+          )}
+
+          <div
+            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-ask-ink/25 via-transparent to-ask-ink/55"
+            aria-hidden="true"
+          />
+
+          {/* Top Bar */}
+          <div className="pointer-events-none absolute left-6 right-6 top-6 z-10 flex items-center justify-between gap-4">
+            <span className="rounded-full border border-white/25 bg-ask-ink/60 px-4 py-1.5 text-xs font-semibold text-white">
+              {property.tujuan === "sewa" ? "Disewa" : "Dijual"} ·{" "}
+              {statusBadgeLabel}
+              {legalClean ? ` · ${legalClean}` : ""}
+            </span>
+
+            {imageCount > 1 ? (
+              <span className="rounded-full border border-white/25 bg-ask-ink/60 px-3.5 py-1.5 text-xs font-semibold tabular-nums text-white">
+                {activePhoto + 1 < 10 ? `0${activePhoto + 1}` : activePhoto + 1}{" "}
+                / {imageCount < 10 ? `0${imageCount}` : imageCount}
+              </span>
+            ) : null}
+          </div>
+
+          {/* Prev / Next Arrows */}
+          {imageCount > 1 ? (
+            <>
+              <button
+                type="button"
+                onClick={() => stepImage(-1)}
+                aria-label="Foto sebelumnya"
+                className="group/prev absolute left-6 top-1/2 z-10 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-surface/92 text-ask-ink shadow-lg hover:bg-crimson hover:text-white ask-arrow-btn"
+              >
+                <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => stepImage(1)}
+                aria-label="Foto berikutnya"
+                className="group/next absolute right-6 top-1/2 z-10 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-surface/92 text-ask-ink shadow-lg hover:bg-crimson hover:text-white ask-arrow-btn"
+              >
+                <ArrowRight aria-hidden="true" className="h-4 w-4" />
+              </button>
+            </>
+          ) : null}
+
+          {/* Floating Filmstrip Dock */}
+          {imageCount > 1 ? (
+            <div className="absolute bottom-5 left-1/2 z-10 flex max-w-[calc(100%-3rem)] -translate-x-1/2 items-center gap-2 rounded-[22px] border border-white/25 bg-ask-ink/70 p-2 shadow-2xl">
+              <div className="no-scrollbar flex items-center gap-2 overflow-x-auto">
+                {gallery.map((img, i) => (
+                  <button
+                    key={`desk-th-${img.url}-${i}`}
+                    type="button"
+                    onClick={() => {
+                      setSlideDir(i > activePhoto ? 1 : -1);
+                      setActivePhoto(i);
+                    }}
+                    aria-label={`Tampilkan foto ${i + 1}`}
+                    className={`relative h-14 w-20 shrink-0 overflow-hidden rounded-[14px] border-2 transition-all duration-300 ${
+                      i === activePhoto
+                        ? "scale-[1.04] border-white opacity-100 shadow-md"
+                        : "border-transparent opacity-65 hover:opacity-100"
+                    }`}
+                  >
+                    <img
+                      src={img.url}
+                      alt=""
+                      width={160}
+                      height={112}
+                      loading="lazy"
+                      referrerPolicy="no-referrer"
+                      className="h-full w-full object-cover"
+                    />
+                  </button>
+                ))}
+              </div>
+
+              <div className="mx-0.5 h-9 w-px shrink-0 bg-white/25" aria-hidden="true" />
+
+              <button
+                type="button"
+                onClick={openAllPhotos}
+                className="inline-flex h-14 shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-[14px] bg-surface px-4 text-xs font-bold text-ask-ink transition-colors hover:bg-crimson hover:text-white ask-press"
+              >
+                <LayoutGrid aria-hidden="true" className="h-4 w-4" />
+                <span className="text-[10px] tabular-nums">{imageCount} Foto</span>
+              </button>
+            </div>
+          ) : null}
+        </div>
+      </section>
+
+      {/* 2. Editorial Title, Details & Sticky Survey/Reservation Card */}
+      <section className="mx-auto max-w-7xl px-4 pb-8 pt-6 sm:px-6 lg:px-8 lg:pt-10">
+        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
+          {/* Left Main Column (7 cols) */}
+          <div className="space-y-10 lg:col-span-7">
+            <div>
+              <p className="mb-1 font-editorial text-2xl text-petrol sm:text-3xl">
+                {propertyTypeLabel(property.tipe)}
+                {property.lokasi ? ` · ${property.lokasi}` : ""}
+              </p>
+              <h1 className="text-balance font-display text-3xl font-bold leading-[1.12] text-ask-ink sm:text-4xl lg:text-[42px]">
                 {property.title}
               </h1>
               {property.lokasi ? (
-                <p className="mt-2 flex items-center gap-1.5 text-sm text-petrol-muted">
-                  <MapPin aria-hidden="true" className="h-4 w-4 text-crimson" />
+                <p className="mt-2.5 inline-flex items-start gap-1.5 text-xs text-ask-muted sm:text-sm">
+                  <MapPin
+                    aria-hidden="true"
+                    className="mt-0.5 h-4 w-4 shrink-0 text-crimson"
+                  />
                   <span>{property.lokasi}</span>
                 </p>
               ) : null}
-            </div>
 
-            <div className="flex flex-col items-start gap-2 md:items-end">
-              <div className="md:text-right">
-                <p className="text-xs font-semibold uppercase tracking-wider text-petrol-muted">
-                  Harga Penawaran
-                </p>
-                <p className="font-serif text-3xl font-semibold text-crimson">
-                  {formatRupiah(property.harga)}
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
+              {/* Mobile Price & Brochure */}
+              <div className="mt-5 flex flex-wrap items-baseline justify-between gap-3 border-t border-[#E8DFDB] pt-4 lg:hidden">
+                <div>
+                  <p className="text-[11px] uppercase tracking-wider text-ask-muted">
+                    Harga {property.tujuan === "sewa" ? "Sewa" : "Penawaran"}
+                  </p>
+                  <p className="mt-0.5 font-display text-3xl font-bold tabular-nums text-crimson">
+                    {formatRupiah(property.harga)}
+                  </p>
+                </div>
                 {property.brochureUrl ? (
                   <a
                     href={property.brochureUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-10 items-center gap-1.5 rounded border border-petrol bg-petrol px-3 text-xs font-semibold text-white hover:bg-petrol-dark"
+                    className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-petrol px-4 text-xs font-semibold text-white ask-press"
                   >
-                    Unduh Brosur PDF
+                    <Download aria-hidden="true" className="h-3.5 w-3.5" />
+                    <span>Brosur PDF</span>
                   </a>
                 ) : null}
-                <button
-                  type="button"
-                  onClick={() => void handleCopyLink()}
-                  className="inline-flex min-h-10 items-center gap-1.5 rounded border border-seafoam/60 bg-surface px-3 text-xs font-semibold text-petrol hover:bg-seafoam-soft"
-                >
-                  {copied ? (
-                    <>
-                      <Check aria-hidden="true" className="h-3.5 w-3.5 text-petrol" />
-                      Tautan Disalin
-                    </>
-                  ) : (
-                    <>
-                      <Share2 aria-hidden="true" className="h-3.5 w-3.5" />
-                      Bagikan Properti
-                    </>
-                  )}
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Main 2-Column Body */}
-      <div className="mx-auto max-w-6xl px-4 pt-8 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-          {/* Left 8 Cols */}
-          <div className="space-y-8 lg:col-span-8">
-            {/* Gallery with Prev/Next & Lightbox */}
-            <div className="space-y-3">
-              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-lg border border-seafoam/50 bg-seafoam-soft">
-                {currentImg ? (
-                  <>
-                    <img
-                      src={currentImg.url}
-                      alt={currentImg.alt}
-                      width={currentImg.width || 1200}
-                      height={currentImg.height || 750}
-                      fetchPriority="high"
-                      referrerPolicy="no-referrer"
-                      className="h-full w-full object-cover"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setLightboxOpen(true)}
-                      aria-label="Perbesar foto properti"
-                      className="absolute bottom-3 right-3 inline-flex min-h-10 items-center gap-1.5 rounded bg-petrol/90 px-3 text-xs font-semibold text-white hover:bg-petrol"
-                    >
-                      <Expand aria-hidden="true" className="h-3.5 w-3.5" />
-                      Perbesar ({activePhoto + 1}/{property.gallery.length})
-                    </button>
-                    {property.gallery.length > 1 ? (
-                      <>
-                        <button
-                          type="button"
-                          onClick={handlePrevPhoto}
-                          aria-label="Foto sebelumnya"
-                          className="absolute left-3 top-1/2 inline-flex min-h-11 min-w-11 -translate-y-1/2 items-center justify-center rounded-full bg-surface/90 text-petrol shadow hover:bg-surface"
-                        >
-                          <ChevronLeft aria-hidden="true" className="h-5 w-5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={handleNextPhoto}
-                          aria-label="Foto berikutnya"
-                          className="absolute right-3 top-1/2 inline-flex min-h-11 min-w-11 -translate-y-1/2 items-center justify-center rounded-full bg-surface/90 text-petrol shadow hover:bg-surface"
-                        >
-                          <ChevronRight aria-hidden="true" className="h-5 w-5" />
-                        </button>
-                      </>
-                    ) : null}
-                  </>
-                ) : (
-                  <div className="flex h-full flex-col items-center justify-center gap-2 text-petrol-muted">
-                    <Building2 aria-hidden="true" className="h-10 w-10" />
-                    <span className="text-sm">Foto properti belum tersedia</span>
-                  </div>
-                )}
               </div>
 
-              {property.gallery.length > 1 ? (
-                <div className="grid grid-cols-4 gap-3 sm:grid-cols-5">
-                  {property.gallery.map((img, idx) => (
-                    <button
-                      key={`${img.url}-${idx}`}
-                      type="button"
-                      onClick={() => setActivePhoto(idx)}
-                      aria-label={`Lihat foto ${idx + 1}`}
-                      className={`aspect-[4/3] overflow-hidden rounded border-2 ${
-                        idx === activePhoto
-                          ? "border-crimson"
-                          : "border-transparent"
-                      }`}
-                    >
-                      <img
-                        src={img.url}
-                        alt={img.alt}
-                        width={240}
-                        height={180}
-                        loading="lazy"
-                        referrerPolicy="no-referrer"
-                        className="h-full w-full object-cover"
-                      />
-                    </button>
-                  ))}
-                </div>
-              ) : null}
-
-              {currentImg ? (
-                <Dialog.Root open={lightboxOpen} onOpenChange={setLightboxOpen}>
-                  <Dialog.Portal>
-                    <Dialog.Overlay className="fixed inset-0 z-50 bg-petrol-dark/80 backdrop-blur-xs" />
-                    <Dialog.Content className="fixed inset-4 z-50 m-auto flex max-h-[90vh] max-w-5xl flex-col items-center justify-center focus:outline-none">
-                      <Dialog.Title className="sr-only">
-                        Galeri foto {property.title}
-                      </Dialog.Title>
-                      <Dialog.Description className="sr-only">
-                        Tampilan layar penuh foto properti
-                      </Dialog.Description>
-                      <div className="relative w-full overflow-hidden rounded-lg bg-petrol-dark">
-                        <img
-                          src={currentImg.url}
-                          alt={currentImg.alt}
-                          referrerPolicy="no-referrer"
-                          className="max-h-[80vh] w-full object-contain"
-                        />
-                        <Dialog.Close asChild>
-                          <button
-                            type="button"
-                            aria-label="Tutup pratinjau foto"
-                            className="absolute right-3 top-3 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-surface text-petrol shadow"
-                          >
-                            <X aria-hidden="true" className="h-5 w-5" />
-                          </button>
-                        </Dialog.Close>
-                      </div>
-                    </Dialog.Content>
-                  </Dialog.Portal>
-                </Dialog.Root>
-              ) : null}
+              {/* Spec Pill Strip */}
+              <div className="mt-5 flex flex-wrap items-center gap-2">
+                {property.luasTanah ? (
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#EAE2DE] bg-surface px-3.5 py-2 text-xs font-semibold tabular-nums text-ask-ink">
+                    <Maximize2 aria-hidden="true" className="h-3.5 w-3.5 text-petrol" />
+                    <span>LT {property.luasTanah} m²</span>
+                  </span>
+                ) : null}
+                {property.luasBangunan ? (
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#EAE2DE] bg-surface px-3.5 py-2 text-xs font-semibold tabular-nums text-ask-ink">
+                    <span>LB {property.luasBangunan} m²</span>
+                  </span>
+                ) : null}
+                {property.kamarTidur ? (
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#EAE2DE] bg-surface px-3.5 py-2 text-xs font-semibold tabular-nums text-ask-ink">
+                    <BedDouble aria-hidden="true" className="h-3.5 w-3.5 text-petrol" />
+                    <span>{property.kamarTidur} KT</span>
+                  </span>
+                ) : null}
+                {property.kamarMandi ? (
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#EAE2DE] bg-surface px-3.5 py-2 text-xs font-semibold tabular-nums text-ask-ink">
+                    <Bath aria-hidden="true" className="h-3.5 w-3.5 text-petrol" />
+                    <span>{property.kamarMandi} KM</span>
+                  </span>
+                ) : null}
+                {property.garasi ? (
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#EAE2DE] bg-surface px-3.5 py-2 text-xs font-semibold text-ask-ink">
+                    <Car aria-hidden="true" className="h-3.5 w-3.5 text-petrol" />
+                    <span>{property.garasi}</span>
+                  </span>
+                ) : null}
+                {property.legalitasTerverifikasi ? (
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-seafoam-soft px-3.5 py-2 text-xs font-semibold text-petrol-dark">
+                    <ShieldCheck aria-hidden="true" className="h-3.5 w-3.5 text-petrol" />
+                    <span>{property.legalitasTerverifikasi}</span>
+                  </span>
+                ) : null}
+              </div>
             </div>
 
-            {/* Specifications (only render available fields) */}
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-              {property.luasBangunan ? (
-                <div className="rounded-lg border border-seafoam/50 bg-surface p-4">
-                  <p className="text-xs font-semibold uppercase text-petrol-muted">
-                    Luas Bangunan
-                  </p>
-                  <p className="mt-1 font-serif text-lg font-semibold text-petrol">
-                    {property.luasBangunan} m²
-                  </p>
-                </div>
+            {/* Description & Numbered Features */}
+            <div className="space-y-6 border-t border-[#E6DDD9] pt-8">
+              {property.excerpt ? (
+                <p className="font-editorial text-2xl leading-snug text-petrol sm:text-3xl">
+                  &ldquo;{property.excerpt}&rdquo;
+                </p>
               ) : null}
-              {property.luasTanah ? (
-                <div className="rounded-lg border border-seafoam/50 bg-surface p-4">
-                  <p className="text-xs font-semibold uppercase text-petrol-muted">
-                    Luas Tanah
-                  </p>
-                  <p className="mt-1 font-serif text-lg font-semibold text-petrol">
-                    {property.luasTanah} m²
-                  </p>
-                </div>
-              ) : null}
-              {property.kamarTidur ? (
-                <div className="rounded-lg border border-seafoam/50 bg-surface p-4">
-                  <p className="text-xs font-semibold uppercase text-petrol-muted">
-                    Kamar Tidur
-                  </p>
-                  <p className="mt-1 font-serif text-lg font-semibold text-petrol">
-                    {property.kamarTidur}
-                  </p>
-                </div>
-              ) : null}
-              {property.kamarMandi ? (
-                <div className="rounded-lg border border-seafoam/50 bg-surface p-4">
-                  <p className="text-xs font-semibold uppercase text-petrol-muted">
-                    Kamar Mandi
-                  </p>
-                  <p className="mt-1 font-serif text-lg font-semibold text-petrol">
-                    {property.kamarMandi}
-                  </p>
-                </div>
-              ) : null}
-              {property.garasi ? (
-                <div className="rounded-lg border border-seafoam/50 bg-surface p-4">
-                  <p className="text-xs font-semibold uppercase text-petrol-muted">
-                    Garasi
-                  </p>
-                  <p className="mt-1 font-serif text-lg font-semibold text-petrol">
-                    {property.garasi}
-                  </p>
-                </div>
-              ) : null}
-            </div>
 
-            {/* Description & Condition */}
-            <section className="rounded-lg border border-seafoam/50 bg-surface p-6">
-              <h2 className="font-serif text-2xl font-medium text-petrol">
-                Deskripsi & Kondisi Properti
-              </h2>
               {property.description ? (
                 <div
-                  className="prose prose-sm mt-3 max-w-none text-petrol-muted"
+                  className="prose prose-sm max-w-none space-y-3 text-sm leading-[1.85] text-[#425A63] sm:text-[15px]"
                   dangerouslySetInnerHTML={{
                     __html: sanitizeRichHtml(property.description),
                   }}
                 />
               ) : (
-                <p className="mt-3 text-sm text-petrol-muted">
+                <p className="text-sm text-ask-muted">
                   Deskripsi detail belum ditambahkan. Hubungi agen untuk
-                  informasi lengkap.
+                  informasi lengkap unit ini.
                 </p>
               )}
 
               {property.kondisi ? (
-                <div className="mt-5 rounded bg-canvas p-4">
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-petrol">
+                <div className="rounded-2xl border border-[#EAE2DE] bg-surface p-5">
+                  <p className="text-xs font-bold uppercase tracking-wider text-petrol">
                     Catatan Kondisi Fisik
-                  </h3>
-                  <p className="mt-1 text-sm text-petrol-muted">
+                  </p>
+                  <p className="mt-1.5 text-sm leading-relaxed text-ask-ink">
                     {property.kondisi}
                   </p>
                 </div>
               ) : null}
 
-              {property.legalitasTerverifikasi ? (
-                <div className="mt-4 flex items-center gap-2 rounded bg-seafoam-soft p-4 text-sm text-petrol">
-                  <ShieldCheck aria-hidden="true" className="h-5 w-5 shrink-0 text-petrol" />
-                  <span>
-                    <strong>Status Legalitas Terverifikasi:</strong>{" "}
-                    {property.legalitasTerverifikasi}
-                  </span>
-                </div>
-              ) : null}
-
               {property.fasilitas.length > 0 ? (
-                <div className="mt-6">
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-petrol-muted">
+                <div>
+                  <h2 className="mb-3 font-editorial text-2xl text-petrol">
                     Fasilitas Properti
-                  </h3>
-                  <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    {property.fasilitas.map((f) => (
+                  </h2>
+                  <ul className="divide-y divide-[#EAE2DE] border-y border-[#EAE2DE]">
+                    {property.fasilitas.map((feat, idx) => (
                       <li
-                        key={f}
-                        className="rounded border border-seafoam/40 bg-canvas px-3.5 py-2.5 text-sm text-petrol"
+                        key={feat}
+                        className="flex items-baseline gap-4 py-3.5 text-sm text-ask-ink"
                       >
-                        {f}
+                        <span className="w-7 shrink-0 font-editorial text-lg tabular-nums text-crimson">
+                          {idx + 1 < 10 ? `0${idx + 1}` : idx + 1}
+                        </span>
+                        <span className="leading-snug">{feat}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
               ) : null}
-            </section>
+            </div>
 
-            {/* Nearby Facilities & Map (matching FigCraft Frame 02 Section 2511) */}
-            <section className="rounded-lg border border-seafoam/50 bg-surface p-6">
-              <p className="text-xs font-semibold uppercase tracking-widest text-crimson">
-                Lokasi & Aksesibilitas
-              </p>
-              <h2 className="mt-1 font-serif text-2xl font-medium text-petrol">
-                Fasilitas Sekitar & Peta Lokasi
-              </h2>
-              {property.fasilitasSekitar.length > 0 ? (
-                <ul className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  {property.fasilitasSekitar.map((item) => (
-                    <li
-                      key={item}
-                      className="rounded bg-canvas px-3.5 py-2.5 text-sm text-petrol"
-                    >
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-              {property.petaEmbedUrl ? (
-                <div className="mt-4 aspect-[16/9] w-full overflow-hidden rounded-lg border border-seafoam/40">
-                  <iframe
-                    title={`Peta lokasi ${property.title}`}
-                    src={property.petaEmbedUrl}
-                    width={800}
-                    height={450}
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                    className="h-full w-full border-0"
-                  />
-                </div>
-              ) : (
-                <div className="mt-4 flex flex-col items-center justify-center rounded-lg border border-dashed border-seafoam/70 bg-canvas px-6 py-8 text-center">
-                  <MapPin aria-hidden="true" className="h-6 w-6 text-crimson" />
-                  <p className="mt-2 text-sm font-semibold text-petrol">
-                    Titik peta ditampilkan setelah data lokasi unit diverifikasi
-                  </p>
-                  <p className="mt-1 text-xs text-petrol-muted">
-                    Hubungi tim Amanah Selaras Karya untuk mendapatkan titik
-                    lokasi survei secara langsung.
-                  </p>
-                </div>
-              )}
-            </section>
+            {/* Tabbed Technical Details: Specs / Lokasi / Simulasi KPR */}
+            <div className="space-y-6 pt-2">
+              <div className="no-scrollbar overflow-x-auto pb-1">
+                <SlidingTabs<InfoTab>
+                  ariaLabel="Informasi teknis properti"
+                  value={activeTab}
+                  onChange={setActiveTab}
+                  options={tabOptions}
+                />
+              </div>
 
-            {/* Simulasi Estimasi KPR (matching FigCraft Frame 02 Section d, transparent disclaimer) */}
-            <section className="rounded-lg border border-seafoam/50 bg-surface p-6">
-              <p className="text-xs font-semibold uppercase tracking-widest text-crimson">
-                {showKprSim ? "Simulasi Estimasi Pembiayaan" : "Bantuan Pembiayaan"}
-              </p>
-              <h2 className="mt-1 font-serif text-xl font-medium text-petrol">
-                {showKprSim
-                  ? "Estimasi Cicilan KPR Properti Ini"
-                  : "Butuh informasi proses KPR atau pembayaran?"}
-              </h2>
-
-              {showKprSim ? (
-                <div className="mt-5 space-y-5">
-                  <div>
-                    <div className="flex items-center justify-between text-xs font-semibold text-petrol">
-                      <label htmlFor="kpr-dp">Uang Muka (DP): {dpPercent}%</label>
-                      <span>{formatRupiah(dpAmount)}</span>
-                    </div>
-                    <input
-                      id="kpr-dp"
-                      type="range"
-                      min={10}
-                      max={50}
-                      step={5}
-                      value={dpPercent}
-                      onChange={(e) => setDpPercent(Number(e.target.value))}
-                      className="mt-2 w-full accent-crimson"
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div key={activeTab} role="tabpanel" className="ask-page-enter">
+                {activeTab === "spesifikasi" ? (
+                  <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
                     <div>
-                      <label
-                        htmlFor="kpr-tenor"
-                        className="mb-1.5 block text-xs font-semibold text-petrol-muted"
-                      >
-                        Tenor Pinjaman
-                      </label>
-                      <select
-                        id="kpr-tenor"
-                        value={tenorYears}
-                        onChange={(e) => setTenorYears(Number(e.target.value))}
-                        className="min-h-11 w-full rounded border border-seafoam/60 bg-canvas px-3 text-sm text-petrol"
-                      >
-                        {[5, 10, 15, 20, 25].map((yr) => (
-                          <option key={yr} value={yr}>
-                            {yr} Tahun
-                          </option>
+                      <p className="mb-3 font-editorial text-2xl text-petrol">
+                        Dimensi & Ruang
+                      </p>
+                      <dl className="divide-y divide-[#EAE2DE] border-y border-[#EAE2DE]">
+                        {dimensionSpecs.map((spec) => (
+                          <div
+                            key={spec.label}
+                            className="flex items-center justify-between gap-3 py-3 text-sm"
+                          >
+                            <dt className="text-ask-muted">{spec.label}</dt>
+                            <dd className="font-bold tabular-nums text-ask-ink">
+                              {spec.value}
+                            </dd>
+                          </div>
                         ))}
-                      </select>
+                      </dl>
                     </div>
                     <div>
-                      <label
-                        htmlFor="kpr-rate"
-                        className="mb-1.5 block text-xs font-semibold text-petrol-muted"
-                      >
-                        Estimasi Suku Bunga (% / tahun)
-                      </label>
-                      <input
-                        id="kpr-rate"
-                        type="number"
-                        step={0.25}
-                        min={1}
-                        max={20}
-                        value={interestRate}
-                        onChange={(e) =>
-                          setInterestRate(Math.max(1, Number(e.target.value) || 7.5))
-                        }
-                        className="min-h-11 w-full rounded border border-seafoam/60 bg-canvas px-3 text-sm text-petrol"
-                      />
+                      <p className="mb-3 font-editorial text-2xl text-crimson">
+                        Legalitas & Info Unit
+                      </p>
+                      <dl className="divide-y divide-[#EAE2DE] border-y border-[#EAE2DE]">
+                        {legalSpecs.map((spec) => (
+                          <div
+                            key={spec.label}
+                            className="flex items-center justify-between gap-3 py-3 text-sm"
+                          >
+                            <dt className="text-ask-muted">{spec.label}</dt>
+                            <dd className="text-right font-bold text-ask-ink">
+                              {spec.value}
+                            </dd>
+                          </div>
+                        ))}
+                      </dl>
                     </div>
                   </div>
+                ) : null}
 
-                  <div className="flex flex-col justify-between gap-4 rounded-lg bg-petrol p-5 text-canvas sm:flex-row sm:items-center">
-                    <div>
-                      <p className="text-xs uppercase tracking-wider text-seafoam-light">
-                        Perkiraan Cicilan per Bulan
-                      </p>
-                      <p className="mt-1 font-serif text-2xl font-semibold text-white">
-                        {formatRupiah(estimatedMonthly)}{" "}
-                        <span className="text-xs font-normal text-seafoam-light">
-                          / bulan
-                        </span>
-                      </p>
-                      <p className="mt-1 text-xs text-seafoam-light">
-                        Pokok pinjaman: {formatRupiah(loanPrincipal)}
+                {activeTab === "lokasi" ? (
+                  <div className="space-y-5">
+                    {property.fasilitasSekitar.length > 0 ? (
+                      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        {property.fasilitasSekitar.map((place) => (
+                          <li
+                            key={place}
+                            className="rounded-2xl border border-[#EAE2DE] bg-surface px-4 py-3.5 text-sm text-ask-ink"
+                          >
+                            {place}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null}
+
+                    {sanitizeMapsEmbedUrl(property.petaEmbedUrl) ? (
+                      <div className="aspect-[16/9] w-full overflow-hidden rounded-[24px] border border-[#EAE2DE] bg-seafoam-soft">
+                        <iframe
+                          title={`Peta lokasi ${property.title}`}
+                          src={sanitizeMapsEmbedUrl(property.petaEmbedUrl)!}
+                          width={800}
+                          height={450}
+                          loading="lazy"
+                          referrerPolicy="no-referrer-when-downgrade"
+                          className="h-full w-full border-0"
+                        />
+                      </div>
+                    ) : (
+                      <div className="flex flex-col items-start justify-between gap-5 rounded-[26px] bg-petrol-dark p-6 text-white sm:flex-row sm:items-center sm:p-8">
+                        <div>
+                          <p className="font-editorial text-xl text-seafoam">
+                            Titik Lokasi Survei
+                          </p>
+                          <p className="mt-0.5 font-display text-xl font-bold">
+                            {property.lokasi || "Lokasi Terverifikasi"}
+                          </p>
+                          <p className="mt-1 text-xs text-white/75">
+                            Titik koordinat lengkap dibagikan langsung saat
+                            penjadwalan survei bersama penasihat kami.
+                          </p>
+                        </div>
+                        {waUrl ? (
+                          <a
+                            href={waUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-crimson px-5 text-xs font-bold uppercase tracking-wider text-white hover:bg-crimson-hover ask-press"
+                          >
+                            <MapPin aria-hidden="true" className="h-3.5 w-3.5" />
+                            <span>Minta Titik Lokasi</span>
+                          </a>
+                        ) : null}
+                      </div>
+                    )}
+                  </div>
+                ) : null}
+
+                {activeTab === "kpr" && showKprSim ? (
+                  <div className="space-y-6 rounded-[26px] bg-petrol-dark p-6 text-white sm:p-8">
+                    <div className="flex flex-col justify-between gap-3 border-b border-white/15 pb-5 sm:flex-row sm:items-end">
+                      <div>
+                        <p className="font-editorial text-2xl text-seafoam">
+                          Estimasi Angsuran / Bulan
+                        </p>
+                        <p className="mt-1 font-display text-3xl font-bold tabular-nums text-white sm:text-4xl">
+                          {formatRupiah(estimatedMonthly)}
+                        </p>
+                      </div>
+                      <p className="text-xs tabular-nums text-white/80">
+                        Pokok: {formatRupiah(loanPrincipal)}
                       </p>
                     </div>
-                    {waKprUrl ? (
-                      <Button asChild variant="primary">
+
+                    <div className="space-y-4 text-xs sm:text-sm">
+                      <div>
+                        <div className="mb-2 flex justify-between">
+                          <label htmlFor="kpr-dp" className="text-white/80">
+                            Uang Muka (DP)
+                          </label>
+                          <span className="font-bold tabular-nums">
+                            {dpPercent}% · {formatRupiah(dpAmount)}
+                          </span>
+                        </div>
+                        <input
+                          id="kpr-dp"
+                          type="range"
+                          min={10}
+                          max={50}
+                          step={5}
+                          value={dpPercent}
+                          onChange={(e) => setDpPercent(Number(e.target.value))}
+                          className="w-full accent-seafoam"
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div>
+                          <span className="mb-2 block text-white/80">Tenor</span>
+                          <div className="grid grid-cols-5 gap-1.5">
+                            {TENOR_OPTIONS.map((yr) => (
+                              <button
+                                key={yr}
+                                type="button"
+                                onClick={() => setTenorYears(yr)}
+                                className={`h-10 rounded-full text-xs font-semibold tabular-nums transition-all ask-press ${
+                                  tenorYears === yr
+                                    ? "bg-surface text-petrol-dark"
+                                    : "bg-white/14 text-white hover:bg-white/24"
+                                }`}
+                              >
+                                {yr}th
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div>
+                          <label
+                            htmlFor="kpr-rate"
+                            className="mb-2 block text-white/80"
+                          >
+                            Estimasi Bunga / tahun (%)
+                          </label>
+                          <input
+                            id="kpr-rate"
+                            type="number"
+                            min={1}
+                            max={20}
+                            step={0.25}
+                            value={interestRate}
+                            onChange={(e) =>
+                              setInterestRate(
+                                Math.max(1, Number(e.target.value) || 7.5)
+                              )
+                            }
+                            className="h-10 w-full rounded-full border border-white/25 bg-white/12 px-4 tabular-nums text-white focus:border-seafoam"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col justify-between gap-3 pt-2 sm:flex-row sm:items-center">
+                      <p className="text-xs leading-relaxed text-white/75">
+                        *Simulasi indikatif dan tidak mengikat. Suku bunga serta
+                        persetujuan mengikuti ketentuan bank rekanan.
+                      </p>
+                      {waKprUrl ? (
                         <a
                           href={waKprUrl}
                           target="_blank"
                           rel="noopener noreferrer"
+                          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-crimson px-5 text-xs font-bold uppercase tracking-wider text-white hover:bg-crimson-hover ask-press"
                         >
-                          Konsultasi KPR via WA
+                          <MessageCircle aria-hidden="true" className="h-3.5 w-3.5" />
+                          <span>Konsultasi KPR</span>
+                          <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
                         </a>
-                      </Button>
-                    ) : (
-                      <Button asChild variant="primary">
-                        <Link to="/kontak">Konsultasi KPR</Link>
-                      </Button>
-                    )}
+                      ) : null}
+                    </div>
                   </div>
-
-                  <p className="text-xs leading-relaxed text-petrol-muted">
-                    *Simulasi bersifat estimasi indikatif dan bukan penawaran
-                    mengikat. Suku bunga, biaya akad, dan persetujuan KPR
-                    sepenuhnya mengikuti ketentuan bank rekanan.
-                  </p>
-                </div>
-              ) : (
-                <>
-                  <p className="mt-2 text-sm text-petrol-muted">
-                    Tim Amanah Selaras Karya siap membantu menjelaskan ketentuan
-                    pembayaran sewa, legalitas perjanjian, atau pilihan properti
-                    dijual dengan skema KPR.
-                  </p>
-                  <div className="mt-4">
-                    {waKprUrl ? (
-                      <Button asChild variant="secondary">
-                        <a
-                          href={waKprUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          Konsultasi via WhatsApp
-                        </a>
-                      </Button>
-                    ) : (
-                      <Button asChild variant="secondary">
-                        <Link to="/kontak">Konsultasi dengan Agen</Link>
-                      </Button>
-                    )}
-                  </div>
-                </>
-              )}
-            </section>
+                ) : null}
+              </div>
+            </div>
           </div>
 
-          {/* Right 4 Cols: WhatsApp + Survey Form */}
-          <aside className="lg:col-span-4">
-            <div className="sticky top-24 space-y-4 rounded-lg border border-seafoam/50 bg-surface p-6">
-              <h2 className="font-serif text-xl font-medium text-petrol">
-                Hubungi Agen & Jadwalkan Survei
-              </h2>
-              <p className="text-xs leading-relaxed text-petrol-muted">
-                Tanyakan detail unit atau jadwalkan survei lokasi bersama tim
-                Amanah Selaras Karya.
-              </p>
+          {/* Right Sticky Reservation & Survey Form Column (5 cols) */}
+          <aside id="form-survei" className="lg:sticky lg:top-24 lg:col-span-5">
+            <div className="space-y-6 rounded-[28px] border border-[#EAE2DE] bg-surface p-6 shadow-xl shadow-ask-ink/8 sm:p-8">
+              {/* Desktop Price Header */}
+              <div className="hidden items-start justify-between gap-4 border-b border-[#EFE7E3] pb-5 lg:flex">
+                <div>
+                  <p className="font-editorial text-xl text-petrol">
+                    Harga {property.tujuan === "sewa" ? "Sewa" : "Penawaran"}
+                  </p>
+                  <p className="mt-1.5 font-display text-4xl font-bold leading-none tabular-nums text-crimson">
+                    {formatRupiah(property.harga)}
+                  </p>
+                </div>
+                <span className="shrink-0 rounded-full border border-[#E6DDD9] bg-canvas px-3 py-1 text-xs font-semibold text-ask-muted">
+                  {statusBadgeLabel}
+                </span>
+              </div>
 
-              {waUrl ? (
-                <Button asChild variant="primary" className="w-full">
-                  <a href={waUrl} target="_blank" rel="noopener noreferrer">
-                    <MessageCircle aria-hidden="true" className="h-4 w-4" />
-                    Hubungi Agen via WhatsApp
-                  </a>
-                </Button>
+              {showKprSim ? (
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("kpr")}
+                  className="flex w-full items-center justify-between gap-3 rounded-2xl border border-[#EFE7E3] bg-canvas px-4 py-3.5 text-left transition-colors hover:border-seafoam ask-press"
+                >
+                  <span className="text-xs text-ask-muted">
+                    Estimasi KPR (DP {dpPercent}%)
+                  </span>
+                  <span className="text-sm font-bold tabular-nums text-petrol-dark">
+                    {formatRupiah(estimatedMonthly)} / bln
+                  </span>
+                </button>
               ) : null}
 
-              <div className="border-t border-seafoam/40 pt-4">
-                <h3 className="text-sm font-semibold text-petrol">
+              {waUrl ? (
+                <a
+                  href={waUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-crimson text-xs font-bold uppercase tracking-wider text-white shadow-md hover:bg-crimson-hover ask-press"
+                >
+                  <MessageCircle aria-hidden="true" className="h-4 w-4" />
+                  <span>Jadwalkan Survei via WhatsApp</span>
+                </a>
+              ) : null}
+
+              {/* Survey Inquiry Form (Live WordPress Database) */}
+              <div className="border-t border-[#EFE7E3] pt-5">
+                <h2 className="font-display text-xl font-bold text-ask-ink">
                   Formulir Jadwal Survei
-                </h3>
+                </h2>
+                <p className="mt-1 text-xs text-ask-muted">
+                  Tinggalkan kontak Anda agar penasihat kami menghubungi untuk
+                  jadwal kunjungan lokasi.
+                </p>
 
                 {submitState.status === "success" ? (
                   <div
                     role="status"
-                    className="mt-3 rounded border border-seafoam bg-seafoam-soft p-4 text-sm text-petrol"
+                    className="mt-4 space-y-2 rounded-2xl border border-[#CFE4E2] bg-seafoam-soft p-4 text-sm text-ask-ink ask-page-enter"
                   >
-                    <p className="flex items-center gap-2 font-semibold">
+                    <p className="flex items-center gap-2 font-bold text-petrol-dark">
                       <CheckCircle2 aria-hidden="true" className="h-4 w-4" />
                       Permintaan Terkirim
                     </p>
-                    <p className="mt-1 text-xs text-petrol-muted">
+                    <p className="text-xs text-ask-muted">
                       {submitState.message}
                     </p>
                   </div>
@@ -784,7 +1208,7 @@ export default function PropertyDetailPage() {
                   <form
                     onSubmit={handleSubmit(onSubmit)}
                     noValidate
-                    className="mt-3 space-y-3"
+                    className="mt-4 space-y-3.5"
                   >
                     <input
                       type="text"
@@ -798,20 +1222,20 @@ export default function PropertyDetailPage() {
                     <div>
                       <label
                         htmlFor="survei-nama"
-                        className="mb-1 block text-xs font-semibold text-petrol-muted"
+                        className="mb-1.5 block text-xs font-semibold text-ask-ink"
                       >
                         Nama Lengkap *
                       </label>
                       <input
                         id="survei-nama"
                         type="text"
+                        placeholder="Nama Anda"
                         aria-invalid={Boolean(errors.nama)}
-                        aria-describedby={errors.nama ? "survei-nama-err" : undefined}
                         {...register("nama")}
-                        className="min-h-11 w-full rounded border border-seafoam/60 bg-canvas px-3 text-sm text-petrol"
+                        className="h-11 w-full rounded-full border border-[#E6DDD9] bg-canvas px-4 text-sm text-ask-ink focus:border-petrol"
                       />
                       {errors.nama ? (
-                        <p id="survei-nama-err" className="mt-1 text-xs text-crimson">
+                        <p className="mt-1 pl-2 text-xs text-crimson">
                           {errors.nama.message}
                         </p>
                       ) : null}
@@ -820,7 +1244,7 @@ export default function PropertyDetailPage() {
                     <div>
                       <label
                         htmlFor="survei-wa"
-                        className="mb-1 block text-xs font-semibold text-petrol-muted"
+                        className="mb-1.5 block text-xs font-semibold text-ask-ink"
                       >
                         Nomor WhatsApp *
                       </label>
@@ -829,12 +1253,11 @@ export default function PropertyDetailPage() {
                         type="tel"
                         placeholder="0812xxxxxxxx"
                         aria-invalid={Boolean(errors.whatsapp)}
-                        aria-describedby={errors.whatsapp ? "survei-wa-err" : undefined}
                         {...register("whatsapp")}
-                        className="min-h-11 w-full rounded border border-seafoam/60 bg-canvas px-3 text-sm text-petrol"
+                        className="h-11 w-full rounded-full border border-[#E6DDD9] bg-canvas px-4 text-sm tabular-nums text-ask-ink focus:border-petrol"
                       />
                       {errors.whatsapp ? (
-                        <p id="survei-wa-err" className="mt-1 text-xs text-crimson">
+                        <p className="mt-1 pl-2 text-xs text-crimson">
                           {errors.whatsapp.message}
                         </p>
                       ) : null}
@@ -843,19 +1266,20 @@ export default function PropertyDetailPage() {
                     <div>
                       <label
                         htmlFor="survei-catatan"
-                        className="mb-1 block text-xs font-semibold text-petrol-muted"
+                        className="mb-1.5 block text-xs font-semibold text-ask-ink"
                       >
                         Rencana Hari / Catatan (Opsional)
                       </label>
                       <textarea
                         id="survei-catatan"
-                        rows={3}
+                        rows={2}
+                        placeholder="Contoh: Ingin survei Sabtu pagi"
                         {...register("catatan")}
-                        className="w-full rounded border border-seafoam/60 bg-canvas p-3 text-sm text-petrol"
+                        className="w-full rounded-[18px] border border-[#E6DDD9] bg-canvas px-4 py-3 text-sm text-ask-ink focus:border-petrol"
                       />
                     </div>
 
-                    <label className="flex items-start gap-2 text-xs text-petrol-muted">
+                    <label className="flex items-start gap-2.5 text-xs leading-relaxed text-ask-muted">
                       <input
                         type="checkbox"
                         {...register("persetujuan")}
@@ -870,52 +1294,284 @@ export default function PropertyDetailPage() {
                     ) : null}
 
                     {submitState.status === "error" ? (
-                      <p role="alert" className="text-xs text-crimson">
+                      <p
+                        role="alert"
+                        className="rounded-xl border border-crimson/30 bg-[#FFF0EF] px-3.5 py-2.5 text-xs text-crimson"
+                      >
                         {submitState.message}
                       </p>
                     ) : null}
 
-                    <Button
+                    <button
                       type="submit"
-                      variant={waUrl ? "secondary" : "primary"}
                       disabled={submitState.status === "submitting"}
-                      className="w-full"
+                      className="inline-flex h-12 w-full items-center justify-center rounded-full bg-ask-ink text-xs font-bold uppercase tracking-wider text-white hover:bg-petrol-dark disabled:opacity-60 ask-press"
                     >
                       {submitState.status === "submitting"
                         ? "Mengirim..."
-                        : "Jadwalkan Survei Lokasi"}
-                    </Button>
+                        : "Kirim Permintaan Survei"}
+                    </button>
                   </form>
                 )}
               </div>
             </div>
           </aside>
         </div>
+      </section>
 
-        {/* Properti Lainnya */}
-        {related.length > 0 ? (
-          <section className="mt-14 border-t border-seafoam/40 pt-10">
-            <div className="mb-6 flex items-end justify-between gap-4">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-widest text-crimson">
-                  Pilihan Lainnya
-                </p>
-                <h2 className="mt-1 font-serif text-2xl font-medium text-petrol">
-                  Properti Lain yang Mungkin Sesuai
-                </h2>
-              </div>
-              <Button asChild variant="outline" size="sm">
-                <Link to="/katalog">Lihat Katalog</Link>
-              </Button>
+      {/* 3. Related Listings */}
+      {related.length > 0 ? (
+        <section className="mx-auto max-w-7xl border-t border-[#E6DDD9] px-4 pb-14 pt-10 sm:px-6 lg:px-8 lg:pb-20">
+          <div className="mb-7 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+            <div>
+              <p className="mb-0.5 font-editorial text-3xl text-petrol">
+                Pilihan Serupa
+              </p>
+              <h2 className="font-display text-2xl font-bold text-ask-ink sm:text-3xl">
+                Properti Lain untuk Anda
+              </h2>
             </div>
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-              {related.map((item) => (
-                <PropertyCard key={item.id} property={item} />
-              ))}
-            </div>
-          </section>
-        ) : null}
+            <Link
+              to="/katalog"
+              className="inline-flex min-h-11 items-center gap-1.5 self-start text-xs font-bold uppercase tracking-wider text-petrol hover:text-crimson sm:self-auto"
+            >
+              <span>Semua Katalog</span>
+              <ArrowRight aria-hidden="true" className="h-4 w-4" />
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {related.map((item, idx) => (
+              <PropertyCard
+                key={item.id}
+                property={item}
+                saved={isSaved(item.slug)}
+                onToggleSave={toggleSave}
+                staggerIndex={idx}
+              />
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {/* 4. Mobile Sticky Bottom Price & Action Dock (< lg) */}
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-ask-border bg-canvas/96 px-4 py-3 shadow-[0_-8px_28px_-16px_rgba(24,41,47,0.28)] lg:hidden">
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-[10px] uppercase tracking-wider text-ask-muted">
+              {property.tujuan === "sewa" ? "Harga Sewa" : "Harga Penawaran"}
+            </p>
+            <p className="truncate font-display text-lg font-bold tabular-nums text-crimson">
+              {formatRupiah(property.harga)}
+            </p>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-2">
+            <a
+              href="#form-survei"
+              className="inline-flex h-11 items-center rounded-full bg-seafoam-soft px-4 text-xs font-semibold text-petrol-dark ask-press"
+            >
+              Form Survei
+            </a>
+            {waUrl ? (
+              <a
+                href={waUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full bg-crimson px-5 text-xs font-bold uppercase tracking-wider text-white shadow-sm hover:bg-crimson-hover ask-press"
+              >
+                <MessageCircle aria-hidden="true" className="h-3.5 w-3.5" />
+                <span>Survei WA</span>
+              </a>
+            ) : null}
+          </div>
+        </div>
       </div>
+
+      {/* 5. All-Photos Editorial Grid Sheet (Radix Dialog) */}
+      <Dialog.Root open={galleryGridOpen} onOpenChange={setGalleryGridOpen}>
+        <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 z-50 bg-ask-ink/50 ask-sheet-backdrop" />
+          <Dialog.Content className="fixed inset-0 z-50 overflow-y-auto bg-canvas focus:outline-none ask-sheet-panel">
+            <Dialog.Title className="sr-only">
+              Semua foto {property.title}
+            </Dialog.Title>
+            <Dialog.Description className="sr-only">
+              Galeri foto lengkap unit {property.title}
+            </Dialog.Description>
+            <div className="sticky top-0 z-20 flex h-16 items-center justify-between gap-4 border-b border-[#E6DDD9] bg-canvas/95 px-4 sm:px-8">
+              <Dialog.Close asChild>
+                <button
+                  type="button"
+                  className="inline-flex min-h-11 items-center gap-2 text-xs font-semibold text-ask-ink hover:text-crimson ask-press"
+                >
+                  <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+                  <span>Kembali</span>
+                </button>
+              </Dialog.Close>
+              <p className="truncate text-xs font-bold tabular-nums text-ask-ink sm:text-sm">
+                Galeri Foto ({imageCount})
+              </p>
+              <Dialog.Close asChild>
+                <button
+                  type="button"
+                  aria-label="Tutup galeri foto"
+                  className="flex h-10 w-10 items-center justify-center rounded-full bg-ask-ink text-white ask-arrow-btn"
+                >
+                  <X aria-hidden="true" className="h-4 w-4" />
+                </button>
+              </Dialog.Close>
+            </div>
+
+            <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+                {gallery.map((img, i) => {
+                  const isWide = i % 3 === 0;
+                  return (
+                    <button
+                      key={`grid-img-${img.url}-${i}`}
+                      type="button"
+                      onClick={() => openLightbox(i)}
+                      className={`group relative overflow-hidden rounded-[22px] bg-ask-ink ${
+                        isWide
+                          ? "aspect-[16/10] sm:col-span-2"
+                          : "aspect-[4/3]"
+                      }`}
+                    >
+                      <img
+                        src={img.url}
+                        alt={img.alt || `${property.title} - foto ${i + 1}`}
+                        width={img.width || 1200}
+                        height={img.height || 800}
+                        loading="lazy"
+                        referrerPolicy="no-referrer"
+                        className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                      />
+                      <span className="absolute bottom-3 left-3 rounded-full bg-ask-ink/70 px-2.5 py-1 text-[11px] font-semibold tabular-nums text-white">
+                        {i + 1} / {imageCount}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
+
+      {/* 6. Fullscreen Lightbox Viewer (Radix Dialog) */}
+      <Dialog.Root open={lightboxOpen} onOpenChange={setLightboxOpen}>
+        <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 z-50 bg-ask-ink/95 ask-sheet-backdrop" />
+          <Dialog.Content className="fixed inset-0 z-50 flex flex-col justify-between p-4 focus:outline-none sm:p-6">
+            <Dialog.Title className="sr-only">
+              Pratinjau foto penuh {property.title}
+            </Dialog.Title>
+            <Dialog.Description className="sr-only">
+              Gunakan tombol panah kiri atau kanan untuk melihat foto lainnya
+            </Dialog.Description>
+
+            <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 text-white">
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold">{property.title}</p>
+                <p className="text-xs tabular-nums text-white/70">
+                  Foto {activePhoto + 1} dari {imageCount}
+                </p>
+              </div>
+              <div className="flex shrink-0 items-center gap-2">
+                {imageCount > 1 ? (
+                  <button
+                    type="button"
+                    onClick={openAllPhotos}
+                    className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-white/15 px-3.5 text-xs font-semibold text-white hover:bg-white/25 ask-press"
+                  >
+                    <LayoutGrid aria-hidden="true" className="h-3.5 w-3.5" />
+                    <span className="hidden sm:inline">Semua Foto</span>
+                  </button>
+                ) : null}
+                <Dialog.Close asChild>
+                  <button
+                    type="button"
+                    aria-label="Tutup tampilan penuh"
+                    className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white hover:bg-crimson ask-arrow-btn"
+                  >
+                    <X aria-hidden="true" className="h-4 w-4" />
+                  </button>
+                </Dialog.Close>
+              </div>
+            </div>
+
+            <div className="relative mx-auto my-4 flex w-full max-w-6xl flex-1 items-center justify-center">
+              {currentImg ? (
+                <div
+                  key={`lb-${activePhoto}`}
+                  className={`relative aspect-[4/3] max-h-[70vh] w-full overflow-hidden rounded-[20px] shadow-2xl sm:aspect-[16/10] sm:rounded-[26px] ${
+                    slideDir === 1 ? "ask-slide-next" : "ask-slide-prev"
+                  }`}
+                >
+                  <img
+                    src={currentImg.url}
+                    alt={currentImg.alt || `${property.title} - foto ${activePhoto + 1}`}
+                    referrerPolicy="no-referrer"
+                    className="h-full w-full object-contain bg-ask-ink"
+                  />
+                </div>
+              ) : null}
+
+              {imageCount > 1 ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => stepImage(-1)}
+                    aria-label="Foto sebelumnya"
+                    className="absolute left-2 flex h-11 w-11 items-center justify-center rounded-full bg-surface text-ask-ink shadow-lg hover:bg-petrol-dark hover:text-white sm:left-4 sm:h-12 sm:w-12 ask-arrow-btn"
+                  >
+                    <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => stepImage(1)}
+                    aria-label="Foto berikutnya"
+                    className="absolute right-2 flex h-11 w-11 items-center justify-center rounded-full bg-surface text-ask-ink shadow-lg hover:bg-petrol-dark hover:text-white sm:right-4 sm:h-12 sm:w-12 ask-arrow-btn"
+                  >
+                    <ArrowRight aria-hidden="true" className="h-4 w-4" />
+                  </button>
+                </>
+              ) : null}
+            </div>
+
+            {imageCount > 1 ? (
+              <div className="no-scrollbar flex items-center justify-center gap-2 overflow-x-auto pb-1">
+                {gallery.map((img, i) => (
+                  <button
+                    key={`lb-th-${img.url}-${i}`}
+                    type="button"
+                    onClick={() => {
+                      setSlideDir(i > activePhoto ? 1 : -1);
+                      setActivePhoto(i);
+                    }}
+                    aria-label={`Tampilkan foto ${i + 1}`}
+                    className={`aspect-[4/3] w-14 shrink-0 overflow-hidden rounded-xl border-2 transition-all sm:w-20 ${
+                      i === activePhoto
+                        ? "scale-105 border-crimson opacity-100"
+                        : "border-transparent opacity-55 hover:opacity-90"
+                    }`}
+                  >
+                    <img
+                      src={img.url}
+                      alt=""
+                      width={120}
+                      height={90}
+                      loading="lazy"
+                      referrerPolicy="no-referrer"
+                      className="h-full w-full object-cover"
+                    />
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
     </div>
   );
 }

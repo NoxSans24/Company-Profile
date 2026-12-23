@@ -309,7 +309,7 @@ function ask_save_property_from_json(int $post_id, array $p): void {
     update_post_meta($post_id, '_ask_garasi', sanitize_text_field((string) ($p['garasi'] ?? '')));
     update_post_meta($post_id, '_ask_kondisi', sanitize_textarea_field((string) ($p['kondisi'] ?? '')));
     update_post_meta($post_id, '_ask_legalitas_terverifikasi', sanitize_text_field((string) ($p['legalitasTerverifikasi'] ?? '')));
-    update_post_meta($post_id, '_ask_peta_embed_url', esc_url_raw((string) ($p['petaEmbedUrl'] ?? '')));
+    update_post_meta($post_id, '_ask_peta_embed_url', ask_sanitize_maps_embed_url((string) ($p['petaEmbedUrl'] ?? '')));
     update_post_meta($post_id, '_ask_unggulan', !empty($p['unggulan']));
     if (array_key_exists('enableKpr', $p)) {
         update_post_meta($post_id, '_ask_enable_kpr', !empty($p['enableKpr']) ? '1' : '0');
@@ -373,6 +373,7 @@ function ask_admin_create_property(WP_REST_Request $request): WP_REST_Response {
     }
 
     ask_save_property_from_json($post_id, $p);
+    ask_invalidate_property_facets_cache();
     return new WP_REST_Response(ask_format_property(get_post($post_id)), 201);
 }
 
@@ -397,6 +398,7 @@ function ask_admin_update_property(WP_REST_Request $request): WP_REST_Response {
     }
 
     ask_save_property_from_json($post_id, $p);
+    ask_invalidate_property_facets_cache();
     return new WP_REST_Response(ask_format_property(get_post($post_id)), 200);
 }
 
@@ -407,6 +409,7 @@ function ask_admin_delete_property(WP_REST_Request $request): WP_REST_Response {
         return new WP_REST_Response(['error' => 'Properti tidak ditemukan.'], 404);
     }
     wp_trash_post($post_id);
+    ask_invalidate_property_facets_cache();
     return new WP_REST_Response(['ok' => true, 'id' => $post_id], 200);
 }
 
@@ -477,11 +480,11 @@ function ask_get_site_content(): array {
         'heroSubtitle' => (string) ($saved['heroSubtitle'] ?? 'Layanan jual, beli, sewa, dan perantara rumah tinggal, tanah kavling, ruko, apartemen, hingga properti komersial untuk keluarga maupun pelaku usaha.'),
         'heroCtaPrimary' => (string) ($saved['heroCtaPrimary'] ?? 'Cari Properti'),
         'heroCtaSecondary' => (string) ($saved['heroCtaSecondary'] ?? 'Titip Jual / Sewa Properti'),
-        'heroImageUrl' => (string) ($saved['heroImageUrl'] ?? '/images/hero-villa.jpg'),
+        'heroImageUrl' => (string) ($saved['heroImageUrl'] ?? '/images/ask-hero.jpg'),
         'featuredPropertyId' => (string) ($saved['featuredPropertyId'] ?? ''),
         'aboutIntro' => (string) ($saved['aboutIntro'] ?? 'Amanah Selaras Karya adalah perusahaan jasa jual, beli, sewa, dan perantara (broker) properti untuk klien individu maupun pelaku usaha.'),
         'vision' => (string) ($saved['vision'] ?? 'Menjadi mitra perantara properti yang dipercaya melalui proses transaksi yang amanah, transparan, dan terstruktur.'),
-        'aboutImageUrl' => (string) ($saved['aboutImageUrl'] ?? '/images/about-interior.jpg'),
+        'aboutImageUrl' => (string) ($saved['aboutImageUrl'] ?? '/images/ask-house-cluster.jpg'),
         'testimonials' => $testimonials,
         'footerDescription' => (string) ($saved['footerDescription'] ?? 'Jasa jual, beli, sewa, dan perantara properti dengan informasi transparan serta pendampingan transaksi dan legalitas.'),
         'copyrightText' => (string) ($saved['copyrightText'] ?? 'Amanah Selaras Karya. Hak Cipta Dilindungi.'),
@@ -534,11 +537,11 @@ function ask_admin_update_content(WP_REST_Request $request): WP_REST_Response {
         'heroSubtitle' => sanitize_textarea_field((string) ($p['heroSubtitle'] ?? '')),
         'heroCtaPrimary' => sanitize_text_field((string) ($p['heroCtaPrimary'] ?? 'Cari Properti')),
         'heroCtaSecondary' => sanitize_text_field((string) ($p['heroCtaSecondary'] ?? 'Titip Jual / Sewa Properti')),
-        'heroImageUrl' => $sanitize_media_path((string) ($p['heroImageUrl'] ?? ''), '/images/hero-villa.jpg'),
+        'heroImageUrl' => $sanitize_media_path((string) ($p['heroImageUrl'] ?? ''), '/images/ask-hero.jpg'),
         'featuredPropertyId' => sanitize_text_field((string) ($p['featuredPropertyId'] ?? '')),
         'aboutIntro' => sanitize_textarea_field((string) ($p['aboutIntro'] ?? '')),
         'vision' => sanitize_textarea_field((string) ($p['vision'] ?? '')),
-        'aboutImageUrl' => $sanitize_media_path((string) ($p['aboutImageUrl'] ?? ''), '/images/about-interior.jpg'),
+        'aboutImageUrl' => $sanitize_media_path((string) ($p['aboutImageUrl'] ?? ''), '/images/ask-house-cluster.jpg'),
         'testimonials' => $testimonials,
         'footerDescription' => sanitize_textarea_field((string) ($p['footerDescription'] ?? '')),
         'copyrightText' => sanitize_text_field((string) ($p['copyrightText'] ?? '')),
@@ -646,6 +649,7 @@ function ask_admin_delete_faq(WP_REST_Request $request): WP_REST_Response {
         return new WP_REST_Response(['error' => 'FAQ tidak ditemukan.'], 404);
     }
     wp_trash_post($post_id);
+    ask_invalidate_property_facets_cache();
     return new WP_REST_Response(['ok' => true, 'id' => $post_id], 200);
 }
 
@@ -726,5 +730,6 @@ function ask_admin_delete_article(WP_REST_Request $request): WP_REST_Response {
         return new WP_REST_Response(['error' => 'Artikel tidak ditemukan.'], 404);
     }
     wp_trash_post($post_id);
+    ask_invalidate_property_facets_cache();
     return new WP_REST_Response(['ok' => true, 'id' => $post_id], 200);
 }

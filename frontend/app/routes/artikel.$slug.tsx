@@ -1,9 +1,8 @@
 import { Link, useLoaderData, useOutletContext } from "react-router";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, MessageCircle } from "lucide-react";
 import type { Route } from "./+types/artikel.$slug";
 import { fetchArticleBySlug, type BusinessSettings } from "~/lib/wp-api";
 import { buildWhatsAppUrl, sanitizeRichHtml } from "~/lib/utils";
-import { Button } from "~/components/ui/button";
 import { ErrorState } from "~/components/ui-states";
 
 export function meta({ data }: Route.MetaArgs) {
@@ -12,9 +11,8 @@ export function meta({ data }: Route.MetaArgs) {
     ? `${art.title} | Amanah Selaras Karya`
     : "Artikel | Amanah Selaras Karya";
   const desc =
-    art?.excerpt ||
-    "Artikel dan panduan properti dari Amanah Selaras Karya.";
-  const image = art?.coverUrl || "/images/hero-villa.jpg";
+    art?.excerpt || "Artikel dan panduan properti dari Amanah Selaras Karya.";
+  const image = art?.coverUrl || "/images/ask-hero.jpg";
   return [
     { title },
     { name: "description", content: desc },
@@ -45,9 +43,13 @@ export default function ArtikelDetailPage() {
           message={result.error || "Artikel yang Anda cari belum tersedia."}
         />
         <div className="mt-6 text-center">
-          <Button asChild variant="outline">
-            <Link to="/artikel">Kembali ke Artikel</Link>
-          </Button>
+          <Link
+            to="/artikel"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-ask-border bg-surface px-6 text-xs font-semibold text-ask-ink hover:border-petrol ask-press"
+          >
+            <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+            <span>Kembali ke Artikel</span>
+          </Link>
         </div>
       </div>
     );
@@ -68,7 +70,7 @@ export default function ArtikelDetailPage() {
     ...(article.coverUrl ? { image: [article.coverUrl] } : {}),
     publisher: {
       "@type": "Organization",
-      name: "Amanah Selaras Karya",
+      name: "PT Amanah Selaras Karya",
     },
   };
 
@@ -83,7 +85,7 @@ export default function ArtikelDetailPage() {
   };
 
   return (
-    <article className="pb-16">
+    <article className="bg-canvas pb-16 pt-8 sm:pt-12">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
@@ -92,18 +94,21 @@ export default function ArtikelDetailPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
-      <section className="border-b border-seafoam/40 bg-canvas">
-        <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
+
+      <div className="mx-auto max-w-4xl space-y-8 px-4 sm:px-6 lg:px-8">
+        <div>
           <Link
             to="/artikel"
-            className="inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold text-petrol-muted hover:text-petrol"
+            className="group inline-flex min-h-11 items-center gap-2 text-xs font-semibold text-petrol hover:text-petrol-dark"
           >
-            <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" />
-            Kembali ke Daftar Artikel
+            <span className="flex h-9 w-9 items-center justify-center rounded-full border border-ask-border bg-surface group-hover:border-petrol-dark group-hover:bg-petrol-dark group-hover:text-white ask-arrow-btn">
+              <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+            </span>
+            <span>Kembali ke Daftar Artikel</span>
           </Link>
 
-          <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-petrol-muted">
-            <span className="rounded bg-petrol px-2.5 py-1 font-semibold text-white">
+          <div className="mt-5 flex flex-wrap items-center gap-3 text-xs text-ask-muted">
+            <span className="rounded-full bg-seafoam-soft px-3 py-1 font-semibold text-petrol-dark">
               {article.category}
             </span>
             <span>
@@ -115,20 +120,19 @@ export default function ArtikelDetailPage() {
             </span>
           </div>
 
-          <h1 className="mt-4 font-serif text-3xl font-medium leading-tight text-petrol sm:text-4xl">
+          <h1 className="mt-4 font-display text-3xl font-bold leading-tight text-ask-ink sm:text-4xl">
             {article.title}
           </h1>
         </div>
-      </section>
 
-      <div className="mx-auto max-w-4xl space-y-8 px-4 pt-8 sm:px-6 lg:px-8">
         {article.coverUrl ? (
-          <div className="aspect-[16/9] overflow-hidden rounded-lg border border-seafoam/50 bg-seafoam-soft">
+          <div className="aspect-[16/9] overflow-hidden rounded-[24px] border border-[#EAE2DE] bg-seafoam-soft shadow-sm">
             <img
               src={article.coverUrl}
               alt={article.title}
               width={960}
               height={540}
+              fetchPriority="high"
               referrerPolicy="no-referrer"
               className="h-full w-full object-cover"
             />
@@ -136,32 +140,42 @@ export default function ArtikelDetailPage() {
         ) : null}
 
         <div
-          className="prose max-w-none space-y-4 rounded-lg border border-seafoam/50 bg-surface p-6 text-sm leading-relaxed text-petrol-muted sm:p-8"
+          className="prose max-w-none space-y-4 rounded-[26px] border border-[#EAE2DE] bg-surface p-6 text-sm leading-[1.85] text-[#364D56] sm:p-10 sm:text-base"
           dangerouslySetInnerHTML={{
             __html: sanitizeRichHtml(article.content),
           }}
         />
 
-        <div className="flex flex-col justify-between gap-4 rounded-lg border border-seafoam/60 bg-seafoam-soft p-6 sm:flex-row sm:items-center">
+        <div className="flex flex-col justify-between gap-5 rounded-[28px] bg-petrol-dark p-7 text-white sm:flex-row sm:items-center sm:p-9">
           <div>
-            <h2 className="font-serif text-xl font-medium text-petrol">
-              Butuh pendampingan langsung?
+            <p className="font-editorial text-2xl text-seafoam">
+              Konsultasi Lanjutan
+            </p>
+            <h2 className="mt-0.5 font-display text-xl font-bold sm:text-2xl">
+              Masih memiliki pertanyaan terkait topik ini?
             </h2>
-            <p className="mt-1 text-sm text-petrol-muted">
-              Diskusikan kebutuhan pembelian, sewa, atau titip jual properti
-              Anda bersama tim kami.
+            <p className="mt-1.5 text-xs text-white/80 sm:text-sm">
+              Diskusikan kebutuhan pembelian, sewa, KPR, atau titip jual
+              properti bersama tim kami.
             </p>
           </div>
           {waUrl ? (
-            <Button asChild variant="primary">
-              <a href={waUrl} target="_blank" rel="noopener noreferrer">
-                Konsultasi via WhatsApp
-              </a>
-            </Button>
+            <a
+              href={waUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-crimson px-6 text-xs font-bold uppercase tracking-wider text-white hover:bg-crimson-hover ask-press"
+            >
+              <MessageCircle aria-hidden="true" className="h-4 w-4" />
+              <span>Tanya Tim Kami via WA</span>
+            </a>
           ) : (
-            <Button asChild variant="primary">
-              <Link to="/kontak">Hubungi Tim Kami</Link>
-            </Button>
+            <Link
+              to="/kontak"
+              className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-full bg-crimson px-6 text-xs font-bold uppercase tracking-wider text-white hover:bg-crimson-hover ask-press"
+            >
+              Hubungi Tim Kami
+            </Link>
           )}
         </div>
       </div>

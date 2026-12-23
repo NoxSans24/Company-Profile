@@ -4,36 +4,60 @@
   --color-canvas: #fff7f5;
   --color-surface: #ffffff;
   --color-petrol: #2b687b;
-  --color-petrol-dark: #1f4e5d;
-  --color-petrol-muted: #3f6875;
+  --color-petrol-dark: #1c4856;
+  --color-petrol-muted: #526770;
   --color-seafoam: #8cc7c3;
-  --color-seafoam-soft: #ebf5f4;
+  --color-seafoam-soft: #e8f4f3;
   --color-seafoam-light: #d8efee;
   --color-crimson: #db1b1a;
-  --color-crimson-hover: #b81514;
+  --color-crimson-hover: #b51413;
 
-  --font-serif: "Playfair Display", Georgia, Cambria, serif;
-  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --color-ask-ink: #18292f;
+  --color-ask-muted: #526770;
+  --color-ask-border: #e5ddd9;
+  --color-ask-surface-warm: #f3ebe7;
+
+  --font-serif: "Manrope", system-ui, -apple-system, sans-serif;
+  --font-display: "Manrope", system-ui, -apple-system, sans-serif;
+  --font-editorial: "Manrope", system-ui, -apple-system, sans-serif;
+  --font-sans: "Manrope", system-ui, -apple-system, sans-serif;
+
+  --ease-ask: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @layer base {
   html {
     background-color: var(--color-canvas);
-    color: var(--color-petrol);
+    color: var(--color-ask-ink);
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    text-rendering: optimizeLegibility;
+    font-variant-numeric: lining-nums;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   body {
     margin: 0;
     min-height: 100vh;
     background-color: var(--color-canvas);
-    color: var(--color-petrol);
-    -webkit-font-smoothing: antialiased;
+    color: var(--color-ask-ink);
   }
 
-  /* Keep Playfair Display property prices aligned in height */
-  .font-serif {
+  /* Headings, buttons, and navbar use Manrope (same sans family as body) */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  button,
+  header nav a {
+    font-family: var(--font-display);
+  }
+
+  .font-serif,
+  .font-display {
     font-variant-numeric: lining-nums tabular-nums;
   }
 
@@ -55,8 +79,14 @@
     cursor: not-allowed;
   }
 
+  select:not([multiple]) {
+    padding-top: 0.55rem;
+    padding-bottom: 0.55rem;
+    line-height: 1.35;
+  }
+
   :focus-visible {
-    outline: 2px solid var(--color-crimson);
+    outline: 2px solid var(--color-petrol);
     outline-offset: 2px;
   }
 
@@ -74,26 +104,260 @@
   }
 }
 
-/* Animasi Transisi Pindah Halaman */
+/* Unlayered so custom dropdown chevron & padding always override Tailwind v4 Preflight */
+select:not([multiple]) {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  padding-inline-end: 2.6rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%232B687B' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.95rem center;
+  background-size: 1rem 1rem;
+}
+
+select:not([multiple])::-ms-expand {
+  display: none;
+}
+
+select:not([multiple])::picker-icon {
+  display: none;
+}
+
+.font-editorial {
+  font-family: var(--font-display);
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+
+.tabular-nums {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+/* Motion Keyframes & Utilities (compositor-only, smooth settling) */
+
 @keyframes pageFadeSlideIn {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translate3d(0, 10px, 0);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
   }
 }
 
-.page-transition {
-  animation: pageFadeSlideIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  will-change: opacity, transform;
+@keyframes askCardEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
 }
 
-/* Menghormati pengaturan aksesibilitas jika user mematikan animasi */
-@media (prefers-reduced-motion: reduce) {
-  .page-transition {
-    animation: none;
+@keyframes askFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(1.015);
   }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes askPop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.26);
+  }
+  75% {
+    transform: scale(0.92);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes askSheetBackdrop {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes askSheetPanel {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -12px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes askMenuItemIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes askSlideNext {
+  from {
+    opacity: 0;
+    transform: translate3d(24px, 0, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes askSlidePrev {
+  from {
+    opacity: 0;
+    transform: translate3d(-24px, 0, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes askKenBurns {
+  from {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes askTextReveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.page-transition,
+.ask-page-enter {
+  animation: pageFadeSlideIn 280ms var(--ease-ask) backwards;
+}
+
+.ask-card-enter {
+  animation: askCardEnter 340ms var(--ease-ask) both;
+}
+
+.ask-fade-in {
+  animation: askFadeIn 260ms var(--ease-ask) both;
+}
+
+.ask-pop {
+  animation: askPop 280ms var(--ease-ask);
+}
+
+.ask-sheet-backdrop {
+  animation: askSheetBackdrop 240ms var(--ease-ask) both;
+}
+
+.ask-sheet-panel {
+  animation: askSheetPanel 320ms var(--ease-ask) both;
+}
+
+.ask-menu-item-in {
+  animation: askMenuItemIn 340ms var(--ease-ask) both;
+}
+
+.ask-slide-next {
+  animation: askSlideNext 380ms var(--ease-ask) both;
+}
+
+.ask-slide-prev {
+  animation: askSlidePrev 380ms var(--ease-ask) both;
+}
+
+.ask-image-reveal {
+  animation: askKenBurns 480ms var(--ease-ask) both;
+}
+
+.ask-text-reveal {
+  animation: askTextReveal 340ms var(--ease-ask) 50ms both;
+}
+
+.ask-arrow-btn {
+  transition:
+    transform 220ms var(--ease-ask),
+    background-color 200ms var(--ease-ask),
+    border-color 200ms var(--ease-ask),
+    color 200ms var(--ease-ask),
+    box-shadow 220ms var(--ease-ask);
+}
+
+.ask-arrow-btn:hover {
+  transform: scale(1.05);
+}
+
+.ask-arrow-btn:active {
+  transform: scale(0.93);
+}
+
+.ask-press {
+  transition-property: transform, background-color, border-color, color, box-shadow, opacity;
+  transition-duration: 160ms;
+  transition-timing-function: var(--ease-ask);
+}
+
+.ask-press:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.ask-accordion-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 280ms var(--ease-ask), opacity 220ms var(--ease-ask);
+  opacity: 0;
+}
+
+.ask-accordion-panel[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.ask-accordion-inner {
+  overflow: hidden;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }

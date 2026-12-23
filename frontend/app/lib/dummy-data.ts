@@ -35,21 +35,27 @@ export const DUMMY_PROPERTIES: PropertyItem[] = [
     unggulan: true,
     gallery: [
       {
-        url: "/images/property-1.jpg",
-        width: 512,
-        height: 382,
+        url: "/images/ask-house-cluster.jpg",
+        width: 1200,
+        height: 800,
         alt: "Foto contoh Cluster Harmoni Residence",
       },
       {
-        url: "/images/hero-villa.jpg",
-        width: 512,
-        height: 382,
+        url: "/images/ask-hero.jpg",
+        width: 1200,
+        height: 800,
         alt: "Tampak eksterior contoh properti",
       },
       {
-        url: "/images/about-interior.jpg",
-        width: 382,
-        height: 512,
+        url: "/images/ask-townhouse.jpg",
+        width: 1200,
+        height: 800,
+        alt: "Tampak courtyard contoh properti",
+      },
+      {
+        url: "/images/ask-apartment.jpg",
+        width: 1200,
+        height: 800,
         alt: "Detail interior contoh properti",
       },
     ],
@@ -81,9 +87,9 @@ export const DUMMY_PROPERTIES: PropertyItem[] = [
     unggulan: true,
     gallery: [
       {
-        url: "/images/property-2.jpg",
-        width: 512,
-        height: 382,
+        url: "/images/ask-ruko.jpg",
+        width: 1200,
+        height: 800,
         alt: "Foto contoh Ruko 3 Lantai Boulevard Utama",
       },
     ],
@@ -115,9 +121,9 @@ export const DUMMY_PROPERTIES: PropertyItem[] = [
     unggulan: true,
     gallery: [
       {
-        url: "/images/property-3.jpg",
-        width: 512,
-        height: 382,
+        url: "/images/ask-kavling.jpg",
+        width: 1200,
+        height: 800,
         alt: "Foto contoh Kavling Siap Bangun Cibubur",
       },
     ],
@@ -149,9 +155,9 @@ export const DUMMY_PROPERTIES: PropertyItem[] = [
     unggulan: true,
     gallery: [
       {
-        url: "/images/property-4.jpg",
-        width: 512,
-        height: 382,
+        url: "/images/ask-apartment.jpg",
+        width: 1200,
+        height: 800,
         alt: "Foto contoh Apartemen 2BR Kuningan",
       },
     ],
@@ -183,9 +189,9 @@ export const DUMMY_PROPERTIES: PropertyItem[] = [
     unggulan: true,
     gallery: [
       {
-        url: "/images/property-5.jpg",
-        width: 512,
-        height: 382,
+        url: "/images/ask-townhouse.jpg",
+        width: 1200,
+        height: 800,
         alt: "Foto contoh Rumah Keluarga Dago Bandung",
       },
     ],

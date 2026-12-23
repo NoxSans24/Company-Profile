@@ -10,31 +10,41 @@ import {
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
+  ArrowLeft,
+  ArrowRight,
+  Building2,
   CheckCircle2,
   Clock,
-  Eye,
+  KeyRound,
   Landmark,
+  MapPin,
+  MessageCircle,
   Search,
   ShieldCheck,
 } from "lucide-react";
-import { motion } from "motion/react";
 import type { Route } from "./+types/home";
 import {
+  fetchArticles,
   fetchProperties,
   submitInquiry,
   type BusinessSettings,
 } from "~/lib/wp-api";
 import { surveiSchema, type SurveiFormValues } from "~/lib/validation";
-import { buildWhatsAppUrl } from "~/lib/utils";
-import { Button } from "~/components/ui/button";
+import { buildWhatsAppUrl, propertyTypeLabel } from "~/lib/utils";
 import { useToast } from "~/components/ui/toast";
-import { Reveal } from "~/components/ui/reveal";
 import { PropertyCard } from "~/components/property-card";
+import { SlidingTabs } from "~/components/sliding-tabs";
+import { StackedApproachDeck } from "~/components/stacked-approach-deck";
+import { useSavedProperties } from "~/components/saved-properties";
 import {
   EmptyState,
   ErrorState,
   PropertyGridSkeleton,
 } from "~/components/ui-states";
+
+export const links: Route.LinksFunction = () => [
+  { rel: "preload", as: "image", href: "/images/ask-hero.jpg" },
+];
 
 export function meta() {
   const title = "Amanah Selaras Karya | Broker & Jasa Properti Terpercaya";
@@ -46,7 +56,7 @@ export function meta() {
     { property: "og:type", content: "website" },
     { property: "og:title", content: title },
     { property: "og:description", content: desc },
-    { property: "og:image", content: "/images/hero-villa.jpg" },
+    { property: "og:image", content: "/images/ask-hero.jpg" },
     { name: "twitter:card", content: "summary_large_image" },
     { name: "twitter:title", content: title },
     { name: "twitter:description", content: desc },
@@ -54,68 +64,120 @@ export function meta() {
 }
 
 export async function loader() {
-  const result = await fetchProperties({ per_page: "6", sort: "terbaru" });
-  return { result };
+  const [result, articlesRes] = await Promise.all([
+    fetchProperties({ per_page: "9", sort: "terbaru" }),
+    fetchArticles(),
+  ]);
+  return { result, articles: articlesRes.items.slice(0, 3) };
 }
 
-const HIGHLIGHTS = [
+type HomeTab = "semua" | "jual" | "sewa" | "komersial";
+
+const APPROACH_CARDS = [
   {
-    icon: ShieldCheck,
-    title: "Pendampingan Legalitas",
-    desc: "Bantuan koordinasi pengurusan SHM, AJB, dan balik nama sesuai ketentuan yang berlaku.",
-    featured: true,
+    id: "approach-1",
+    tag: "01 · Kurasi Unit",
+    title: "Opsi Fleksibel & Terkurasi",
+    description:
+      "Pilihan hunian primary, secondary, ruko, dan kavling yang disaring sesuai kebutuhan serta anggaran Anda.",
+    image: "/images/ask-house-cluster.jpg",
+    to: "/katalog",
   },
   {
-    icon: Landmark,
-    title: "Bantuan Proses KPR",
-    desc: "Pendampingan konsultasi dan pemberkasan KPR sesuai syarat bank rekanan.",
-    featured: false,
+    id: "approach-2",
+    tag: "02 · Transparansi",
+    title: "Transaksi Amanah & Transparan",
+    description:
+      "Rincian kondisi fisik bangunan, ketentuan biaya, dan status sertifikat SHM/HGB disampaikan jujur sejak survei pertama.",
+    image: "/images/ask-townhouse.jpg",
+    to: "/tentang-kami",
   },
   {
-    icon: Eye,
-    title: "Informasi Transparan",
-    desc: "Kondisi fisik properti dan ketentuan biaya disampaikan secara jujur sejak awal.",
-    featured: false,
+    id: "approach-3",
+    tag: "03 · Legalitas & KPR",
+    title: "Pendampingan Penuh hingga Akad",
+    description:
+      "Koordinasi pengecekan dokumen bersama notaris PPAT rekanan untuk SHM, AJB, balik nama, hingga proses KPR.",
+    image: "/images/ask-apartment.jpg",
+    to: "/kontak",
   },
   {
-    icon: Clock,
-    title: "Respons Cepat Survei",
-    desc: "Penjadwalan survei lokasi dan fasilitasi negosiasi langsung dengan pemilik.",
-    featured: false,
+    id: "approach-4",
+    tag: "04 · Survei Privat",
+    title: "Jadwal Survei Fleksibel & Gratis",
+    description:
+      "Kunjungan langsung ke lokasi properti bersama penasihat kami untuk menilai kondisi bangunan, akses, dan lingkungan tanpa biaya.",
+    image: "/images/ask-hero.jpg",
+    to: "/kontak",
   },
+  {
+    id: "approach-5",
+    tag: "05 · Titip Jual & Komersial",
+    title: "Pemasaran Aset & Properti Usaha",
+    description:
+      "Bantu pemilik memasarkan hunian, ruko, atau kavling lebih terarah dengan verifikasi unit dan seleksi calon pembeli serius.",
+    image: "/images/ask-ruko.jpg",
+    to: "/titip-jual",
+  },
+];
+
+const SERVICE_ROWS = [
+  {
+    number: "01",
+    title: "Hunian Primary & Secondary",
+    description:
+      "Pilihan rumah tinggal keluarga, cluster baru, dan hunian siap huni di kawasan berkembang dengan legalitas yang jelas.",
+    cta: "Jelajahi Hunian",
+    to: "/katalog?tipe=rumah_primary",
+    image: "/images/ask-house-cluster.jpg",
+  },
+  {
+    number: "02",
+    title: "Properti Komersial & Sewa",
+    description:
+      "Ruko boulevard, apartemen pusat kota, dan tanah kavling strategis untuk kebutuhan bisnis (B2B) maupun investasi sewa.",
+    cta: "Lihat Komersial",
+    to: "/katalog?tipe=ruko",
+    image: "/images/ask-ruko.jpg",
+  },
+  {
+    number: "03",
+    title: "Pendampingan Legalitas & KPR",
+    description:
+      "Bantuan koordinasi pengecekan SHM/HGB, penyusunan AJB, balik nama sertifikat, serta panduan pemberkasan KPR bank rekanan.",
+    cta: "Konsultasi Sekarang",
+    to: "/kontak",
+    image: "/images/ask-kavling.jpg",
+  },
+  {
+    number: "04",
+    title: "Titip Jual & Pemasaran Aset",
+    description:
+      "Bantu pemilik properti menjual atau menyewakan aset lebih terarah dengan penyajian rapi dan seleksi calon pembeli serius.",
+    cta: "Titip Jual Properti",
+    to: "/titip-jual",
+    image: "/images/ask-townhouse.jpg",
+  },
+];
+
+const STORY_BACKDROPS = [
+  "/images/ask-apartment.jpg",
+  "/images/ask-ruko.jpg",
+  "/images/ask-townhouse.jpg",
 ];
 
 export default function HomePage() {
   const { toast } = useToast();
-  const { result } = useLoaderData<typeof loader>();
+  const { result, articles } = useLoaderData<typeof loader>();
   const { settings } = useOutletContext<{ settings: BusinessSettings }>();
   const navigation = useNavigation();
   const revalidator = useRevalidator();
+  const { isSaved, toggleSave } = useSavedProperties();
 
-  const isLoading =
-    navigation.state === "loading" || revalidator.state === "loading";
-  const waUrl = buildWhatsAppUrl(
-    settings.whatsappNumber,
-    settings.whatsappDefaultMessage
-  );
-  const heroEyebrow =
-    settings.siteContent?.heroEyebrow?.trim() ||
-    "Amanah Selaras Karya • Broker Properti";
-  const heroHeadline =
-    settings.siteContent?.heroHeadline?.trim() ||
-    "Temukan properti tepat dengan transaksi amanah";
-  const heroSubtitle =
-    settings.siteContent?.heroSubtitle?.trim() ||
-    "Layanan jual, beli, sewa, dan perantara rumah tinggal, tanah kavling, ruko, apartemen, hingga properti komersial untuk keluarga maupun pelaku usaha.";
-  const heroCtaPrimary =
-    settings.siteContent?.heroCtaPrimary?.trim() || "Cari Properti";
-  const heroCtaSecondary =
-    settings.siteContent?.heroCtaSecondary?.trim() ||
-    "Titip Jual / Sewa Properti";
-  const heroImageUrl =
-    settings.siteContent?.heroImageUrl?.trim() || "/images/hero-villa.jpg";
-  const testimonials = settings.siteContent?.testimonials ?? [];
-
+  const [activeTab, setActiveTab] = useState<HomeTab>("semua");
+  const [activeServiceIdx, setActiveServiceIdx] = useState(0);
+  const [storyIdx, setStoryIdx] = useState(0);
+  const [storyDir, setStoryDir] = useState<1 | -1>(1);
   const [visitState, setVisitState] = useState<{
     status: "idle" | "submitting" | "success" | "error";
     message?: string;
@@ -131,6 +193,78 @@ export default function HomePage() {
     defaultValues: { nama: "", whatsapp: "", catatan: "", website: "" },
   });
 
+  const isLoading =
+    navigation.state === "loading" || revalidator.state === "loading";
+  const waUrl = buildWhatsAppUrl(
+    settings.whatsappNumber,
+    settings.whatsappDefaultMessage
+  );
+
+  const customHeadline = settings.siteContent?.heroHeadline?.trim();
+  const heroSubtitle =
+    settings.siteContent?.heroSubtitle?.trim() ||
+    "Jual, beli, sewa, dan perantara properti terkurasi dengan pendampingan SHM, AJB, balik nama, hingga KPR secara amanah dan transparan.";
+  const heroImageUrl =
+    settings.siteContent?.heroImageUrl?.trim() || "/images/ask-hero.jpg";
+  const testimonials = settings.siteContent?.testimonials ?? [];
+  const availableLocations = result.data?.availableFilters.locations ?? [];
+  const availableTypes =
+    result.data?.availableFilters.types &&
+    result.data.availableFilters.types.length > 0
+      ? result.data.availableFilters.types
+      : [
+          "rumah_primary",
+          "rumah_secondary",
+          "tanah_kavling",
+          "ruko",
+          "apartemen",
+          "komersial",
+        ];
+
+  const activeListingCount =
+    result.data && !result.data.isDummy ? result.data.total : null;
+
+  const featuredId = settings.siteContent?.featuredPropertyId?.trim() || "";
+  const sortedHomeItems = result.data?.items
+    ? [...result.data.items].sort((a, b) => {
+        if (featuredId) {
+          if (String(a.id) === featuredId) return -1;
+          if (String(b.id) === featuredId) return 1;
+        }
+        if (a.unggulan !== b.unggulan) return a.unggulan ? -1 : 1;
+        return 0;
+      })
+    : [];
+
+  const displayedListings = sortedHomeItems
+    .filter((item) => {
+      if (activeTab === "jual") return item.tujuan === "jual";
+      if (activeTab === "sewa") return item.tujuan === "sewa";
+      if (activeTab === "komersial") {
+        return (
+          item.tipe === "ruko" ||
+          item.tipe === "tanah_kavling" ||
+          item.tipe === "komersial"
+        );
+      }
+      return true;
+    })
+    .slice(0, 6);
+
+  const cycleStory = (dir: -1 | 1) => {
+    if (testimonials.length === 0) return;
+    setStoryDir(dir);
+    setStoryIdx(
+      (prev) => (prev + dir + testimonials.length) % testimonials.length
+    );
+  };
+
+  const selectStory = (idx: number) => {
+    if (idx === storyIdx) return;
+    setStoryDir(idx > storyIdx ? 1 : -1);
+    setStoryIdx(idx);
+  };
+
   const onVisitSubmit = async (values: SurveiFormValues) => {
     setVisitState({ status: "submitting" });
     const res = await submitInquiry({
@@ -145,10 +279,7 @@ export default function HomePage() {
       const msg =
         res.error ||
         "Permintaan belum dapat dikirim. Silakan coba lagi atau hubungi via WhatsApp.";
-      setVisitState({
-        status: "error",
-        message: msg,
-      });
+      setVisitState({ status: "error", message: msg });
       toast(msg, "error");
       return;
     }
@@ -157,483 +288,930 @@ export default function HomePage() {
     reset();
   };
 
-  const activeListingCount =
-    result.data && !result.data.isDummy ? result.data.total : null;
-
-  // Prioritize featuredPropertyId from Admin Content settings, then unggulan items.
-  const featuredId = settings.siteContent?.featuredPropertyId?.trim() || "";
-  const sortedHomeItems = result.data?.items
-    ? [...result.data.items].sort((a, b) => {
-        if (featuredId) {
-          if (String(a.id) === featuredId) return -1;
-          if (String(b.id) === featuredId) return 1;
-        }
-        if (a.unggulan !== b.unggulan) return a.unggulan ? -1 : 1;
-        return 0;
-      })
-    : [];
-
   const orgJsonLd = {
     "@context": "https://schema.org",
     "@type": "RealEstateAgent",
-    name: "Amanah Selaras Karya",
+    name: "PT Amanah Selaras Karya",
     description: heroSubtitle,
     ...(settings.email ? { email: settings.email } : {}),
-    ...(settings.whatsappNumber ? { telephone: `+${settings.whatsappNumber}` } : {}),
+    ...(settings.whatsappNumber
+      ? { telephone: `+${settings.whatsappNumber}` }
+      : {}),
     ...(settings.address ? { address: settings.address } : {}),
     ...(settings.officeHours ? { openingHours: settings.officeHours } : {}),
   };
 
+  const activeStory = testimonials[storyIdx] ?? testimonials[0];
+  const activeBackdrop = STORY_BACKDROPS[storyIdx % STORY_BACKDROPS.length];
+
   return (
-    <div className="pb-16">
+    <div className="overflow-x-clip bg-canvas">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }}
       />
-      {/* Hero Section */}
-      <section className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 lg:px-8">
-        <div className="relative overflow-hidden rounded-xl bg-petrol px-6 py-12 text-canvas sm:px-10 lg:px-14 lg:py-20">
-          <img
-            src={heroImageUrl}
-            alt="Ilustrasi hunian properti Amanah Selaras Karya"
-            width={512}
-            height={382}
-            fetchPriority="high"
-            referrerPolicy="no-referrer"
-            className="absolute inset-0 h-full w-full object-cover"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-r from-[#132E38]/90 via-[#132E38]/65 to-[#132E38]/20"
-          />
-          <div className="relative z-10 max-w-2xl">
-            <div className="flex items-center gap-3">
-              <span
-                aria-hidden="true"
-                className="h-0.5 w-6 bg-crimson"
-              />
-              <p className="text-xs font-semibold uppercase tracking-widest text-seafoam-light">
-                {heroEyebrow}
-              </p>
-            </div>
 
-            <motion.h1
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.25 }}
-              className="mt-4 font-serif text-3xl font-medium leading-tight text-white sm:text-4xl lg:text-5xl"
-            >
-              {heroHeadline}
-            </motion.h1>
-
-            <p className="mt-4 text-sm leading-relaxed text-seafoam-light sm:text-base">
-              {heroSubtitle}
-            </p>
-
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Button asChild variant="primary" size="lg">
-                <Link to="/katalog">{heroCtaPrimary}</Link>
-              </Button>
-              <Button
-                asChild
-                variant="outline"
-                size="lg"
-                className="border-white/70 bg-surface text-petrol hover:bg-seafoam-soft"
-              >
-                <Link to="/titip-jual">{heroCtaSecondary}</Link>
-              </Button>
-            </div>
-          </div>
-        </div>
-
-        {/* Quick Search Bar */}
-        <Form
-          action="/katalog"
-          method="get"
-          aria-label="Pencarian cepat properti"
-          className="relative z-10 mx-auto -mt-8 max-w-5xl rounded-lg border border-seafoam/60 bg-surface p-4 shadow-md sm:p-6"
-        >
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:items-end">
-            <div>
-              <label
-                htmlFor="home-lokasi"
-                className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-petrol-muted"
-              >
-                Lokasi
-              </label>
-              <input
-                id="home-lokasi"
-                name="lokasi"
-                type="text"
-                placeholder="Kota atau kawasan"
-                className="min-h-11 w-full rounded border border-seafoam/60 bg-canvas px-3.5 text-sm text-petrol placeholder:text-petrol-muted/80"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="home-tipe"
-                className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-petrol-muted"
-              >
-                Tipe Properti
-              </label>
-              <select
-                id="home-tipe"
-                name="tipe"
-                defaultValue=""
-                className="min-h-11 w-full rounded border border-seafoam/60 bg-canvas px-3 text-sm text-petrol"
-              >
-                <option value="">Semua tipe</option>
-                <option value="rumah_primary">Rumah Primary</option>
-                <option value="rumah_secondary">Rumah Secondary</option>
-                <option value="tanah_kavling">Tanah Kavling</option>
-                <option value="ruko">Ruko</option>
-                <option value="apartemen">Apartemen</option>
-                <option value="komersial">Properti Komersial</option>
-              </select>
-            </div>
-
-            <div>
-              <label
-                htmlFor="home-harga"
-                className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-petrol-muted"
-              >
-                Harga Maksimal
-              </label>
-              <select
-                id="home-harga"
-                name="max_harga"
-                defaultValue=""
-                className="min-h-11 w-full rounded border border-seafoam/60 bg-canvas px-3 text-sm text-petrol"
-              >
-                <option value="">Semua rentang harga</option>
-                <option value="1000000000">Sampai Rp 1 M</option>
-                <option value="2500000000">Sampai Rp 2,5 M</option>
-                <option value="5000000000">Sampai Rp 5 M</option>
-                <option value="10000000000">Sampai Rp 10 M</option>
-              </select>
-            </div>
-
-            <Button type="submit" variant="secondary" className="w-full">
-              <Search aria-hidden="true" className="h-4 w-4" />
-              Cari Properti
-            </Button>
-          </div>
-        </Form>
-        {/* Ringkasan Kepercayaan (matching FigCraft Frame 01, honest data only) */}
-        <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div className="rounded-lg border border-seafoam/50 bg-surface p-5">
-            <p className="text-xs font-semibold uppercase tracking-wider text-petrol-muted">
-              Listing Aktif di Katalog
-            </p>
-            <p className="mt-1 font-serif text-2xl font-semibold text-petrol">
-              {activeListingCount !== null
-                ? `${activeListingCount} Properti`
-                : "Diperbarui Berkala"}
-            </p>
-            <p className="mt-1 text-xs text-petrol-muted">
-              Tersinkron langsung dari database WordPress CMS.
-            </p>
-          </div>
-          <div className="rounded-lg border border-seafoam/50 bg-surface p-5">
-            <p className="text-xs font-semibold uppercase tracking-wider text-petrol-muted">
-              Cakupan Properti
-            </p>
-            <p className="mt-1 font-serif text-2xl font-semibold text-petrol">
-              B2C & B2B
-            </p>
-            <p className="mt-1 text-xs text-petrol-muted">
-              Rumah tinggal, tanah kavling, ruko, apartemen, dan komersial.
-            </p>
-          </div>
-          <div className="rounded-lg border border-seafoam/50 bg-surface p-5">
-            <p className="text-xs font-semibold uppercase tracking-wider text-petrol-muted">
-              Prinsip Transaksi
-            </p>
-            <p className="mt-1 font-serif text-2xl font-semibold text-crimson">
-              Transparan
-            </p>
-            <p className="mt-1 text-xs text-petrol-muted">
-              Informasi kondisi fisik jujur dan tanpa biaya tersembunyi.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* Keunggulan Layanan */}
-      <section
-        aria-labelledby="heading-keunggulan"
-        className="mx-auto mt-14 max-w-6xl px-4 sm:px-6 lg:px-8"
-      >
-        <div className="mb-6">
-          <p className="text-xs font-semibold uppercase tracking-widest text-crimson">
-            Keunggulan Layanan
+      {/* 1. Editorial Hero + Concave Arched Architectural Window + Floating Search Card */}
+      <section className="pb-10 pt-12 sm:pt-16">
+        <div className="mx-auto mb-5 max-w-4xl px-4 text-center sm:mb-6 sm:px-6">
+          <h1 className="mx-auto max-w-3xl text-balance font-display text-4xl font-bold leading-[1.08] tracking-[-0.025em] text-ask-ink sm:text-5xl lg:text-[56px]">
+            {customHeadline || (
+              <>
+                <span className="font-editorial font-medium text-petrol">
+                  Temukan Properti
+                </span>{" "}
+                yang Selaras dengan Masa Depan Anda
+              </>
+            )}
+          </h1>
+          <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-ask-muted sm:text-[15px]">
+            {heroSubtitle}
           </p>
-          <h2
-            id="heading-keunggulan"
-            className="mt-1 font-serif text-2xl font-medium text-petrol sm:text-3xl"
+        </div>
+
+        {/* Full-Width Organic Curved Architectural Window */}
+        <div className="relative mt-2 w-full sm:mt-4">
+          <div
+            className="pointer-events-none absolute inset-x-0 top-0 z-10 h-28 sm:h-36 lg:h-44"
+            style={{
+              background:
+                "linear-gradient(to bottom, #FFF7F5 0%, rgba(255, 247, 245, 0.82) 22%, rgba(255, 247, 245, 0.28) 58%, rgba(255, 247, 245, 0) 100%)",
+            }}
+            aria-hidden="true"
+          />
+
+          <svg
+            viewBox="0 0 1440 120"
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute -top-px left-0 z-10 h-16 w-full sm:h-24 lg:h-28"
+            aria-hidden="true"
           >
-            Pendampingan transaksi yang jelas dari awal hingga tuntas
-          </h2>
-        </div>
+            <path
+              d="M0,0 L1440,0 L1440,34 C1180,118 880,104 720,86 C540,66 260,112 0,46 Z"
+              fill="#FFF7F5"
+              fillOpacity="0.45"
+            />
+            <path
+              d="M0,0 L1440,0 L1440,22 C1160,96 890,72 720,58 C520,42 260,92 0,28 Z"
+              fill="#FFF7F5"
+            />
+          </svg>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {HIGHLIGHTS.map((item, idx) => {
-            const Icon = item.icon;
-            return (
-              <Reveal key={item.title} delay={idx * 0.05}>
-                <div
-                  className={
-                    item.featured
-                      ? "h-full rounded-lg bg-petrol p-6 text-canvas transition-transform duration-200 hover:-translate-y-0.5"
-                      : "h-full rounded-lg border border-seafoam/50 bg-surface p-6 text-petrol transition-transform duration-200 hover:-translate-y-0.5"
-                  }
-                >
-                  <Icon
-                    aria-hidden="true"
-                    className={
-                      item.featured
-                        ? "h-5 w-5 text-seafoam-light"
-                        : "h-5 w-5 text-crimson"
-                    }
-                  />
-                  <h3
-                    className={
-                      item.featured
-                        ? "mt-3 text-sm font-semibold text-white"
-                        : "mt-3 text-sm font-semibold text-petrol"
-                    }
-                  >
-                    {item.title}
-                  </h3>
-                  <p
-                    className={
-                      item.featured
-                        ? "mt-1.5 text-xs leading-relaxed text-seafoam-light"
-                        : "mt-1.5 text-xs leading-relaxed text-petrol-muted"
-                    }
-                  >
-                    {item.desc}
-                  </p>
-                </div>
-              </Reveal>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Filosofi Kami (matching FigCraft Frame 01 Section 3) */}
-      <section
-        aria-labelledby="heading-filosofi"
-        className="mt-16 bg-petrol py-14 text-canvas"
-      >
-        <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
-          <div className="lg:col-span-7">
-            <p className="text-xs font-semibold uppercase tracking-widest text-seafoam-light">
-              Filosofi Kami
-            </p>
-            <h2
-              id="heading-filosofi"
-              className="mt-2 font-serif text-2xl font-medium leading-snug text-white sm:text-3xl"
-            >
-              Menghubungkan pembeli dan pemilik aset dengan informasi yang jujur
-              dan pendampingan penuh
-            </h2>
-            <p className="mt-4 text-sm leading-relaxed text-seafoam-light">
-              {settings.siteContent?.aboutIntro?.trim() ||
-                "Amanah Selaras Karya mendampingi setiap tahap transaksi properti, mulai dari kurasi unit, penjadwalan survei lokasi, negosiasi langsung bersama pemilik, hingga koordinasi legalitas dan KPR sesuai ketentuan."}
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Button
-                asChild
-                variant="outline"
-                className="border-white/70 bg-surface text-petrol hover:bg-seafoam-soft"
-              >
-                <Link to="/tentang-kami">Pelajari Tentang Kami</Link>
-              </Button>
-              <Button asChild variant="primary">
-                <Link to="/artikel">Baca Panduan Properti</Link>
-              </Button>
+          {/* Circular Brand Crest */}
+          <div className="pointer-events-none relative z-20 -mb-10 flex justify-center sm:-mb-12">
+            <div className="flex h-20 w-20 items-center justify-center rounded-full border border-[#EAE1DD] bg-canvas p-3.5 shadow-lg shadow-ask-ink/10 sm:h-24 sm:w-24">
+              <img
+                src="/images/logo-ask-icon.png"
+                alt=""
+                aria-hidden="true"
+                width={56}
+                height={56}
+                className="h-11 w-11 object-contain sm:h-12 sm:w-12"
+              />
             </div>
           </div>
-          <div className="rounded-lg border border-seafoam/30 bg-petrol-dark p-6 lg:col-span-5">
-            <p className="text-xs font-semibold uppercase tracking-widest text-seafoam-light">
-              Visi Layanan
-            </p>
-            <p className="mt-3 font-serif text-lg leading-relaxed text-white">
-              &ldquo;
-              {settings.siteContent?.vision?.trim() ||
-                "Menjadi mitra perantara properti yang dipercaya melalui proses transaksi yang amanah, transparan, dan terstruktur."}
-              &rdquo;
-            </p>
+
+          <div className="relative h-[430px] w-full overflow-hidden sm:h-[520px] lg:h-[580px]">
+            <img
+              src={heroImageUrl}
+              alt="Hunian modern tropis PT Amanah Selaras Karya"
+              width={1600}
+              height={900}
+              fetchPriority="high"
+              referrerPolicy="no-referrer"
+              className="h-full w-full object-cover object-center"
+            />
+            <div
+              className="absolute inset-0 bg-gradient-to-b from-ask-ink/10 via-transparent to-ask-ink/40"
+              aria-hidden="true"
+            />
+          </div>
+
+          <div
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-24 sm:h-32"
+            style={{
+              background:
+                "linear-gradient(to top, #FFF7F5 0%, rgba(255, 247, 245, 0.55) 36%, rgba(255, 247, 245, 0) 100%)",
+            }}
+            aria-hidden="true"
+          />
+          <svg
+            viewBox="0 0 1440 110"
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute -bottom-px left-0 z-10 h-14 w-full sm:h-20 lg:h-24"
+            aria-hidden="true"
+          >
+            <path
+              d="M0,110 L1440,110 L1440,62 C1120,4 820,44 720,48 C560,54 280,10 0,68 Z"
+              fill="#FFF7F5"
+              fillOpacity="0.45"
+            />
+            <path
+              d="M0,110 L1440,110 L1440,80 C1140,26 860,64 720,66 C560,68 280,30 0,82 Z"
+              fill="#FFF7F5"
+            />
+          </svg>
+
+          {/* Floating White 2x2 Quick Search Card */}
+          <div className="relative z-20 mx-auto -mt-32 max-w-2xl px-4 sm:-mt-40">
+            <Form
+              action="/katalog"
+              method="get"
+              aria-label="Pencarian cepat properti"
+              className="space-y-4 rounded-[24px] border border-[#EAE2DE] bg-surface p-4 shadow-2xl shadow-ask-ink/12 sm:p-6"
+            >
+              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="home-lokasi"
+                    className="mb-1.5 block text-xs font-semibold text-ask-ink"
+                  >
+                    Lokasi
+                  </label>
+                  <div className="relative">
+                    <MapPin
+                      aria-hidden="true"
+                      className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-petrol"
+                    />
+                    {availableLocations.length > 0 ? (
+                      <select
+                        id="home-lokasi"
+                        name="lokasi"
+                        defaultValue=""
+                        className="h-11 w-full rounded-full border border-[#E6DDD9] bg-canvas pl-10 pr-10 text-sm text-ask-ink focus:border-petrol"
+                      >
+                        <option value="">Semua Area Layanan</option>
+                        {availableLocations.map((loc) => (
+                          <option key={loc} value={loc}>
+                            {loc}
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      <input
+                        id="home-lokasi"
+                        name="lokasi"
+                        type="text"
+                        placeholder="Kota atau kawasan"
+                        className="h-11 w-full rounded-full border border-[#E6DDD9] bg-canvas pl-10 pr-4 text-sm text-ask-ink placeholder:text-ask-muted focus:border-petrol"
+                      />
+                    )}
+                  </div>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="home-tipe"
+                    className="mb-1.5 block text-xs font-semibold text-ask-ink"
+                  >
+                    Tipe Properti
+                  </label>
+                  <div className="relative">
+                    <Building2
+                      aria-hidden="true"
+                      className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-petrol"
+                    />
+                    <select
+                      id="home-tipe"
+                      name="tipe"
+                      defaultValue=""
+                      className="h-11 w-full rounded-full border border-[#E6DDD9] bg-canvas pl-10 pr-10 text-sm text-ask-ink focus:border-petrol"
+                    >
+                      <option value="">Semua Tipe</option>
+                      {availableTypes.map((code) => (
+                        <option key={code} value={code}>
+                          {propertyTypeLabel(code)}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="home-tujuan"
+                    className="mb-1.5 block text-xs font-semibold text-ask-ink"
+                  >
+                    Transaksi
+                  </label>
+                  <select
+                    id="home-tujuan"
+                    name="tujuan"
+                    defaultValue=""
+                    className="h-11 w-full rounded-full border border-[#E6DDD9] bg-canvas px-4 text-sm text-ask-ink focus:border-petrol"
+                  >
+                    <option value="">Beli & Sewa</option>
+                    <option value="jual">Dijual (Beli)</option>
+                    <option value="sewa">Disewa</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="home-harga"
+                    className="mb-1.5 block text-xs font-semibold text-ask-ink"
+                  >
+                    Harga Maksimal
+                  </label>
+                  <select
+                    id="home-harga"
+                    name="max_harga"
+                    defaultValue=""
+                    className="h-11 w-full rounded-full border border-[#E6DDD9] bg-canvas px-4 text-sm text-ask-ink focus:border-petrol"
+                  >
+                    <option value="">Semua Harga</option>
+                    <option value="1000000000">Sampai Rp 1 M</option>
+                    <option value="2500000000">Sampai Rp 2,5 M</option>
+                    <option value="5000000000">Sampai Rp 5 M</option>
+                    <option value="10000000000">Sampai Rp 10 M</option>
+                  </select>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-ask-ink text-xs font-bold uppercase tracking-wider text-white hover:bg-petrol-dark ask-press"
+              >
+                <Search aria-hidden="true" className="h-4 w-4" />
+                <span>
+                  {settings.siteContent?.heroCtaPrimary?.trim() ||
+                    "Cari Properti"}
+                </span>
+              </button>
+            </Form>
           </div>
         </div>
       </section>
 
-      {/* Listing Unggulan / Terbaru */}
+      {/* 2. Pendekatan Amanah Selaras + Interactive Stacked Deck */}
+      <section
+        aria-labelledby="heading-pendekatan"
+        className="mx-auto max-w-7xl px-4 pb-16 pt-12 sm:px-6 lg:px-8 lg:pb-24 lg:pt-16"
+      >
+        <div className="mx-auto mb-12 max-w-2xl text-center">
+          <h2
+            id="heading-pendekatan"
+            className="mb-4 font-display text-3xl font-semibold text-ask-ink sm:text-4xl lg:text-5xl"
+          >
+            Pendekatan{" "}
+            <span className="font-editorial text-4xl text-crimson sm:text-5xl lg:text-6xl">
+              Amanah
+            </span>{" "}
+            Selaras
+          </h2>
+          <p className="text-base font-medium leading-relaxed text-ask-ink sm:text-lg">
+            Kami mengkurasi rumah tinggal, ruko, apartemen, dan lahan pilihan{" "}
+            <span className="text-ask-muted">
+              dengan rincian jujur, legalitas terverifikasi, dan layanan
+              responsif.
+            </span>
+          </p>
+        </div>
+
+        <StackedApproachDeck cards={APPROACH_CARDS} />
+      </section>
+
+      {/* 3. Temukan Pilihan Properti + Sliding Tabs */}
       <section
         aria-labelledby="heading-listing"
-        className="mx-auto mt-16 max-w-6xl px-4 sm:px-6 lg:px-8"
+        className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-16"
       >
-        <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div className="mb-9 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-crimson">
-              Katalog Terbaru
-            </p>
-            <h2
-              id="heading-listing"
-              className="mt-1 font-serif text-2xl font-medium text-petrol sm:text-3xl"
-            >
-              Properti Unggulan & Terbaru
+            <h2 id="heading-listing" className="leading-[1.08] text-ask-ink">
+              <span className="block font-editorial text-4xl text-petrol sm:text-5xl">
+                Temukan Pilihan
+              </span>
+              <span className="block font-display text-3xl font-bold sm:text-4xl">
+                Properti yang Tepat untuk Anda
+              </span>
             </h2>
           </div>
-          <Button asChild variant="outline" size="sm">
-            <Link to="/katalog">Lihat Semua Katalog</Link>
-          </Button>
+
+          <div className="no-scrollbar flex max-w-full items-center overflow-x-auto pb-1">
+            <SlidingTabs<HomeTab>
+              ariaLabel="Filter properti unggulan"
+              value={activeTab}
+              onChange={setActiveTab}
+              options={[
+                { id: "semua", label: "Semua" },
+                { id: "jual", label: "Dijual" },
+                { id: "sewa", label: "Disewa" },
+                { id: "komersial", label: "Ruko & Tanah" },
+              ]}
+            />
+          </div>
         </div>
 
         {isLoading ? (
-          <PropertyGridSkeleton count={4} />
+          <PropertyGridSkeleton count={6} />
         ) : result.error ? (
           <ErrorState
             title="Daftar Properti Belum Dapat Dimuat"
             message={result.error}
             onRetry={() => revalidator.revalidate()}
           />
-        ) : !result.data || result.data.items.length === 0 ? (
+        ) : displayedListings.length === 0 ? (
           <EmptyState
-            title="Belum Ada Properti yang Ditayangkan"
-            description="Listing properti yang telah diverifikasi tim Amanah Selaras Karya akan tampil di sini segera setelah dipublikasikan melalui WordPress CMS."
-            actionLabel="Hubungi Tim Kami"
-            onAction={() => {
-              window.location.href = "/kontak";
-            }}
+            title="Belum Ada Properti di Kategori Ini"
+            description="Coba pilih tab kategori lain atau jelajahi seluruh katalog untuk melihat unit yang tersedia."
+            actionLabel="Tampilkan Semua"
+            onAction={() => setActiveTab("semua")}
           />
         ) : (
-          <div className="space-y-4">
-            {result.data.isDummy ? (
+          <div className="space-y-5">
+            {result.data?.isDummy ? (
               <p
                 role="note"
-                className="rounded border border-seafoam/60 bg-seafoam-soft px-4 py-2.5 text-xs text-petrol"
+                className="rounded-2xl border border-[#CFE4E2] bg-seafoam-soft px-4 py-3 text-xs text-petrol-dark"
               >
                 <strong>Mode Pratinjau:</strong> Menampilkan data contoh
                 sementara. Listing asli dari WordPress CMS akan menggantikan
-                data ini secara otomatis begitu dipublikasikan.
+                daftar ini secara otomatis begitu dipublikasikan.
               </p>
             ) : null}
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {sortedHomeItems.map((item) => (
-                <PropertyCard key={item.id} property={item} />
+
+            <div
+              key={activeTab}
+              className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"
+            >
+              {displayedListings.map((property, idx) => (
+                <PropertyCard
+                  key={property.id}
+                  property={property}
+                  saved={isSaved(property.slug)}
+                  onToggleSave={toggleSave}
+                  staggerIndex={idx}
+                />
               ))}
             </div>
           </div>
         )}
+
+        <div className="mt-10 flex justify-center">
+          <Link
+            to="/katalog"
+            className="inline-flex min-h-12 items-center gap-2 rounded-full bg-petrol px-7 text-xs font-bold uppercase tracking-wider text-white hover:bg-crimson ask-press"
+          >
+            <span>Lihat Semua Katalog Properti</span>
+            <ArrowRight aria-hidden="true" className="h-4 w-4" />
+          </Link>
+        </div>
       </section>
 
-      {/* Area Testimoni Klien (matching FigCraft Frame 01, honest placeholder) */}
+      {/* 4. Deep-Teal Architectural Advantage Section (honest CMS data, zero fabricated stats) */}
+      <section
+        aria-labelledby="heading-keunggulan"
+        className="mx-auto max-w-7xl px-3 py-10 sm:px-6 lg:px-8 lg:py-16"
+      >
+        <div className="relative overflow-hidden rounded-[28px] bg-petrol">
+          <div className="absolute inset-0">
+            <img
+              src="/images/ask-house-cluster.jpg"
+              alt=""
+              aria-hidden="true"
+              width={1440}
+              height={960}
+              loading="lazy"
+              className="h-full w-full object-cover object-bottom"
+            />
+            <div
+              className="absolute inset-0 bg-gradient-to-b from-petrol-dark via-petrol/94 to-petrol/30"
+              aria-hidden="true"
+            />
+          </div>
+
+          <div className="relative z-10 px-4 pb-20 pt-10 sm:px-10 sm:pb-56 sm:pt-16 lg:px-14 lg:pb-64">
+            <div className="mx-auto mb-8 max-w-xl text-center text-white sm:mb-12">
+              <h2 id="heading-keunggulan" className="leading-[1.08]">
+                <span className="block font-editorial text-3xl text-seafoam sm:text-5xl">
+                  Dirancang untuk
+                </span>
+                <span className="mt-0.5 block font-display text-2xl font-bold sm:text-4xl">
+                  Setiap Langkah Properti Anda
+                </span>
+              </h2>
+              <p className="mx-auto mt-3 max-w-md text-xs leading-relaxed text-white/85 sm:text-sm">
+                Dari memilih lokasi terbaik hingga tanda tangan akad, kami
+                menjaga setiap tahapan tetap jelas dan terukur.
+              </p>
+            </div>
+
+            <div className="mx-auto grid max-w-5xl grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+              {/* Honest CMS Metric Tile */}
+              <div className="order-1 flex min-h-[104px] flex-col items-center justify-center rounded-[20px] border border-white/25 bg-petrol-dark/70 p-4 text-center text-white sm:order-none sm:min-h-[168px] sm:p-6">
+                <p className="font-display text-2xl font-bold tabular-nums sm:text-4xl">
+                  {activeListingCount !== null ? `${activeListingCount}` : "Live"}
+                </p>
+                <p className="mt-1 text-xs leading-tight text-white/85">
+                  {activeListingCount !== null
+                    ? "Listing Aktif di Katalog"
+                    : "Katalog Terkelola CMS"}
+                </p>
+              </div>
+
+              <div className="order-3 flex min-h-[136px] flex-col justify-between rounded-[20px] bg-surface p-4 shadow-lg shadow-ask-ink/10 sm:order-none sm:min-h-[168px] sm:p-6">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFF0EF] text-crimson sm:h-10 sm:w-10">
+                  <ShieldCheck aria-hidden="true" className="h-5 w-5" />
+                </span>
+                <div className="mt-3">
+                  <h3 className="font-display text-sm font-bold leading-snug text-ask-ink sm:text-base">
+                    Legalitas Bersih
+                  </h3>
+                  <p className="mt-1 text-xs leading-relaxed text-ask-muted">
+                    Koordinasi cek SHM, HGB, dan AJB resmi bersama notaris PPAT
+                    rekanan.
+                  </p>
+                </div>
+              </div>
+
+              <div className="hidden lg:block" aria-hidden="true" />
+
+              <div className="order-4 flex min-h-[136px] flex-col justify-between rounded-[20px] bg-surface p-4 shadow-lg shadow-ask-ink/10 sm:order-none sm:min-h-[168px] sm:p-6">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-seafoam-soft text-petrol sm:h-10 sm:w-10">
+                  <Landmark aria-hidden="true" className="h-5 w-5" />
+                </span>
+                <div className="mt-3">
+                  <h3 className="font-display text-sm font-bold leading-snug text-ask-ink sm:text-base">
+                    Bantuan Proses KPR
+                  </h3>
+                  <p className="mt-1 text-xs leading-relaxed text-ask-muted">
+                    Pendampingan pemberkasan dan konsultasi opsi bank rekanan.
+                  </p>
+                </div>
+              </div>
+
+              <div className="order-5 flex min-h-[136px] flex-col justify-between rounded-[20px] bg-surface p-4 shadow-lg shadow-ask-ink/10 sm:order-none sm:min-h-[168px] sm:p-6">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-seafoam-soft text-petrol sm:h-10 sm:w-10">
+                  <KeyRound aria-hidden="true" className="h-5 w-5" />
+                </span>
+                <div className="mt-3">
+                  <h3 className="font-display text-sm font-bold leading-snug text-ask-ink sm:text-base">
+                    Harga Jujur & Terbuka
+                  </h3>
+                  <p className="mt-1 text-xs leading-relaxed text-ask-muted">
+                    Tanpa biaya tersembunyi; pajak dan ketentuan komisi dibuka
+                    di awal.
+                  </p>
+                </div>
+              </div>
+
+              <div className="hidden lg:block" aria-hidden="true" />
+
+              <div className="order-6 flex min-h-[136px] flex-col justify-between rounded-[20px] bg-surface p-4 shadow-lg shadow-ask-ink/10 sm:order-none sm:min-h-[168px] sm:p-6">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFF0EF] text-crimson sm:h-10 sm:w-10">
+                  <Clock aria-hidden="true" className="h-5 w-5" />
+                </span>
+                <div className="mt-3">
+                  <h3 className="font-display text-sm font-bold leading-snug text-ask-ink sm:text-base">
+                    Respon Cepat Survei
+                  </h3>
+                  <p className="mt-1 text-xs leading-relaxed text-ask-muted">
+                    Penjadwalan survei lokasi fleksibel dan negosiasi langsung
+                    dengan pemilik.
+                  </p>
+                </div>
+              </div>
+
+              {/* Honest Scope Tile */}
+              <div className="order-2 flex min-h-[104px] flex-col items-center justify-center rounded-[20px] border border-white/25 bg-petrol-dark/70 p-4 text-center text-white sm:order-none sm:min-h-[168px] sm:p-6">
+                <p className="font-display text-2xl font-bold sm:text-4xl">
+                  B2C & B2B
+                </p>
+                <p className="mt-1 text-xs leading-tight text-white/85">
+                  Hunian Keluarga hingga Aset Komersial
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. Semua Layanan: Interactive Numbered Rows with Expanding Photo */}
+      <section
+        aria-labelledby="heading-layanan"
+        className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-20"
+      >
+        <div className="mb-10 max-w-xl">
+          <h2 id="heading-layanan" className="leading-[1.08] text-ask-ink">
+            <span className="block font-editorial text-4xl text-crimson sm:text-5xl">
+              Semua Layanan
+            </span>
+            <span className="block font-display text-3xl font-bold sm:text-4xl">
+              untuk Transaksi yang Tenang
+            </span>
+          </h2>
+        </div>
+
+        <div className="divide-y divide-[#E3DAD6] border-y border-[#E3DAD6]">
+          {SERVICE_ROWS.map((row, idx) => {
+            const isOpen = activeServiceIdx === idx;
+            return (
+              <div
+                key={row.number}
+                className="grid grid-cols-1 items-center gap-5 py-6 sm:py-7 lg:grid-cols-12"
+              >
+                <div className="lg:col-span-7">
+                  <button
+                    type="button"
+                    onClick={() => setActiveServiceIdx(idx)}
+                    aria-expanded={isOpen}
+                    className="group flex w-full items-baseline gap-5 text-left"
+                  >
+                    <span
+                      className={`w-10 shrink-0 font-display text-lg font-semibold tabular-nums transition-colors ${
+                        isOpen ? "text-crimson" : "text-ask-muted"
+                      }`}
+                    >
+                      {row.number}
+                    </span>
+                    <span
+                      className={`font-display text-xl font-semibold transition-colors sm:text-2xl ${
+                        isOpen
+                          ? "text-ask-ink"
+                          : "text-ask-muted group-hover:text-ask-ink"
+                      }`}
+                    >
+                      {row.title}
+                    </span>
+                  </button>
+
+                  <div
+                    className="ask-accordion-panel lg:pl-[60px]"
+                    data-open={isOpen}
+                  >
+                    <div className="ask-accordion-inner space-y-4">
+                      <p className="max-w-md pt-2.5 text-sm leading-relaxed text-ask-muted">
+                        {row.description}
+                      </p>
+                      <Link
+                        to={row.to}
+                        className="inline-flex min-h-11 items-center gap-2 rounded-full bg-ask-ink px-5 text-xs font-bold uppercase tracking-wider text-white hover:bg-crimson ask-press"
+                      >
+                        <span>{row.cta}</span>
+                        <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="lg:col-span-5">
+                  <button
+                    type="button"
+                    onClick={() => setActiveServiceIdx(idx)}
+                    aria-label={`Tampilkan layanan ${row.title}`}
+                    className={`relative block w-full overflow-hidden rounded-2xl bg-seafoam-soft transition-all duration-350 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                      isOpen ? "h-56 sm:h-64" : "h-20 sm:h-24"
+                    }`}
+                  >
+                    <img
+                      src={row.image}
+                      alt={row.title}
+                      width={720}
+                      height={480}
+                      loading="lazy"
+                      className="h-full w-full object-cover"
+                    />
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 6. Cerita & Testimoni Klien (CMS-driven, honest fallback when empty) */}
       <section
         aria-labelledby="heading-testimoni"
-        className="mx-auto mt-16 max-w-6xl px-4 sm:px-6 lg:px-8"
+        className="bg-ask-surface-warm py-14 lg:py-20"
       >
-        <div className="rounded-xl border border-seafoam/50 bg-surface p-7 sm:p-10">
-          <p className="text-xs font-semibold uppercase tracking-widest text-crimson">
-            Testimoni Klien
-          </p>
-          <h2
-            id="heading-testimoni"
-            className="mt-1 font-serif text-2xl font-medium text-petrol sm:text-3xl"
-          >
-            Pengalaman Klien Bersama Amanah Selaras Karya
-          </h2>
-          {testimonials.length > 0 ? (
-            <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {testimonials.map((t, idx) => (
-                <blockquote
-                  key={`${t.name}-${idx}`}
-                  className="flex flex-col justify-between rounded-lg border border-seafoam/50 bg-canvas p-5"
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto mb-10 max-w-xl text-center">
+            <h2 id="heading-testimoni" className="leading-[1.08] text-ask-ink">
+              <span className="block font-editorial text-4xl text-petrol sm:text-5xl">
+                Setiap Transaksi
+              </span>
+              <span className="block font-display text-3xl font-bold sm:text-4xl">
+                Punya Cerita Berharga
+              </span>
+            </h2>
+            <p className="mt-3 text-sm text-ask-muted">
+              Pengalaman klien yang telah selesai bertransaksi bersama Amanah
+              Selaras Karya.
+            </p>
+          </div>
+
+          {testimonials.length > 0 && activeStory ? (
+            <div className="relative flex min-h-[440px] flex-col justify-between overflow-hidden rounded-[28px] bg-ask-ink p-5 sm:min-h-[500px] sm:p-8">
+              <div className="absolute inset-0" aria-hidden="true">
+                {STORY_BACKDROPS.map((bg, i) => {
+                  const isActive = i === storyIdx % STORY_BACKDROPS.length;
+                  return (
+                    <div
+                      key={bg}
+                      className={`absolute inset-0 transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                        isActive
+                          ? "scale-100 opacity-100"
+                          : "pointer-events-none scale-[1.04] opacity-0"
+                      }`}
+                    >
+                      <img
+                        src={bg}
+                        alt=""
+                        width={1280}
+                        height={720}
+                        loading="lazy"
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                  );
+                })}
+                <div className="absolute inset-0 bg-gradient-to-t from-ask-ink/85 via-ask-ink/40 to-ask-ink/40" />
+              </div>
+
+              {testimonials.length > 1 ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => cycleStory(-1)}
+                    aria-label="Testimoni sebelumnya"
+                    className="group/prev absolute left-6 top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-surface text-ask-ink shadow-lg hover:bg-petrol-dark hover:text-white sm:flex ask-arrow-btn"
+                  >
+                    <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => cycleStory(1)}
+                    aria-label="Testimoni berikutnya"
+                    className="group/next absolute right-6 top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-surface text-ask-ink shadow-lg hover:bg-petrol-dark hover:text-white sm:flex ask-arrow-btn"
+                  >
+                    <ArrowRight aria-hidden="true" className="h-4 w-4" />
+                  </button>
+                </>
+              ) : null}
+
+              {/* Centered Framed Card */}
+              <div className="relative z-10 flex flex-1 items-center justify-center py-6">
+                <div
+                  key={`${activeStory.name}-${storyIdx}`}
+                  className={`w-full max-w-md rounded-[24px] border-2 border-white/80 bg-white/12 p-2 shadow-2xl ${
+                    storyDir === 1 ? "ask-slide-next" : "ask-slide-prev"
+                  }`}
                 >
-                  <p className="text-sm leading-relaxed text-petrol">
-                    &ldquo;{t.quote}&rdquo;
-                  </p>
-                  <footer className="mt-4 border-t border-seafoam/30 pt-3">
-                    <p className="text-xs font-semibold text-petrol">
-                      {t.name}
+                  <div className="mb-2 aspect-[16/10] overflow-hidden rounded-[16px]">
+                    <img
+                      src={activeBackdrop}
+                      alt={`Ilustrasi transaksi ${activeStory.name}`}
+                      width={640}
+                      height={400}
+                      loading="lazy"
+                      className="h-full w-full object-cover ask-image-reveal"
+                    />
+                  </div>
+                  <div className="space-y-4 rounded-[16px] bg-surface p-5">
+                    <p className="text-sm leading-relaxed text-ask-ink">
+                      &ldquo;{activeStory.quote}&rdquo;
                     </p>
-                    {t.role ? (
-                      <p className="text-[11px] text-petrol-muted">{t.role}</p>
-                    ) : null}
-                  </footer>
-                </blockquote>
-              ))}
+                    <div className="flex items-center justify-between gap-2 border-t border-[#F0EAE7] pt-3">
+                      <div>
+                        <p className="text-xs font-bold text-ask-ink">
+                          {activeStory.name}
+                        </p>
+                        {activeStory.role ? (
+                          <p className="text-xs text-ask-muted">
+                            {activeStory.role}
+                          </p>
+                        ) : null}
+                      </div>
+                      {testimonials.length > 1 ? (
+                        <div className="flex items-center gap-1.5">
+                          {testimonials.map((t, i) => (
+                            <button
+                              key={`${t.name}-${i}`}
+                              type="button"
+                              onClick={() => selectStory(i)}
+                              aria-label={`Pilih testimoni ${t.name}`}
+                              className={`h-2 rounded-full transition-all duration-300 ${
+                                i === storyIdx
+                                  ? "w-6 bg-petrol"
+                                  : "w-2 bg-[#D4CBC7] hover:bg-seafoam"
+                              }`}
+                            />
+                          ))}
+                        </div>
+                      ) : null}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {testimonials.length > 1 ? (
+                <div className="relative z-10 flex flex-col items-center gap-3 pt-2">
+                  <div className="flex items-center gap-3 sm:hidden">
+                    <button
+                      type="button"
+                      onClick={() => cycleStory(-1)}
+                      aria-label="Testimoni sebelumnya"
+                      className="flex h-11 w-11 items-center justify-center rounded-full bg-surface text-ask-ink shadow-md hover:bg-petrol-dark hover:text-white ask-arrow-btn"
+                    >
+                      <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => cycleStory(1)}
+                      aria-label="Testimoni berikutnya"
+                      className="flex h-11 w-11 items-center justify-center rounded-full bg-surface text-ask-ink shadow-md hover:bg-petrol-dark hover:text-white ask-arrow-btn"
+                    >
+                      <ArrowRight aria-hidden="true" className="h-4 w-4" />
+                    </button>
+                  </div>
+                  <div className="flex flex-wrap justify-center gap-2.5">
+                    {testimonials.map((item, idx) => (
+                      <button
+                        key={`${item.name}-${idx}`}
+                        type="button"
+                        onClick={() => selectStory(idx)}
+                        className={`min-h-11 rounded-full px-4 py-2 text-left transition-all duration-200 ask-press ${
+                          idx === storyIdx
+                            ? "bg-surface text-ask-ink shadow-sm"
+                            : "bg-ask-ink/60 text-white hover:bg-ask-ink/80"
+                        }`}
+                      >
+                        <p className="whitespace-nowrap text-xs font-semibold">
+                          {item.name}
+                        </p>
+                        {item.role ? (
+                          <p
+                            className={`whitespace-nowrap text-[11px] ${
+                              idx === storyIdx ? "text-ask-muted" : "text-white/80"
+                            }`}
+                          >
+                            {item.role}
+                          </p>
+                        ) : null}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
             </div>
           ) : (
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-petrol-muted">
-              Kami hanya menayangkan ulasan dari klien yang telah selesai
-              bertransaksi dan memberikan izin publikasi. Ulasan terverifikasi
-              akan ditampilkan di bagian ini setelah dipublikasikan melalui CMS.
-            </p>
+            <div className="mx-auto max-w-3xl rounded-[28px] border border-[#EAE2DE] bg-surface p-8 text-center shadow-sm sm:p-10">
+              <p className="font-editorial text-2xl text-petrol">
+                Ulasan Terverifikasi
+              </p>
+              <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-ask-muted">
+                Kami hanya menayangkan testimoni dari klien yang telah selesai
+                bertransaksi dan memberikan izin publikasi. Ulasan terverifikasi
+                akan tampil otomatis di sini setelah dipublikasikan melalui CMS.
+              </p>
+              <div className="mt-6 flex flex-wrap justify-center gap-3">
+                <Link
+                  to="/tentang-kami"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full bg-petrol px-6 text-xs font-bold uppercase tracking-wider text-white hover:bg-petrol-dark ask-press"
+                >
+                  <span>Pelajari Standar Kami</span>
+                </Link>
+                <Link
+                  to="/kontak"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#DDD4CF] bg-canvas px-6 text-xs font-semibold text-ask-ink hover:border-petrol ask-press"
+                >
+                  <span>Konsultasi Langsung</span>
+                </Link>
+              </div>
+            </div>
           )}
         </div>
       </section>
 
-      {/* Jadwalkan Kunjungan Privat / Konsultasi (matching FigCraft Frame 01 Section 5) */}
-      <section
-        aria-labelledby="heading-kunjungan"
-        className="mx-auto mt-16 max-w-6xl px-4 sm:px-6 lg:px-8"
-      >
-        <div className="grid grid-cols-1 gap-8 rounded-xl bg-petrol p-8 text-canvas lg:grid-cols-12 lg:p-12">
-          <div className="flex flex-col justify-between lg:col-span-6">
+      {/* 7. Artikel Properti + Form Kunjungan Privat & Titip Jual */}
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+        {/* Article Preview */}
+        <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <p className="font-editorial text-3xl text-petrol">
+              Panduan & Edukasi
+            </p>
+            <h2 className="font-display text-2xl font-bold text-ask-ink sm:text-3xl">
+              Artikel Properti & Tips KPR
+            </h2>
+          </div>
+          <div className="flex items-center gap-4 text-sm font-semibold">
+            <Link
+              to="/kontak#faq"
+              className="inline-flex min-h-11 items-center text-ask-muted hover:text-ask-ink"
+            >
+              Lihat FAQ
+            </Link>
+            <Link
+              to="/artikel"
+              className="inline-flex min-h-11 items-center gap-1.5 text-petrol hover:text-crimson"
+            >
+              <span>Semua Artikel</span>
+              <ArrowRight aria-hidden="true" className="h-4 w-4" />
+            </Link>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+          {articles.map((article) => (
+            <article key={article.id} className="group flex flex-col">
+              <Link
+                to={`/artikel/${article.slug}`}
+                className="mb-3.5 block aspect-[16/10] overflow-hidden rounded-[20px] border border-[#EAE2DE] bg-seafoam-soft"
+              >
+                <img
+                  src={article.coverUrl || "/images/ask-house-cluster.jpg"}
+                  alt={article.title}
+                  width={640}
+                  height={400}
+                  loading="lazy"
+                  referrerPolicy="no-referrer"
+                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                />
+              </Link>
+              <p className="mb-1 text-xs text-ask-muted">
+                {article.category} ·{" "}
+                {new Date(article.publishedAt).toLocaleDateString("id-ID", {
+                  day: "numeric",
+                  month: "long",
+                  year: "numeric",
+                })}
+              </p>
+              <h3 className="font-display text-base font-bold leading-snug text-ask-ink transition-colors group-hover:text-petrol">
+                <Link
+                  to={`/artikel/${article.slug}`}
+                  className="hover:underline"
+                >
+                  {article.title}
+                </Link>
+              </h3>
+            </article>
+          ))}
+        </div>
+
+        {/* Jadwalkan Kunjungan Privat Card (keeps live WordPress Inquiry form) */}
+        <div
+          id="kunjungan-privat"
+          className="mt-16 grid grid-cols-1 gap-8 rounded-[28px] bg-petrol-dark p-6 text-white shadow-xl shadow-ask-ink/12 sm:p-9 lg:grid-cols-12 lg:p-12"
+        >
+          <div className="flex flex-col justify-between gap-6 lg:col-span-6">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-widest text-seafoam-light">
+              <p className="font-editorial text-3xl text-seafoam">
                 Jadwalkan Kunjungan Privat
               </p>
-              <h2
-                id="heading-kunjungan"
-                className="mt-2 font-serif text-2xl font-medium text-white sm:text-3xl"
-              >
-                Ingin menjadwalkan survei lokasi atau menitipkan properti Anda?
+              <h2 className="mt-1 font-display text-2xl font-bold leading-snug text-white sm:text-3xl">
+                Ingin survei lokasi atau menitipkan properti Anda?
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-seafoam-light">
+              <p className="mt-3 text-sm leading-relaxed text-white/80">
                 Isi formulir singkat di samping agar tim kami segera menghubungi
                 Anda untuk jadwal survei, konsultasi KPR/legalitas, atau diskusi
                 pemasaran aset.
               </p>
             </div>
 
-            <div className="mt-6 flex flex-wrap gap-3">
-              {waUrl ? (
-                <Button asChild variant="primary" size="lg">
-                  <a href={waUrl} target="_blank" rel="noopener noreferrer">
-                    Hubungi via WhatsApp
-                  </a>
-                </Button>
-              ) : (
-                <Button asChild variant="primary" size="lg">
-                  <Link to="/kontak">Hubungi Tim Kami</Link>
-                </Button>
-              )}
-              <Button
-                asChild
-                variant="outline"
-                size="lg"
-                className="border-white/70 bg-surface text-petrol hover:bg-seafoam-soft"
+            <div className="flex flex-wrap gap-3">
+              <Link
+                to="/titip-jual"
+                className="inline-flex min-h-12 items-center gap-2 rounded-full bg-crimson px-6 text-xs font-bold uppercase tracking-wider text-white hover:bg-crimson-hover ask-press"
               >
-                <Link to="/titip-jual">Titip Jual / Sewa</Link>
-              </Button>
+                <span>
+                  {settings.siteContent?.heroCtaSecondary?.trim() ||
+                    "Titip Jual Properti"}
+                </span>
+              </Link>
+              {waUrl ? (
+                <a
+                  href={waUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 text-xs font-semibold text-white hover:bg-white/20 ask-press"
+                >
+                  <MessageCircle aria-hidden="true" className="h-4 w-4 text-seafoam" />
+                  <span>Chat WhatsApp</span>
+                </a>
+              ) : (
+                <Link
+                  to="/kontak"
+                  className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 text-xs font-semibold text-white hover:bg-white/20 ask-press"
+                >
+                  <span>Halaman Kontak</span>
+                </Link>
+              )}
             </div>
           </div>
 
-          <div className="rounded-lg bg-surface p-6 text-petrol lg:col-span-6">
+          <div className="rounded-[22px] bg-surface p-6 text-ask-ink lg:col-span-6">
             {visitState.status === "success" ? (
               <div
                 role="status"
-                className="rounded border border-seafoam bg-seafoam-soft p-5 text-sm text-petrol"
+                className="space-y-2 rounded-2xl border border-[#CFE4E2] bg-seafoam-soft p-5 text-sm text-ask-ink ask-page-enter"
               >
-                <p className="flex items-center gap-2 font-semibold">
-                  <CheckCircle2 aria-hidden="true" className="h-4 w-4" />
+                <p className="flex items-center gap-2 font-bold text-petrol-dark">
+                  <CheckCircle2 aria-hidden="true" className="h-5 w-5" />
                   Permintaan Kunjungan Terkirim
                 </p>
-                <p className="mt-1 text-xs text-petrol-muted">
+                <p className="text-xs leading-relaxed text-ask-muted">
                   {visitState.message}
                 </p>
               </div>
@@ -641,7 +1219,7 @@ export default function HomePage() {
               <form
                 onSubmit={handleSubmit(onVisitSubmit)}
                 noValidate
-                className="space-y-3"
+                className="space-y-3.5"
               >
                 <input
                   type="text"
@@ -651,22 +1229,23 @@ export default function HomePage() {
                   className="hidden"
                   {...register("website")}
                 />
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                   <div>
                     <label
                       htmlFor="home-visit-nama"
-                      className="mb-1 block text-xs font-semibold text-petrol-muted"
+                      className="mb-1.5 block text-xs font-semibold text-ask-ink"
                     >
                       Nama Lengkap *
                     </label>
                     <input
                       id="home-visit-nama"
                       type="text"
+                      placeholder="Nama Anda"
                       {...register("nama")}
-                      className="min-h-11 w-full rounded border border-seafoam/60 bg-canvas px-3 text-sm text-petrol"
+                      className="h-11 w-full rounded-full border border-[#E6DDD9] bg-canvas px-4 text-sm text-ask-ink focus:border-petrol"
                     />
                     {errors.nama ? (
-                      <p className="mt-1 text-xs text-crimson">
+                      <p className="mt-1 pl-2 text-xs text-crimson">
                         {errors.nama.message}
                       </p>
                     ) : null}
@@ -674,7 +1253,7 @@ export default function HomePage() {
                   <div>
                     <label
                       htmlFor="home-visit-wa"
-                      className="mb-1 block text-xs font-semibold text-petrol-muted"
+                      className="mb-1.5 block text-xs font-semibold text-ask-ink"
                     >
                       Nomor WhatsApp *
                     </label>
@@ -683,10 +1262,10 @@ export default function HomePage() {
                       type="tel"
                       placeholder="0812xxxxxxxx"
                       {...register("whatsapp")}
-                      className="min-h-11 w-full rounded border border-seafoam/60 bg-canvas px-3 text-sm text-petrol"
+                      className="h-11 w-full rounded-full border border-[#E6DDD9] bg-canvas px-4 text-sm tabular-nums text-ask-ink focus:border-petrol"
                     />
                     {errors.whatsapp ? (
-                      <p className="mt-1 text-xs text-crimson">
+                      <p className="mt-1 pl-2 text-xs text-crimson">
                         {errors.whatsapp.message}
                       </p>
                     ) : null}
@@ -696,19 +1275,20 @@ export default function HomePage() {
                 <div>
                   <label
                     htmlFor="home-visit-catatan"
-                    className="mb-1 block text-xs font-semibold text-petrol-muted"
+                    className="mb-1.5 block text-xs font-semibold text-ask-ink"
                   >
                     Kebutuhan / Rencana Jadwal Survei (Opsional)
                   </label>
                   <textarea
                     id="home-visit-catatan"
                     rows={2}
+                    placeholder="Contoh: Rumah 3 KT di Jakarta Selatan, survei akhir pekan"
                     {...register("catatan")}
-                    className="w-full rounded border border-seafoam/60 bg-canvas p-3 text-sm text-petrol"
+                    className="w-full rounded-[18px] border border-[#E6DDD9] bg-canvas px-4 py-3 text-sm text-ask-ink focus:border-petrol"
                   />
                 </div>
 
-                <label className="flex items-start gap-2 text-xs text-petrol-muted">
+                <label className="flex items-start gap-2.5 text-xs leading-relaxed text-ask-muted">
                   <input
                     type="checkbox"
                     {...register("persetujuan")}
@@ -723,21 +1303,23 @@ export default function HomePage() {
                 ) : null}
 
                 {visitState.status === "error" ? (
-                  <p role="alert" className="text-xs text-crimson">
+                  <p
+                    role="alert"
+                    className="rounded-xl border border-crimson/30 bg-[#FFF0EF] px-3.5 py-2.5 text-xs text-crimson"
+                  >
                     {visitState.message}
                   </p>
                 ) : null}
 
-                <Button
+                <button
                   type="submit"
-                  variant="primary"
                   disabled={visitState.status === "submitting"}
-                  className="w-full"
+                  className="inline-flex h-12 w-full items-center justify-center rounded-full bg-ask-ink text-xs font-bold uppercase tracking-wider text-white hover:bg-petrol-dark disabled:opacity-60 ask-press"
                 >
                   {visitState.status === "submitting"
                     ? "Mengirim..."
                     : "Kirim Permintaan Kunjungan"}
-                </Button>
+                </button>
               </form>
             )}
           </div>

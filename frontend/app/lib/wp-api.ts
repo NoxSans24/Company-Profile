@@ -190,15 +190,36 @@ export async function fetchProperties(
   for (const [k, v] of Object.entries(params)) {
     if (v && v.trim() !== "") qs.set(k, v.trim());
   }
+  const hasFilter = [
+    "tujuan",
+    "tipe",
+    "lokasi",
+    "min_harga",
+    "max_harga",
+    "min_lt",
+    "min_lb",
+    "min_kt",
+    "search",
+    "unggulan",
+  ].some((key) => Boolean(params[key]?.trim()));
+
+  if (!getWpBaseUrl()) {
+    const { queryDummyProperties } = await import("~/lib/dummy-data");
+    return { data: queryDummyProperties(params), error: null };
+  }
+
   const query = qs.toString();
   const res = await fetchWpJson<PropertyListResponse>(
     `/properties${query ? `?${query}` : ""}`
   );
-  if (res.data && res.data.items.length > 0) {
-    return res;
+  if (res.data) {
+    if (res.data.items.length > 0 || hasFilter || res.data.total > 0) {
+      return res;
+    }
+    const { queryDummyProperties } = await import("~/lib/dummy-data");
+    return { data: queryDummyProperties(params), error: null };
   }
-  const { queryDummyProperties } = await import("~/lib/dummy-data");
-  return { data: queryDummyProperties(params), error: null };
+  return res;
 }
 
 export async function fetchPropertyBySlug(
@@ -301,6 +322,20 @@ export async function submitInquiry(payload: {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
+    }
+  );
+}
+
+export async function submitNewsletter(
+  email: string,
+  website = ""
+): Promise<ApiResult<{ ok: boolean; id?: number; message: string }>> {
+  return fetchWpJson<{ ok: boolean; id?: number; message: string }>(
+    "/inquiries",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ jenis: "newsletter", email, website }),
     }
   );
 }

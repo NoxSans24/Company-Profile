@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { Eye, EyeOff } from "lucide-react";
+import { ArrowLeft, ArrowRight, Eye, EyeOff } from "lucide-react";
 import { adminLogin, saveAdminSession } from "~/lib/admin-api";
 import { Button } from "~/components/ui/button";
 
@@ -46,62 +46,67 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-seafoam-soft px-4 py-10">
-      <div className="grid w-full max-w-4xl overflow-hidden rounded-xl border border-seafoam/60 bg-surface shadow-lg md:grid-cols-12">
-        {/* Left Deep Petrol Panel (matching FigCraft 05 Admin) */}
-        <div className="flex flex-col justify-between bg-petrol p-8 text-canvas md:col-span-5">
-          <div>
-            <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-md bg-canvas p-1">
-                <img
-                  src="/images/logo-ask-icon.png"
-                  alt="Logo Amanah Selaras Karya"
-                  width={28}
-                  height={28}
-                  className="h-7 w-7 object-contain"
-                />
-              </div>
-              <span className="text-xs font-semibold tracking-wider text-seafoam-light">
-                AMANAH SELARAS KARYA ADMIN
-              </span>
+    <div className="flex min-h-screen items-center justify-center bg-[#FFF7F5] px-4 py-10">
+      <div className="grid w-full max-w-5xl overflow-hidden rounded-[32px] border border-[#EAE2DE] bg-white shadow-2xl shadow-[#18292F]/10 md:grid-cols-12 ask-page-enter">
+        {/* Left Editorial Deep-Teal Panel */}
+        <div className="relative flex flex-col justify-between overflow-hidden bg-[#1C4856] p-8 text-white sm:p-10 md:col-span-5">
+          <div
+            className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-[#8CC7C3]/16 blur-3xl"
+            aria-hidden="true"
+          />
+
+          <div className="relative z-10">
+            <div className="inline-flex items-center rounded-full bg-white px-4 py-2 shadow-xs">
+              <img
+                src="/images/logo-ask.png"
+                alt="Logo PT Amanah Selaras Karya"
+                width={140}
+                height={36}
+                className="h-7 w-auto object-contain"
+              />
             </div>
 
-            <div className="mt-5 h-0.5 w-10 bg-crimson" />
-
-            <h1 className="mt-5 font-serif text-2xl font-medium leading-snug text-white">
+            <p className="mt-7 font-editorial text-3xl leading-none text-[#8CC7C3]">
+              Ruang Kerja Admin
+            </p>
+            <h1 className="mt-2 font-display text-2xl font-bold leading-snug text-white sm:text-3xl">
               Kelola Portofolio & Konten Publik dengan Presisi
             </h1>
-            <p className="mt-3 text-xs leading-relaxed text-seafoam-light">
-              Pusat kendali katalog properti, permintaan survei lokasi, dan
-              layanan titip jual Amanah Selaras Karya.
+            <p className="mt-3 text-xs leading-relaxed text-white/80">
+              Pusat kendali katalog properti, permintaan survei lokasi, artikel,
+              FAQ, dan layanan titip jual PT Amanah Selaras Karya.
             </p>
           </div>
 
-          <div className="mt-8 overflow-hidden rounded-lg border border-seafoam/30">
+          <div className="relative z-10 mt-8 overflow-hidden rounded-[22px] border border-white/20">
             <img
-              src="/images/property-5.jpg"
-              alt="Pratinjau properti Amanah Selaras Karya"
-              width={512}
-              height={382}
-              className="aspect-[4/3] w-full object-cover"
+              src="/images/ask-hero.jpg"
+              alt="Hunian modern Amanah Selaras Karya"
+              width={640}
+              height={400}
+              fetchPriority="high"
+              className="aspect-[16/10] w-full object-cover"
             />
           </div>
         </div>
 
         {/* Right Login Form */}
-        <div className="flex flex-col justify-center p-8 sm:p-10 md:col-span-7">
-          <h2 className="font-serif text-2xl font-medium text-petrol">
+        <div className="flex flex-col justify-center p-8 sm:p-12 md:col-span-7">
+          <p className="font-editorial text-2xl leading-none text-[#2B687B]">
+            Selamat Datang
+          </p>
+          <h2 className="mt-1 font-display text-3xl font-bold text-[#18292F]">
             Masuk ke Dashboard
           </h2>
-          <p className="mt-1 text-xs text-petrol-muted">
+          <p className="mt-1.5 text-xs text-[#526770]">
             Gunakan akun administrator WordPress Anda untuk melanjutkan.
           </p>
 
-          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+          <form onSubmit={handleSubmit} className="mt-7 space-y-4">
             <div>
               <label
                 htmlFor="adm-user"
-                className="mb-1.5 block text-xs font-semibold text-petrol-muted"
+                className="mb-1.5 block text-xs font-semibold text-[#18292F]"
               >
                 Username atau Email WordPress *
               </label>
@@ -112,14 +117,14 @@ export default function AdminLoginPage() {
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="admin"
-                className="min-h-11 w-full rounded border border-seafoam/60 bg-canvas px-3.5 text-sm text-petrol"
+                className="h-11 w-full rounded-full border border-[#E6DDD9] bg-[#FFF7F5] px-4 text-sm text-[#18292F] placeholder:text-[#526770] focus:border-[#2B687B]"
               />
             </div>
 
             <div>
               <label
                 htmlFor="adm-pass"
-                className="mb-1.5 block text-xs font-semibold text-petrol-muted"
+                className="mb-1.5 block text-xs font-semibold text-[#18292F]"
               >
                 Kata Sandi *
               </label>
@@ -130,7 +135,7 @@ export default function AdminLoginPage() {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="min-h-11 w-full rounded border border-seafoam/60 bg-canvas px-3.5 pr-11 text-sm text-petrol"
+                  className="h-11 w-full rounded-full border border-[#E6DDD9] bg-[#FFF7F5] pl-4 pr-12 text-sm text-[#18292F] focus:border-[#2B687B]"
                 />
                 <button
                   type="button"
@@ -138,7 +143,7 @@ export default function AdminLoginPage() {
                   aria-label={
                     showPw ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"
                   }
-                  className="absolute right-1 top-1/2 inline-flex min-h-10 min-w-10 -translate-y-1/2 items-center justify-center text-petrol-muted hover:text-petrol"
+                  className="absolute right-1.5 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-[#526770] hover:bg-white hover:text-[#18292F]"
                 >
                   {showPw ? (
                     <EyeOff aria-hidden="true" className="h-4 w-4" />
@@ -152,7 +157,7 @@ export default function AdminLoginPage() {
             {error ? (
               <p
                 role="alert"
-                className="rounded border border-crimson/30 bg-canvas p-3 text-xs text-crimson"
+                className="rounded-2xl border border-[#F5C5C4] bg-[#FFF0EF] px-4 py-3 text-xs font-medium text-[#DB1B1A]"
               >
                 {error}
               </p>
@@ -165,11 +170,12 @@ export default function AdminLoginPage() {
               disabled={loading}
               className="w-full"
             >
-              {loading ? "Memverifikasi..." : "Masuk ke Dashboard"}
+              <span>{loading ? "Memverifikasi..." : "Masuk ke Dashboard"}</span>
+              <ArrowRight aria-hidden="true" className="h-4 w-4" />
             </Button>
           </form>
 
-          <div className="mt-5 space-y-3 border-t border-seafoam/40 pt-5 text-center">
+          <div className="mt-6 space-y-3 border-t border-[#F0EAE7] pt-6 text-center">
             <Button
               type="button"
               variant="outline"
@@ -181,9 +187,10 @@ export default function AdminLoginPage() {
             <div>
               <Link
                 to="/"
-                className="inline-flex min-h-11 items-center text-xs font-medium text-petrol-muted hover:text-petrol hover:underline"
+                className="inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold text-[#526770] hover:text-[#18292F]"
               >
-                Kembali ke Website Publik
+                <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" />
+                <span>Kembali ke Website Publik</span>
               </Link>
             </div>
           </div>

@@ -9,10 +9,10 @@ import { renderToPipeableStream } from "react-dom/server";
 export const streamTimeout = 5_000;
 
 function applySecurityHeaders(request: Request, headers: Headers) {
-  const wpOrigin = (process.env.WP_API_URL || "http://localhost:10011").replace(
-    /\/+$/,
-    ""
-  );
+  const isProd = process.env.NODE_ENV === "production";
+  const wpOrigin = (
+    process.env.WP_API_URL || (isProd ? "" : "http://localhost:10011")
+  ).replace(/\/+$/, "");
   const url = new URL(request.url);
 
   headers.set("X-Content-Type-Options", "nosniff");
@@ -23,13 +23,20 @@ function applySecurityHeaders(request: Request, headers: Headers) {
     "camera=(), microphone=(), geolocation=(), interest-cohort=()"
   );
 
+  const imgSrc = ["'self'", "data:", "blob:", "https:", wpOrigin]
+    .filter(Boolean)
+    .join(" ");
+  const connectSrc = ["'self'", wpOrigin, isProd ? "" : "ws: wss:"]
+    .filter(Boolean)
+    .join(" ");
+
   const csp = [
     "default-src 'self'",
     "script-src 'self' 'unsafe-inline'",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com data:",
-    `img-src 'self' data: blob: https://i.pinimg.com https: ${wpOrigin}`,
-    `connect-src 'self' ${wpOrigin} ws: wss:`,
+    `img-src ${imgSrc}`,
+    `connect-src ${connectSrc}`,
     "frame-src 'self' https://maps.google.com https://www.google.com",
     "object-src 'none'",
     "base-uri 'self'",

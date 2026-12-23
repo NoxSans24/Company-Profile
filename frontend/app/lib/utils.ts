@@ -72,13 +72,59 @@ export function calculateKprMonthly(
 
 /**
  * Defense-in-depth HTML sanitizer for WordPress wp_kses_post rich text.
- * Strips dangerous tags, inline event handlers, and javascript:/data: URIs.
+ * Strips dangerous tags, inline event handlers, and javascript:/data:/vbscript: URIs.
  */
 export function sanitizeRichHtml(html: string): string {
   if (!html) return "";
   return html
-    .replace(/<\s*(script|iframe|object|embed|style|form|input|button)[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, "")
-    .replace(/<\s*(script|iframe|object|embed|style|form|input|button)[^>]*\/?>/gi, "")
+    .replace(
+      /<\s*(script|iframe|object|embed|style|form|input|button|svg|math|base|meta|link)\b[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi,
+      ""
+    )
+    .replace(
+      /<\s*(script|iframe|object|embed|style|form|input|button|svg|math|base|meta|link)\b[^>]*\/?>/gi,
+      ""
+    )
     .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
-    .replace(/(href|src)\s*=\s*(?:"\s*(?:javascript|data|vbscript):[^"]*"|'\s*(?:javascript|data|vbscript):[^']*')/gi, '$1="#"');
+    .replace(
+      /(href|src|xlink:href|formaction)\s*=\s*(?:"\s*(?:javascript|data|vbscript):[^"]*"|'\s*(?:javascript|data|vbscript):[^']*'|(?:javascript|data|vbscript):[^\s>]+)/gi,
+      '$1="#"'
+    );
+}
+
+/**
+ * Validates that a Google Maps embed URL uses https and a Google Maps host.
+ */
+export function sanitizeMapsEmbedUrl(url: string | null | undefined): string | null {
+  if (!url || !url.trim()) return null;
+  try {
+    const parsed = new URL(url.trim());
+    if (parsed.protocol !== "https:") return null;
+    const host = parsed.hostname.toLowerCase();
+    if (host !== "maps.google.com" && host !== "www.google.com") return null;
+    return parsed.toString();
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Escapes a CSV cell and neutralizes spreadsheet formula injection (=, +, -, @, tab, CR).
+ */
+export function escapeCsvCell(value: string | number | null | undefined): string {
+  const flat = String(value ?? "").replace(/\r?\n/g, " | ");
+  const safe = /^[=+\-@\t\r]/.test(flat) ? `'${flat}` : flat;
+  return `"${safe.replace(/"/g, '""')}"`;
+}
+
+/**
+ * Converts WordPress HTML paragraphs/breaks into clean plain text for admin textareas.
+ */
+export function htmlToEditableText(html: string): string {
+  if (!html) return "";
+  return html
+    .replace(/<\/p>\s*<p[^>]*>/gi, "\n\n")
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<[^>]+>/g, "")
+    .trim();
 }

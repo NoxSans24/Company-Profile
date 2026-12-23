@@ -1,12 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import {
-  ExternalLink,
-  Pencil,
-  Plus,
-  Trash2,
-  Upload,
-} from "lucide-react";
+import { ExternalLink, Pencil, Plus, Trash2, Upload } from "lucide-react";
 import {
   adminDeleteArticle,
   adminListArticles,
@@ -14,6 +8,7 @@ import {
   adminUploadMedia,
 } from "~/lib/admin-api";
 import type { ArticleItem } from "~/lib/wp-api";
+import { htmlToEditableText } from "~/lib/utils";
 import { AdminLayout } from "~/components/admin/admin-layout";
 import { Button } from "~/components/ui/button";
 import { ConfirmDialog } from "~/components/ui/confirm-dialog";
@@ -73,7 +68,7 @@ export default function AdminArtikelPage() {
     setTitle(item.title);
     setCategory(item.category || "Tips Membeli");
     setExcerpt(item.excerpt);
-    setContent(item.content.replace(/<[^>]+>/g, "").trim());
+    setContent(htmlToEditableText(item.content));
     setCoverUrl(item.coverUrl || "");
   };
 
@@ -129,8 +124,12 @@ export default function AdminArtikelPage() {
   const handleConfirmDelete = async () => {
     if (!pendingDelete) return;
     setDeleting(true);
-    await adminDeleteArticle(pendingDelete.id);
+    const res = await adminDeleteArticle(pendingDelete.id);
     setDeleting(false);
+    if (res.error) {
+      toast(res.error, "error");
+      return;
+    }
     setItems((prev) => prev.filter((a) => a.id !== pendingDelete.id));
     if (editingId === pendingDelete.id) resetForm();
     toast(`Artikel "${pendingDelete.title}" telah dihapus.`, "success");
@@ -153,17 +152,22 @@ export default function AdminArtikelPage() {
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
         <form
           onSubmit={handleSubmit}
-          className="space-y-4 rounded-lg border border-seafoam/60 bg-surface p-6 lg:col-span-5"
+          className="space-y-4 rounded-[26px] border border-[#EAE2DE] bg-white p-6 shadow-xs lg:col-span-5"
         >
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="font-serif text-lg font-medium text-petrol">
-              {editingId ? "Edit Artikel" : "Tulis Artikel Baru"}
-            </h2>
+          <div className="flex items-center justify-between gap-2 border-b border-[#F0EAE7] pb-4">
+            <div>
+              <p className="font-editorial text-xl leading-none text-[#2B687B]">
+                Editor Artikel
+              </p>
+              <h2 className="mt-1 font-display text-lg font-bold text-[#18292F]">
+                {editingId ? "Edit Artikel" : "Tulis Artikel Baru"}
+              </h2>
+            </div>
             {editingId ? (
               <button
                 type="button"
                 onClick={resetForm}
-                className="text-xs font-semibold text-petrol-muted hover:text-petrol"
+                className="rounded-full px-3 py-1.5 text-xs font-semibold text-[#526770] hover:bg-[#FFF7F5] hover:text-[#18292F]"
               >
                 Batal Edit
               </button>
@@ -173,7 +177,7 @@ export default function AdminArtikelPage() {
           <div>
             <label
               htmlFor="art-title"
-              className="mb-1.5 block text-xs font-semibold text-petrol-muted"
+              className="mb-1.5 block text-xs font-semibold text-[#18292F]"
             >
               Judul Artikel *
             </label>
@@ -183,14 +187,14 @@ export default function AdminArtikelPage() {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Contoh: Panduan Cek Legalitas SHM & AJB"
-              className="min-h-11 w-full rounded border border-seafoam/60 bg-canvas px-3 text-sm text-petrol"
+              className="h-11 w-full rounded-full border border-[#E6DDD9] bg-[#FFF7F5] px-4 text-sm text-[#18292F] focus:border-[#2B687B]"
             />
           </div>
 
           <div>
             <label
               htmlFor="art-cat"
-              className="mb-1.5 block text-xs font-semibold text-petrol-muted"
+              className="mb-1.5 block text-xs font-semibold text-[#18292F]"
             >
               Kategori
             </label>
@@ -198,7 +202,7 @@ export default function AdminArtikelPage() {
               id="art-cat"
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="min-h-11 w-full rounded border border-seafoam/60 bg-canvas px-3 text-sm text-petrol"
+              className="h-11 w-full rounded-full border border-[#E6DDD9] bg-[#FFF7F5] px-4 text-sm text-[#18292F] focus:border-[#2B687B]"
             >
               {ARTICLE_CATEGORIES.map((c) => (
                 <option key={c} value={c}>
@@ -212,11 +216,11 @@ export default function AdminArtikelPage() {
             <div className="mb-1.5 flex items-center justify-between gap-2">
               <label
                 htmlFor="art-cover"
-                className="block text-xs font-semibold text-petrol-muted"
+                className="block text-xs font-semibold text-[#18292F]"
               >
                 URL Foto Sampul (Opsional)
               </label>
-              <label className="inline-flex min-h-9 cursor-pointer items-center gap-1 rounded border border-seafoam/70 bg-seafoam-soft px-2.5 text-[11px] font-semibold text-petrol hover:bg-seafoam/40">
+              <label className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-[#CFE4E2] bg-[#E8F4F3] px-3 text-[11px] font-semibold text-[#1C4856] hover:bg-[#D5EBE8] ask-press">
                 <Upload aria-hidden="true" className="h-3 w-3" />
                 <span>{uploading ? "Mengunggah..." : "Unggah"}</span>
                 <input
@@ -233,15 +237,15 @@ export default function AdminArtikelPage() {
               type="url"
               value={coverUrl}
               onChange={(e) => setCoverUrl(e.target.value)}
-              placeholder="https://i.pinimg.com/..."
-              className="min-h-11 w-full rounded border border-seafoam/60 bg-canvas px-3 text-xs text-petrol"
+              placeholder="https://..."
+              className="h-11 w-full rounded-full border border-[#E6DDD9] bg-[#FFF7F5] px-4 text-xs text-[#18292F] focus:border-[#2B687B]"
             />
           </div>
 
           <div>
             <label
               htmlFor="art-excerpt"
-              className="mb-1.5 block text-xs font-semibold text-petrol-muted"
+              className="mb-1.5 block text-xs font-semibold text-[#18292F]"
             >
               Ringkasan Singkat
             </label>
@@ -251,14 +255,14 @@ export default function AdminArtikelPage() {
               value={excerpt}
               onChange={(e) => setExcerpt(e.target.value)}
               placeholder="Ringkasan 1-2 kalimat yang tampil di kartu artikel"
-              className="w-full rounded border border-seafoam/60 bg-canvas p-3 text-sm text-petrol"
+              className="w-full rounded-[18px] border border-[#E6DDD9] bg-[#FFF7F5] px-4 py-3 text-sm text-[#18292F] focus:border-[#2B687B]"
             />
           </div>
 
           <div>
             <label
               htmlFor="art-content"
-              className="mb-1.5 block text-xs font-semibold text-petrol-muted"
+              className="mb-1.5 block text-xs font-semibold text-[#18292F]"
             >
               Isi Artikel *
             </label>
@@ -269,12 +273,15 @@ export default function AdminArtikelPage() {
               value={content}
               onChange={(e) => setContent(e.target.value)}
               placeholder="Tulis isi artikel edukasi properti (pisahkan paragraf dengan baris kosong)."
-              className="w-full rounded border border-seafoam/60 bg-canvas p-3 text-sm text-petrol"
+              className="w-full rounded-[18px] border border-[#E6DDD9] bg-[#FFF7F5] px-4 py-3 text-sm text-[#18292F] focus:border-[#2B687B]"
             />
           </div>
 
           {notice ? (
-            <p role="alert" className="text-xs text-crimson">
+            <p
+              role="alert"
+              className="rounded-2xl border border-[#F5C5C4] bg-[#FFF0EF] px-4 py-2.5 text-xs text-[#DB1B1A]"
+            >
               {notice}
             </p>
           ) : null}
@@ -294,20 +301,22 @@ export default function AdminArtikelPage() {
           </Button>
         </form>
 
-        <div className="rounded-lg border border-seafoam/60 bg-surface p-6 lg:col-span-7">
-          <h2 className="font-serif text-lg font-medium text-petrol">
-            Daftar Artikel Terbit di WordPress ({items.length})
-          </h2>
-          <p className="mt-1 text-xs text-petrol-muted">
-            Artikel yang diterbitkan di sini langsung muncul pada halaman publik
-            `/artikel`.
-          </p>
+        <div className="rounded-[26px] border border-[#EAE2DE] bg-white p-6 shadow-xs lg:col-span-7">
+          <div className="border-b border-[#F0EAE7] pb-4">
+            <h2 className="font-display text-lg font-bold text-[#18292F]">
+              Daftar Artikel Terbit di WordPress ({items.length})
+            </h2>
+            <p className="mt-1 text-xs text-[#526770]">
+              Artikel yang diterbitkan di sini langsung tampil pada halaman
+              publik /artikel.
+            </p>
+          </div>
 
           <div className="mt-4 space-y-3">
             {loading ? (
-              <p className="text-sm text-petrol-muted">Memuat artikel...</p>
+              <p className="text-sm text-[#526770]">Memuat artikel...</p>
             ) : items.length === 0 ? (
-              <p className="rounded border border-dashed border-seafoam/60 bg-canvas p-5 text-xs text-petrol-muted">
+              <p className="rounded-2xl border border-dashed border-[#DDD4CF] bg-[#FFF7F5] p-6 text-center text-xs text-[#526770]">
                 Belum ada artikel di WordPress. Tulis artikel pertama Anda di
                 sebelah kiri.
               </p>
@@ -315,27 +324,27 @@ export default function AdminArtikelPage() {
               items.map((item) => (
                 <div
                   key={item.id}
-                  className="flex items-start justify-between gap-4 rounded border border-seafoam/50 bg-canvas p-4"
+                  className="flex items-start justify-between gap-4 rounded-[20px] border border-[#EAE2DE] bg-[#FFF7F5] p-4 transition-colors hover:border-[#8CC7C3]"
                 >
-                  <div className="flex min-w-0 items-start gap-3">
+                  <div className="flex min-w-0 items-start gap-3.5">
                     {item.coverUrl ? (
                       <img
                         src={item.coverUrl}
                         alt={item.title}
                         referrerPolicy="no-referrer"
-                        className="h-14 w-20 shrink-0 rounded object-cover"
+                        className="h-16 w-22 shrink-0 rounded-xl object-cover"
                       />
                     ) : (
-                      <div className="h-14 w-20 shrink-0 rounded bg-seafoam-soft" />
+                      <div className="h-16 w-22 shrink-0 rounded-xl bg-[#E8F4F3]" />
                     )}
                     <div className="min-w-0">
-                      <span className="rounded bg-petrol px-2 py-0.5 text-[10px] font-semibold uppercase text-white">
+                      <span className="rounded-full bg-[#1C4856] px-2.5 py-0.5 text-[10px] font-semibold uppercase text-white">
                         {item.category}
                       </span>
-                      <p className="mt-1 text-sm font-semibold text-petrol">
+                      <p className="mt-1.5 font-display text-sm font-bold text-[#18292F]">
                         {item.title}
                       </p>
-                      <p className="mt-0.5 line-clamp-2 text-xs text-petrol-muted">
+                      <p className="mt-0.5 line-clamp-2 text-xs text-[#526770]">
                         {item.excerpt}
                       </p>
                     </div>
@@ -346,7 +355,7 @@ export default function AdminArtikelPage() {
                       type="button"
                       onClick={() => handleEdit(item)}
                       aria-label={`Edit artikel ${item.title}`}
-                      className="inline-flex min-h-10 min-w-10 items-center justify-center rounded text-petrol hover:bg-surface"
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-full text-[#2B687B] hover:bg-white ask-press"
                     >
                       <Pencil aria-hidden="true" className="h-4 w-4" />
                     </button>
@@ -354,7 +363,7 @@ export default function AdminArtikelPage() {
                       type="button"
                       onClick={() => setPendingDelete(item)}
                       aria-label={`Hapus artikel ${item.title}`}
-                      className="inline-flex min-h-10 min-w-10 items-center justify-center rounded text-crimson hover:bg-surface"
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-full text-[#DB1B1A] hover:bg-white ask-press"
                     >
                       <Trash2 aria-hidden="true" className="h-4 w-4" />
                     </button>

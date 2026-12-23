@@ -22,12 +22,18 @@ import {
 } from "~/lib/admin-api";
 import { buildWhatsAppUrl } from "~/lib/utils";
 import { AdminLayout } from "~/components/admin/admin-layout";
+import { BrandLogoImg } from "~/components/brand-logo-img";
 import { Button } from "~/components/ui/button";
 import { useToast } from "~/components/ui/toast";
 
 export function meta() {
   return [{ title: "Pengaturan Kontak & Identitas | Admin Amanah Selaras Karya" }];
 }
+
+const INPUT_CLASS =
+  "h-11 w-full rounded-full border border-[#E6DDD9] bg-[#FFF7F5] px-4 text-sm text-[#18292F] placeholder:text-[#526770] focus:border-[#2B687B]";
+const TEXTAREA_CLASS =
+  "w-full rounded-[18px] border border-[#E6DDD9] bg-[#FFF7F5] px-4 py-3 text-sm text-[#18292F] placeholder:text-[#526770] focus:border-[#2B687B]";
 
 export default function AdminSettingsPage() {
   const navigate = useNavigate();
@@ -117,23 +123,22 @@ export default function AdminSettingsPage() {
         </Button>
       }
     >
-      {/* Top Search Bar matching FigCraft Frame 10 */}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div className="relative w-full max-w-sm">
           <Search
             aria-hidden="true"
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-petrol-muted"
+            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#2B687B]"
           />
           <input
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Cari pengaturan (WhatsApp, alamat, media sosial...)"
+            placeholder="Cari pengaturan (WhatsApp, alamat, sosmed...)"
             aria-label="Cari pengaturan"
-            className="min-h-11 w-full rounded border border-seafoam/60 bg-surface pl-9 pr-3 text-sm text-petrol"
+            className="h-11 w-full rounded-full border border-[#E6DDD9] bg-white pl-10 pr-4 text-sm text-[#18292F] placeholder:text-[#526770] focus:border-[#2B687B]"
           />
         </div>
-        <span className="text-xs font-semibold uppercase tracking-wider text-petrol-muted">
+        <span className="text-xs font-semibold uppercase tracking-wider text-[#526770]">
           Konfigurasi Sistem
         </span>
       </div>
@@ -141,7 +146,7 @@ export default function AdminSettingsPage() {
       {error ? (
         <div
           role="alert"
-          className="mb-5 rounded-lg border border-crimson/40 bg-crimson/5 px-4 py-3 text-xs font-medium text-crimson"
+          className="mb-5 rounded-2xl border border-[#F5C5C4] bg-[#FFF0EF] px-4 py-3 text-xs font-medium text-[#DB1B1A]"
         >
           {error}
         </div>
@@ -150,14 +155,13 @@ export default function AdminSettingsPage() {
       {savedMsg ? (
         <div
           role="status"
-          className="mb-5 flex items-center gap-2 rounded-lg border border-seafoam bg-seafoam-soft px-4 py-3 text-xs font-semibold text-petrol"
+          className="mb-5 flex items-center gap-2 rounded-2xl border border-[#CFE4E2] bg-[#E8F4F3] px-4 py-3 text-xs font-semibold text-[#1C4856]"
         >
           <CheckCircle2 aria-hidden="true" className="h-4 w-4 shrink-0" />
           <span>{savedMsg}</span>
         </div>
       ) : null}
 
-      {/* 2-Column Layout (60% / 40% matching FigCraft Frame 10) */}
       <form
         id="admin-settings-form"
         onSubmit={handleSubmit}
@@ -165,32 +169,33 @@ export default function AdminSettingsPage() {
       >
         {/* LEFT COLUMN (7 cols) */}
         <div className="space-y-6 lg:col-span-7">
-          {/* Card 1: WhatsApp Concierge & Pesan Otomatis */}
           {showWaCard ? (
-            <section className="rounded-lg border border-seafoam/60 bg-surface p-6">
-              <div className="mb-5 flex items-center justify-between gap-3 border-b border-seafoam/40 pb-4">
+            <section className="rounded-[26px] border border-[#EAE2DE] bg-white p-6 shadow-xs sm:p-7">
+              <div className="mb-5 flex items-center justify-between gap-3 border-b border-[#F0EAE7] pb-4">
                 <div>
-                  <h2 className="font-serif text-lg font-medium text-petrol">
+                  <p className="font-editorial text-xl leading-none text-[#2B687B]">
+                    Saluran Cepat
+                  </p>
+                  <h2 className="mt-1 font-display text-lg font-bold text-[#18292F]">
                     WhatsApp Concierge & Pesan Otomatis
                   </h2>
-                  <p className="mt-0.5 text-xs text-petrol-muted">
-                    Digunakan untuk tombol WhatsApp mengambang, CTA Detail
-                    Properti, dan halaman FAQ & Kontak.
+                  <p className="mt-0.5 text-xs text-[#526770]">
+                    Digunakan pada tombol WhatsApp mengambang, CTA Detail
+                    Properti, dan halaman Kontak.
                   </p>
                 </div>
-                <MessageCircle
-                  aria-hidden="true"
-                  className="h-5 w-5 shrink-0 text-petrol"
-                />
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#FFF0EF] text-[#DB1B1A]">
+                  <MessageCircle aria-hidden="true" className="h-5 w-5" />
+                </span>
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label
                     htmlFor="st-wa"
-                    className="mb-1.5 block text-xs font-semibold text-petrol-muted"
+                    className="mb-1.5 block text-xs font-semibold text-[#18292F]"
                   >
-                    Nomor WhatsApp Resmi (format 628...)
+                    Nomor WhatsApp Resmi (628...)
                   </label>
                   <input
                     id="st-wa"
@@ -199,14 +204,14 @@ export default function AdminSettingsPage() {
                       setForm({ ...form, whatsappNumber: e.target.value })
                     }
                     placeholder="62812xxxxxxxx"
-                    className="min-h-11 w-full rounded border border-seafoam/60 bg-canvas px-3.5 text-sm text-petrol"
+                    className={`${INPUT_CLASS} tabular-nums`}
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="st-hours"
-                    className="mb-1.5 block text-xs font-semibold text-petrol-muted"
+                    className="mb-1.5 block text-xs font-semibold text-[#18292F]"
                   >
                     Jam Operasional
                   </label>
@@ -216,15 +221,15 @@ export default function AdminSettingsPage() {
                     onChange={(e) =>
                       setForm({ ...form, officeHours: e.target.value })
                     }
-                    placeholder="Senin - Minggu, 09.00 - 18.00 WIB"
-                    className="min-h-11 w-full rounded border border-seafoam/60 bg-canvas px-3.5 text-sm text-petrol"
+                    placeholder="Senin - Sabtu, 08.30 - 17.30 WIB"
+                    className={INPUT_CLASS}
                   />
                 </div>
 
                 <div className="sm:col-span-2">
                   <label
                     htmlFor="st-msg"
-                    className="mb-1.5 block text-xs font-semibold text-petrol-muted"
+                    className="mb-1.5 block text-xs font-semibold text-[#18292F]"
                   >
                     Template Pesan Otomatis WhatsApp
                   </label>
@@ -238,14 +243,14 @@ export default function AdminSettingsPage() {
                         whatsappDefaultMessage: e.target.value,
                       })
                     }
-                    className="w-full rounded border border-seafoam/60 bg-canvas p-3.5 text-sm text-petrol"
+                    className={TEXTAREA_CLASS}
                   />
                 </div>
 
                 <div className="sm:col-span-2">
                   <label
                     htmlFor="st-privacy"
-                    className="mb-1.5 block text-xs font-semibold text-petrol-muted"
+                    className="mb-1.5 block text-xs font-semibold text-[#18292F]"
                   >
                     Pemberitahuan Privasi Formulir
                   </label>
@@ -256,7 +261,7 @@ export default function AdminSettingsPage() {
                     onChange={(e) =>
                       setForm({ ...form, privacyNotice: e.target.value })
                     }
-                    className="w-full rounded border border-seafoam/60 bg-canvas p-3.5 text-sm text-petrol"
+                    className={TEXTAREA_CLASS}
                   />
                 </div>
               </div>
@@ -267,7 +272,7 @@ export default function AdminSettingsPage() {
                     href={testWaUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-10 items-center gap-1.5 text-xs font-semibold text-petrol hover:underline"
+                    className="inline-flex min-h-10 items-center gap-1.5 text-xs font-semibold text-[#2B687B] hover:text-[#DB1B1A]"
                   >
                     <span>Uji Tautan WhatsApp</span>
                     <ExternalLink aria-hidden="true" className="h-3.5 w-3.5" />
@@ -277,30 +282,27 @@ export default function AdminSettingsPage() {
             </section>
           ) : null}
 
-          {/* Card 2: Alamat Kantor & Media Sosial */}
           {showOfficeCard ? (
-            <section className="rounded-lg border border-seafoam/60 bg-surface p-6">
-              <div className="mb-5 flex items-center justify-between gap-3 border-b border-seafoam/40 pb-4">
+            <section className="rounded-[26px] border border-[#EAE2DE] bg-white p-6 shadow-xs sm:p-7">
+              <div className="mb-5 flex items-center justify-between gap-3 border-b border-[#F0EAE7] pb-4">
                 <div>
-                  <h2 className="font-serif text-lg font-medium text-petrol">
+                  <p className="font-editorial text-xl leading-none text-[#2B687B]">
+                    Lokasi & Kanal Resmi
+                  </p>
+                  <h2 className="mt-1 font-display text-lg font-bold text-[#18292F]">
                     Alamat Kantor & Media Sosial
                   </h2>
-                  <p className="mt-0.5 text-xs text-petrol-muted">
-                    Informasi yang terisi akan tampil otomatis di halaman FAQ &
-                    Kontak serta footer.
-                  </p>
                 </div>
-                <MapPin
-                  aria-hidden="true"
-                  className="h-5 w-5 shrink-0 text-crimson"
-                />
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#E8F4F3] text-[#2B687B]">
+                  <MapPin aria-hidden="true" className="h-5 w-5" />
+                </span>
               </div>
 
               <div className="space-y-4">
                 <div>
                   <label
                     htmlFor="st-email"
-                    className="mb-1.5 block text-xs font-semibold text-petrol-muted"
+                    className="mb-1.5 block text-xs font-semibold text-[#18292F]"
                   >
                     Email Resmi
                   </label>
@@ -312,14 +314,14 @@ export default function AdminSettingsPage() {
                       setForm({ ...form, email: e.target.value })
                     }
                     placeholder="halo@amanahselaraskarya.id"
-                    className="min-h-11 w-full rounded border border-seafoam/60 bg-canvas px-3.5 text-sm text-petrol"
+                    className={INPUT_CLASS}
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="st-addr"
-                    className="mb-1.5 block text-xs font-semibold text-petrol-muted"
+                    className="mb-1.5 block text-xs font-semibold text-[#18292F]"
                   >
                     Alamat Kantor
                   </label>
@@ -331,15 +333,15 @@ export default function AdminSettingsPage() {
                       setForm({ ...form, address: e.target.value })
                     }
                     placeholder="Kosongkan jika belum dipublikasikan"
-                    className="w-full rounded border border-seafoam/60 bg-canvas p-3.5 text-sm text-petrol"
+                    className={TEXTAREA_CLASS}
                   />
                 </div>
 
-                <div className="grid grid-cols-1 gap-4 border-t border-seafoam/30 pt-4 sm:grid-cols-3">
+                <div className="grid grid-cols-1 gap-4 border-t border-[#F0EAE7] pt-4 sm:grid-cols-3">
                   <div>
                     <label
                       htmlFor="st-ig"
-                      className="mb-1.5 block text-xs font-semibold text-petrol-muted"
+                      className="mb-1.5 block text-xs font-semibold text-[#18292F]"
                     >
                       Instagram (Opsional)
                     </label>
@@ -351,13 +353,13 @@ export default function AdminSettingsPage() {
                         setForm({ ...form, instagramUrl: e.target.value })
                       }
                       placeholder="https://instagram.com/..."
-                      className="min-h-11 w-full rounded border border-seafoam/60 bg-canvas px-3 text-xs text-petrol"
+                      className="h-11 w-full rounded-full border border-[#E6DDD9] bg-[#FFF7F5] px-3.5 text-xs text-[#18292F]"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="st-fb"
-                      className="mb-1.5 block text-xs font-semibold text-petrol-muted"
+                      className="mb-1.5 block text-xs font-semibold text-[#18292F]"
                     >
                       Facebook (Opsional)
                     </label>
@@ -369,13 +371,13 @@ export default function AdminSettingsPage() {
                         setForm({ ...form, facebookUrl: e.target.value })
                       }
                       placeholder="https://facebook.com/..."
-                      className="min-h-11 w-full rounded border border-seafoam/60 bg-canvas px-3 text-xs text-petrol"
+                      className="h-11 w-full rounded-full border border-[#E6DDD9] bg-[#FFF7F5] px-3.5 text-xs text-[#18292F]"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="st-yt"
-                      className="mb-1.5 block text-xs font-semibold text-petrol-muted"
+                      className="mb-1.5 block text-xs font-semibold text-[#18292F]"
                     >
                       YouTube / TikTok (Opsional)
                     </label>
@@ -387,7 +389,7 @@ export default function AdminSettingsPage() {
                         setForm({ ...form, youtubeUrl: e.target.value })
                       }
                       placeholder="https://youtube.com/..."
-                      className="min-h-11 w-full rounded border border-seafoam/60 bg-canvas px-3 text-xs text-petrol"
+                      className="h-11 w-full rounded-full border border-[#E6DDD9] bg-[#FFF7F5] px-3.5 text-xs text-[#18292F]"
                     />
                   </div>
                 </div>
@@ -396,30 +398,28 @@ export default function AdminSettingsPage() {
           ) : null}
         </div>
 
-        {/* RIGHT COLUMN (5 cols — matching FigCraft Frame 10) */}
-        <aside className="space-y-6 lg:sticky lg:top-6 lg:col-span-5">
-          {/* Card 1: Identitas Brand & Logo */}
-          <section className="rounded-lg border border-seafoam/60 bg-surface p-6">
-            <div className="mb-5 flex items-center justify-between gap-2 border-b border-seafoam/40 pb-4">
-              <h2 className="font-serif text-lg font-medium text-petrol">
+        {/* RIGHT COLUMN (5 cols) */}
+        <aside className="space-y-6 lg:sticky lg:top-24 lg:col-span-5">
+          <section className="rounded-[26px] border border-[#EAE2DE] bg-white p-6 shadow-xs">
+            <div className="mb-5 flex items-center justify-between gap-2 border-b border-[#F0EAE7] pb-4">
+              <h2 className="font-display text-lg font-bold text-[#18292F]">
                 Identitas Brand & Logo
               </h2>
-              <Palette aria-hidden="true" className="h-5 w-5 text-petrol" />
+              <Palette aria-hidden="true" className="h-5 w-5 text-[#2B687B]" />
             </div>
 
-            <div className="flex items-center justify-center rounded-lg border border-seafoam/50 bg-canvas p-5">
-              <img
-                src={form.logoUrl || "/images/logo-ask.png"}
+            <div className="flex items-center justify-center rounded-[20px] border border-[#EAE2DE] bg-[#FFF7F5] p-5">
+              <BrandLogoImg
+                src={form.logoUrl}
                 alt="Logo PT Amanah Selaras Karya"
                 width={182}
                 height={60}
-                referrerPolicy="no-referrer"
-                className="h-14 w-auto max-w-full object-contain"
+                className="h-12 w-auto max-w-full object-contain mix-blend-multiply"
               />
             </div>
 
             <div className="mt-4">
-              <label className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded border border-seafoam/70 bg-seafoam-soft px-4 text-xs font-semibold text-petrol hover:bg-seafoam/40">
+              <label className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-[#CFE4E2] bg-[#E8F4F3] px-4 text-xs font-semibold text-[#1C4856] hover:bg-[#D5EBE8] ask-press">
                 <Upload aria-hidden="true" className="h-4 w-4" />
                 <span>{uploadingLogo ? "Mengunggah..." : "Unggah Logo"}</span>
                 <input
@@ -432,84 +432,77 @@ export default function AdminSettingsPage() {
               </label>
             </div>
 
-            <div className="mt-5 border-t border-seafoam/30 pt-4">
-              <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-petrol-muted">
-                Palet Warna Brand Terkunci
+            <div className="mt-5 border-t border-[#F0EAE7] pt-4">
+              <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-[#526770]">
+                Palet Warna Brand
               </p>
-              <div className="grid grid-cols-2 gap-2 text-xs">
-                <div className="rounded border border-seafoam/50 p-2">
-                  <div className="h-6 rounded border border-seafoam/40 bg-canvas" />
-                  <p className="mt-1 font-mono text-[11px] text-petrol">
-                    #FFF7F5
-                  </p>
-                </div>
-                <div className="rounded border border-seafoam/50 p-2">
-                  <div className="h-6 rounded bg-petrol" />
-                  <p className="mt-1 font-mono text-[11px] text-petrol">
-                    #2B687B
-                  </p>
-                </div>
-                <div className="rounded border border-seafoam/50 p-2">
-                  <div className="h-6 rounded bg-seafoam" />
-                  <p className="mt-1 font-mono text-[11px] text-petrol">
-                    #8CC7C3
-                  </p>
-                </div>
-                <div className="rounded border border-seafoam/50 p-2">
-                  <div className="h-6 rounded bg-crimson" />
-                  <p className="mt-1 font-mono text-[11px] text-petrol">
-                    #DB1B1A
-                  </p>
-                </div>
+              <div className="grid grid-cols-2 gap-2.5 text-xs">
+                {[
+                  { hex: "#FFF7F5", cls: "bg-[#FFF7F5] border border-[#E5DDD9]" },
+                  { hex: "#2B687B", cls: "bg-[#2B687B]" },
+                  { hex: "#8CC7C3", cls: "bg-[#8CC7C3]" },
+                  { hex: "#DB1B1A", cls: "bg-[#DB1B1A]" },
+                ].map((c) => (
+                  <div
+                    key={c.hex}
+                    className="rounded-2xl border border-[#EAE2DE] p-2"
+                  >
+                    <div className={`h-6 rounded-xl ${c.cls}`} />
+                    <p className="mt-1.5 text-center font-mono text-[11px] font-medium text-[#18292F]">
+                      {c.hex}
+                    </p>
+                  </div>
+                ))}
               </div>
             </div>
           </section>
 
-          {/* Card 2: Keamanan Akun Admin */}
-          <section className="rounded-lg border border-seafoam/60 bg-surface p-6">
-            <div className="mb-4 flex items-center justify-between gap-2 border-b border-seafoam/40 pb-4">
-              <h2 className="font-serif text-lg font-medium text-petrol">
-                Keamanan Akun Admin
-              </h2>
-              <ShieldCheck aria-hidden="true" className="h-5 w-5 text-petrol" />
+          <section className="rounded-[26px] bg-[#1C4856] p-6 text-white shadow-lg shadow-[#18292F]/10">
+            <div className="mb-4 flex items-center justify-between gap-2 border-b border-white/15 pb-4">
+              <div>
+                <p className="font-editorial text-xl leading-none text-[#8CC7C3]">
+                  Sesi Aktif
+                </p>
+                <h2 className="mt-1 font-display text-lg font-bold text-white">
+                  Keamanan Akun Admin
+                </h2>
+              </div>
+              <ShieldCheck aria-hidden="true" className="h-5 w-5 text-[#8CC7C3]" />
             </div>
 
-            <div className="rounded-lg border border-seafoam/50 bg-canvas p-4 text-xs">
-              <p className="font-semibold text-petrol">
+            <div className="rounded-2xl border border-white/15 bg-white/10 p-4 text-xs">
+              <p className="font-bold text-white">
                 {user?.name || "Administrator"}
               </p>
-              <p className="mt-0.5 text-petrol-muted">
+              <p className="mt-0.5 text-white/75">
                 {user?.email || "Akun WordPress Administrator"}
               </p>
-              <p className="mt-2 text-[11px] text-petrol-muted">
+              <p className="mt-2 text-[11px] leading-relaxed text-white/70">
                 {preview
                   ? "Mode Pratinjau aktif (tanpa token WordPress)."
                   : "Autentikasi Bearer token terenkripsi SHA-256 aktif (masa berlaku 24 jam)."}
               </p>
             </div>
 
-            <div className="mt-4 flex flex-col gap-2">
+            <div className="mt-4 flex flex-col gap-2.5">
               {wpBase ? (
-                <Button asChild variant="outline" size="sm" className="w-full">
-                  <a
-                    href={`${wpBase}/wp-admin/profile.php`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Kelola Kata Sandi di WordPress
-                  </a>
-                </Button>
+                <a
+                  href={`${wpBase}/wp-admin/profile.php`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-11 w-full items-center justify-center rounded-full border border-white/25 bg-white/10 px-4 text-xs font-semibold text-white hover:bg-white/20 ask-press"
+                >
+                  Kelola Kata Sandi di WordPress
+                </a>
               ) : null}
-              <Button
+              <button
                 type="button"
-                variant="outline"
-                size="sm"
                 onClick={() => void handleLogout()}
-                className="w-full border-crimson/50 text-crimson hover:bg-crimson/10"
+                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#DB1B1A] px-4 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#B51413] ask-press"
               >
                 <LogOut aria-hidden="true" className="h-4 w-4" />
-                Keluar dari Sesi Admin
-              </Button>
+                <span>Keluar dari Sesi Admin</span>
+              </button>
             </div>
           </section>
         </aside>
