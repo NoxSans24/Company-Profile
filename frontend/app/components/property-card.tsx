@@ -4,6 +4,8 @@ import {
   ArrowUpRight,
   Bookmark,
   Building2,
+  ChevronLeft,
+  ChevronRight,
   MapPin,
   MessageCircle,
 } from "lucide-react";
@@ -31,7 +33,10 @@ export function PropertyCard({
   whatsappNumber = "",
 }: PropertyCardProps) {
   const [popKey, setPopKey] = useState(0);
-  const cover = property.gallery[0];
+  const [activeImage, setActiveImage] = useState(0);
+  const images = property.gallery;
+  const imageCount = images.length;
+  const activeIndex = imageCount > 0 ? Math.min(activeImage, imageCount - 1) : 0;
 
   const specs: string[] = [];
   if (property.luasTanah) specs.push(`LT ${property.luasTanah} m²`);
@@ -55,6 +60,12 @@ export function PropertyCard({
     onToggleSave?.(property.slug);
   };
 
+  const showImage = (e: React.MouseEvent<HTMLButtonElement>, index: number) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (imageCount > 0) setActiveImage((index + imageCount) % imageCount);
+  };
+
   return (
     <article
       className="group flex flex-col overflow-hidden rounded-[18px] border border-[#EAE2DE] bg-surface ask-card-enter transition-[transform,box-shadow,border-color] duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:border-seafoam hover:shadow-xl hover:shadow-ask-ink/[0.06]"
@@ -62,28 +73,85 @@ export function PropertyCard({
     >
       {/* Photo frame */}
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-seafoam-soft">
-        <Link
-          to={`/properti/${property.slug}`}
-          className="block h-full w-full text-left transition-transform duration-150 active:scale-[0.99]"
-          aria-label={`Lihat detail ${property.title}`}
-        >
-          {cover ? (
-            <img
-              src={cover.url}
-              alt={cover.alt || property.title}
-              width={cover.width || 800}
-              height={cover.height || 600}
-              loading="lazy"
-              referrerPolicy="no-referrer"
-              className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.05]"
-            />
-          ) : (
-            <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-ask-muted">
-              <Building2 aria-hidden="true" className="h-8 w-8" />
-              <span className="text-xs font-medium">Foto belum tersedia</span>
+        {imageCount > 0 ? (
+          <div
+            className="flex h-full w-full transition-transform duration-500 ease-out"
+            style={{ transform: `translateX(-${activeIndex * 100}%)` }}
+          >
+            {images.map((image, idx) => (
+              <Link
+                key={`${image.url}-${idx}`}
+                to={`/properti/${property.slug}`}
+                className="block h-full w-full shrink-0 text-left transition-transform duration-150 active:scale-[0.99]"
+                aria-label={`Lihat detail ${property.title}`}
+                aria-hidden={idx !== activeIndex}
+                tabIndex={idx === activeIndex ? 0 : -1}
+              >
+                <img
+                  src={image.url}
+                  alt={image.alt || property.title}
+                  width={image.width || 800}
+                  height={image.height || 600}
+                  loading={idx === 0 ? "eager" : "lazy"}
+                  referrerPolicy="no-referrer"
+                  className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.05]"
+                />
+              </Link>
+            ))}
+          </div>
+        ) : (
+          <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-ask-muted">
+            <Building2 aria-hidden="true" className="h-8 w-8" />
+            <span className="text-xs font-medium">Foto belum tersedia</span>
+          </div>
+        )}
+
+        {imageCount > 1 ? (
+          <>
+            <button
+              type="button"
+              onClick={(e) => showImage(e, activeIndex - 1)}
+              aria-label={`Gambar sebelumnya untuk ${property.title}`}
+              className="absolute left-2 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-ask-ink shadow-md hover:bg-white ask-press"
+            >
+              <ChevronLeft
+                aria-hidden="true"
+                className="h-5 w-5"
+                strokeWidth={2.5}
+              />
+            </button>
+            <button
+              type="button"
+              onClick={(e) => showImage(e, activeIndex + 1)}
+              aria-label={`Gambar berikutnya untuk ${property.title}`}
+              className="absolute right-2 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-ask-ink shadow-md hover:bg-white ask-press"
+            >
+              <ChevronRight
+                aria-hidden="true"
+                className="h-5 w-5"
+                strokeWidth={2.5}
+              />
+            </button>
+            <div className="absolute inset-x-0 bottom-1 z-10 flex items-center justify-center gap-0.5">
+              {images.map((_, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={(e) => showImage(e, idx)}
+                  aria-label={`Tampilkan gambar ${idx + 1} dari ${imageCount}`}
+                  aria-current={idx === activeIndex ? "true" : undefined}
+                  className="flex h-11 w-6 items-center justify-center ask-press"
+                >
+                  <span
+                    className={`block h-1.5 rounded-full transition-all duration-200 ${
+                      idx === activeIndex ? "w-4 bg-white" : "w-1.5 bg-white/60"
+                    }`}
+                  />
+                </button>
+              ))}
             </div>
-          )}
-        </Link>
+          </>
+        ) : null}
 
         <span className="pointer-events-none absolute left-2.5 top-2.5 inline-flex items-center rounded-md bg-crimson px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-white">
           {statusText}
