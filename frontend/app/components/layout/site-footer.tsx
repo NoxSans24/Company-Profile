@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Link } from "react-router";
 import {
   ArrowRight,
-  ArrowUp,
   Check,
   Mail,
   MapPin,
@@ -42,10 +41,6 @@ export function SiteFooter({ settings }: { settings: BusinessSettings }) {
     }
     setSubscribed(true);
     setEmail("");
-  };
-
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const addressLine = [settings.address?.trim(), settings.officeHours?.trim()]
@@ -259,30 +254,11 @@ export function SiteFooter({ settings }: { settings: BusinessSettings }) {
         </div>
 
         {/* Minimal Bottom Bar */}
-        <div className="relative z-10 flex flex-col items-center justify-between gap-3 pt-5 text-[11px] text-white/65 sm:flex-row">
+        <div className="relative z-10 pt-5 text-[11px] text-white/65">
           <p className="text-center sm:text-left">
-            © {new Date().getFullYear()}{" "}
             {settings.siteContent?.copyrightText?.trim() ||
-              "PT Amanah Selaras Karya. Seluruh hak cipta dilindungi."}
+              `© ${new Date().getFullYear()} PT Amanah Selaras Karya. Seluruh hak cipta dilindungi.`}
           </p>
-
-          <div className="flex items-center gap-4">
-            <span className="hidden font-editorial text-sm text-[#8CC7C3]/90 md:inline">
-              Amanah, Transparan & Selaras
-            </span>
-            <button
-              type="button"
-              onClick={scrollToTop}
-              aria-label="Kembali ke atas"
-              className="group inline-flex items-center gap-1.5 rounded-full bg-white/8 px-3 py-1.5 text-[11px] font-medium text-white/85 transition-colors hover:bg-white/16 hover:text-white ask-press"
-            >
-              <span>Ke Atas</span>
-              <ArrowUp
-                aria-hidden="true"
-                className="h-3 w-3 transition-transform duration-200 group-hover:-translate-y-0.5"
-              />
-            </button>
-          </div>
         </div>
       </div>
     </footer>
