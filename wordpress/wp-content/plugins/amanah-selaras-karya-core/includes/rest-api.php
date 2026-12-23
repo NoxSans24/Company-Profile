@@ -128,6 +128,7 @@ function ask_format_property(WP_Post $post): array {
         'unggulan' => (bool) $meta('_ask_unggulan'),
         'enableKpr' => $meta('_ask_enable_kpr') === '' ? true : (bool) $meta('_ask_enable_kpr'),
         'brochureUrl' => (string) $meta('_ask_brochure_url'),
+        'whatsappNumber' => (string) $meta('_ask_whatsapp_number'),
         'imageUrls' => $image_urls,
         'gallery' => $gallery,
         'updatedAt' => get_the_modified_date('c', $post),

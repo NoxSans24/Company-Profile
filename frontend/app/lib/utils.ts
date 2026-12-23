@@ -52,6 +52,13 @@ export function formatPropertyDate(iso: string | null | undefined): string {
   }).format(date);
 }
 
+export function resolvePropertyWhatsAppNumber(
+  propertyNumber: string | null | undefined,
+  fallbackNumber: string
+): string {
+  return propertyNumber?.trim() || fallbackNumber;
+}
+
 export function buildPropertyInquiryUrl(
   phone: string,
   slug: string,

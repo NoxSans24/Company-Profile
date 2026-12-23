@@ -8,6 +8,7 @@ import {
   formatRupiah,
   htmlToEditableText,
   propertyTypeLabel,
+  resolvePropertyWhatsAppNumber,
   sanitizeMapsEmbedUrl,
   sanitizeRichHtml,
 } from "../utils";
@@ -170,6 +171,23 @@ describe("Catalog Filtering & Sorting (queryDummyProperties)", () => {
     });
     expect(res.items.every((i) => (i.harga ?? 0) <= 2_000_000_000)).toBe(true);
     expect(res.items.every((i) => (i.luasTanah ?? 0) >= 80)).toBe(true);
+  });
+});
+
+describe("Per-property WhatsApp Number (resolvePropertyWhatsAppNumber)", () => {
+  it("prefers the property agent number and falls back to the office number", () => {
+    expect(
+      resolvePropertyWhatsAppNumber("6281234567890", "6281112345678")
+    ).toBe("6281234567890");
+    expect(resolvePropertyWhatsAppNumber("", "6281112345678")).toBe(
+      "6281112345678"
+    );
+    expect(resolvePropertyWhatsAppNumber("   ", "6281112345678")).toBe(
+      "6281112345678"
+    );
+    expect(resolvePropertyWhatsAppNumber(undefined, "6281112345678")).toBe(
+      "6281112345678"
+    );
   });
 });
 

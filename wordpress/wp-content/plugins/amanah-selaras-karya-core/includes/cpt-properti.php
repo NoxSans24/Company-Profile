@@ -100,6 +100,7 @@ function ask_register_property_meta(): void {
         '_ask_fasilitas',
         '_ask_fasilitas_sekitar',
         '_ask_peta_embed_url',
+        '_ask_whatsapp_number',
         '_ask_galeri_ids',
     ];
 
@@ -241,6 +242,10 @@ function ask_render_property_metabox(WP_Post $post): void {
             <td><textarea name="ask_fasilitas_sekitar" id="ask_fasilitas_sekitar" rows="3" class="large-text"><?php echo esc_textarea((string) $get('_ask_fasilitas_sekitar')); ?></textarea></td>
         </tr>
         <tr>
+            <th><label for="ask_whatsapp_number">Nomor WhatsApp Agen Properti (opsional)</label></th>
+            <td><input type="text" name="ask_whatsapp_number" id="ask_whatsapp_number" class="regular-text" value="<?php echo esc_attr((string) $get('_ask_whatsapp_number')); ?>" placeholder="62812xxxxxxxx"></td>
+        </tr>
+        <tr>
             <th><label for="ask_peta_embed_url">URL Peta Google Maps (opsional)</label></th>
             <td><input type="url" name="ask_peta_embed_url" id="ask_peta_embed_url" class="large-text" value="<?php echo esc_attr((string) $get('_ask_peta_embed_url')); ?>"></td>
         </tr>
@@ -301,6 +306,9 @@ add_action('save_post_properti', function (int $post_id) {
 
     if (isset($_POST['ask_peta_embed_url'])) {
         update_post_meta($post_id, '_ask_peta_embed_url', ask_sanitize_maps_embed_url((string) wp_unslash($_POST['ask_peta_embed_url'])));
+    }
+    if (isset($_POST['ask_whatsapp_number'])) {
+        update_post_meta($post_id, '_ask_whatsapp_number', preg_replace('/[^0-9]/', '', (string) wp_unslash($_POST['ask_whatsapp_number'])));
     }
 
     $int_map = [

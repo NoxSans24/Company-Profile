@@ -41,6 +41,7 @@ import {
   calculateKprMonthly,
   formatRupiah,
   propertyTypeLabel,
+  resolvePropertyWhatsAppNumber,
   sanitizeMapsEmbedUrl,
   sanitizeRichHtml,
 } from "~/lib/utils";
@@ -199,9 +200,13 @@ export default function PropertyDetailPage() {
     : "";
 
   const waMessage = `Halo Amanah Selaras Karya, saya tertarik dengan properti "${property.title}" (${property.lokasi || slug}) seharga ${formatRupiah(property.harga)}. Mohon informasi lebih lanjut dan jadwal survei lokasi.`;
-  const waUrl = buildWhatsAppUrl(settings.whatsappNumber, waMessage);
+  const contactWhatsapp = resolvePropertyWhatsAppNumber(
+    property.whatsappNumber,
+    settings.whatsappNumber
+  );
+  const waUrl = buildWhatsAppUrl(contactWhatsapp, waMessage);
   const waKprUrl = buildWhatsAppUrl(
-    settings.whatsappNumber,
+    contactWhatsapp,
     showKprSim
       ? `Halo Amanah Selaras Karya, saya ingin berkonsultasi mengenai proses KPR untuk properti "${property.title}" (estimasi DP ${dpPercent}%, tenor ${tenorYears} tahun, perkiraan cicilan ${formatRupiah(estimatedMonthly)}/bln).`
       : `Halo Amanah Selaras Karya, saya ingin berkonsultasi mengenai pembiayaan properti "${property.title}".`

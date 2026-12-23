@@ -317,6 +317,9 @@ function ask_save_property_from_json(int $post_id, array $p): void {
     if (array_key_exists('brochureUrl', $p)) {
         update_post_meta($post_id, '_ask_brochure_url', esc_url_raw((string) $p['brochureUrl'], ['http', 'https']));
     }
+    if (array_key_exists('whatsappNumber', $p)) {
+        update_post_meta($post_id, '_ask_whatsapp_number', preg_replace('/[^0-9]/', '', (string) $p['whatsappNumber']));
+    }
 
     if (isset($p['fasilitas']) && is_array($p['fasilitas'])) {
         update_post_meta($post_id, '_ask_fasilitas', sanitize_textarea_field(implode("\n", $p['fasilitas'])));

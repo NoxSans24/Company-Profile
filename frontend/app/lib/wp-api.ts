@@ -31,6 +31,7 @@ export interface PropertyItem {
   unggulan: boolean;
   enableKpr?: boolean;
   brochureUrl?: string;
+  whatsappNumber?: string;
   imageUrls?: string[];
   gallery: PropertyImage[];
   updatedAt: string;

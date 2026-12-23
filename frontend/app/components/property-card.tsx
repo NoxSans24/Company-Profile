@@ -15,6 +15,7 @@ import {
   formatPropertyDate,
   formatRupiah,
   propertyTypeLabel,
+  resolvePropertyWhatsAppNumber,
 } from "~/lib/utils";
 
 interface PropertyCardProps {
@@ -48,7 +49,7 @@ export function PropertyCard({
   const typeLabel = property.tipe ? propertyTypeLabel(property.tipe) : "";
   const dateLabel = formatPropertyDate(property.updatedAt);
   const waUrl = buildPropertyInquiryUrl(
-    whatsappNumber,
+    resolvePropertyWhatsAppNumber(property.whatsappNumber, whatsappNumber),
     property.slug,
     property.title
   );

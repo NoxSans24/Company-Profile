@@ -64,6 +64,7 @@ export default function AdminEditPropertyPage() {
   const [kamarMandi, setKamarMandi] = useState("");
   const [garasi, setGarasi] = useState("");
   const [legalitas, setLegalitas] = useState("");
+  const [whatsappNumber, setWhatsappNumber] = useState("");
   const [kondisi, setKondisi] = useState("");
   const [fasilitas, setFasilitas] = useState<string[]>([]);
   const [customFacility, setCustomFacility] = useState("");
@@ -111,6 +112,7 @@ export default function AdminEditPropertyPage() {
         setKamarMandi(p.kamarMandi ? String(p.kamarMandi) : "");
         setGarasi(p.garasi || "");
         setLegalitas(p.legalitasTerverifikasi || "");
+        setWhatsappNumber(p.whatsappNumber || "");
         setKondisi(p.kondisi || "");
         setFasilitas(p.fasilitas || []);
         setFasilitasSekitarText((p.fasilitasSekitar || []).join("\n"));
@@ -241,6 +243,7 @@ export default function AdminEditPropertyPage() {
       kamarMandi: kamarMandi ? Number(kamarMandi) : null,
       garasi,
       legalitasTerverifikasi: legalitas,
+      whatsappNumber: whatsappNumber.trim(),
       kondisi,
       fasilitas,
       fasilitasSekitar: fasilitasSekitarText
@@ -443,6 +446,28 @@ export default function AdminEditPropertyPage() {
                   placeholder="Contoh: SHM / HGB"
                   className={INPUT_CLASS}
                 />
+              </div>
+
+              <div className="sm:col-span-2">
+                <label
+                  htmlFor="ep-whatsapp"
+                  className="mb-1.5 block text-xs font-semibold text-[#18292F]"
+                >
+                  Nomor WhatsApp Agen Properti (Opsional)
+                </label>
+                <input
+                  id="ep-whatsapp"
+                  type="tel"
+                  inputMode="tel"
+                  value={whatsappNumber}
+                  onChange={(e) => setWhatsappNumber(e.target.value)}
+                  placeholder="62812xxxxxxxx"
+                  className={INPUT_CLASS}
+                />
+                <p className="mt-1.5 text-[11px] text-[#526770]">
+                  Format 62812xxxxxxxx. Kosongkan untuk memakai nomor WhatsApp
+                  resmi di halaman Pengaturan.
+                </p>
               </div>
 
               <div className="sm:col-span-2">
