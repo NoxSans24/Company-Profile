@@ -170,10 +170,7 @@ export function PropertyCard({
           )}
         </div>
 
-        <div className="mt-auto flex items-center justify-between gap-2 border-t border-[#F0EAE7] pt-3">
-          <p className="min-w-0 truncate text-[11px] font-medium text-ask-muted">
-            Tim Amanah Selaras Karya
-          </p>
+        <div className="mt-auto flex items-center justify-end border-t border-[#F0EAE7] pt-3">
           <div className="flex shrink-0 items-center gap-1.5">
             {waUrl ? (
               <a
