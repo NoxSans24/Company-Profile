@@ -77,6 +77,8 @@ export default function AdminContentPage() {
   const [newTestiRole, setNewTestiRole] = useState("");
   const [newTestiQuote, setNewTestiQuote] = useState("");
   const [newTestiAvatar, setNewTestiAvatar] = useState("");
+  const [newTestiPropertyImg, setNewTestiPropertyImg] = useState("");
+  const [newTestiPropertyLabel, setNewTestiPropertyLabel] = useState("");
   const [newTestiRating, setNewTestiRating] = useState(5);
 
   useEffect(() => {
@@ -136,6 +138,12 @@ export default function AdminContentPage() {
           quote: newTestiQuote.trim(),
           avatarUrl: newTestiAvatar.trim(),
           rating: newTestiRating,
+          ...(newTestiPropertyImg.trim()
+            ? { propertyImageUrl: newTestiPropertyImg.trim() }
+            : {}),
+          ...(newTestiPropertyLabel.trim()
+            ? { propertyLabel: newTestiPropertyLabel.trim() }
+            : {}),
         },
       ],
     }));
@@ -143,6 +151,8 @@ export default function AdminContentPage() {
     setNewTestiRole("");
     setNewTestiQuote("");
     setNewTestiAvatar("");
+    setNewTestiPropertyImg("");
+    setNewTestiPropertyLabel("");
     setNewTestiRating(5);
   };
 
@@ -585,6 +595,20 @@ export default function AdminContentPage() {
                       ))}
                     </select>
                   </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <input
+                      value={newTestiPropertyImg}
+                      onChange={(e) => setNewTestiPropertyImg(e.target.value)}
+                      placeholder="URL foto unit properti latar (opsional)"
+                      className={INPUT_CLASS}
+                    />
+                    <input
+                      value={newTestiPropertyLabel}
+                      onChange={(e) => setNewTestiPropertyLabel(e.target.value)}
+                      placeholder="Nama unit / transaksi (opsional)"
+                      className={INPUT_CLASS}
+                    />
+                  </div>
                   <textarea
                     rows={2}
                     value={newTestiQuote}
@@ -618,6 +642,11 @@ export default function AdminContentPage() {
                           <p className="mt-1 text-xs leading-relaxed text-[#526770]">
                             &ldquo;{t.quote}&rdquo;
                           </p>
+                          {t.propertyLabel ? (
+                            <p className="mt-1 text-[11px] font-medium text-[#2B687B]">
+                              Unit: {t.propertyLabel}
+                            </p>
+                          ) : null}
                         </div>
                         <button
                           type="button"

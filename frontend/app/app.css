@@ -265,6 +265,35 @@ select:not([multiple])::picker-icon {
   }
 }
 
+@keyframes askPropertyDrift {
+  from {
+    transform: scale(1.015);
+  }
+  to {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes askQuoteSwap {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes askSegmentFill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
 .page-transition,
 .ask-page-enter {
   animation: pageFadeSlideIn 280ms var(--ease-ask) backwards;

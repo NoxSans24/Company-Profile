@@ -60,6 +60,10 @@ export interface TestimonialItem {
   quote: string;
   avatarUrl?: string;
   rating?: number;
+  propertyImageUrl?: string;
+  propertyLabel?: string;
+  propertyTransaction?: string;
+  propertySlug?: string;
 }
 
 export interface SiteContentSettings {

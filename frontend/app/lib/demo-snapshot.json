@@ -28,28 +28,44 @@
           "role": "Pembeli Rumah, BSD City",
           "quote": "Proses survei lokasi cepat, kondisi rumah disampaikan apa adanya, dan tim membantu koordinasi dokumen sampai akad. Saya merasa tenang karena semua biaya dijelaskan sejak awal.",
           "avatarUrl": "/images/avatars/dimas.jpg",
-          "rating": 5
+          "rating": 5,
+          "propertyImageUrl": "/images/ask-house-cluster.jpg",
+          "propertyLabel": "Cluster Harmoni Residence 2 Lantai BSD City",
+          "propertyTransaction": "Unit Dibeli",
+          "propertySlug": "cluster-harmoni-residence-2-lantai-bsd-city"
         },
         {
           "name": "Ratna Kusuma",
           "role": "Pemilik Ruko, Bekasi",
           "quote": "Titip jual ruko berjalan transparan. Laporan calon pembeli rutin diterima, negosiasi difasilitasi dengan jelas, dan transaksi selesai sesuai target waktu.",
           "avatarUrl": "/images/avatars/ratna.jpg",
-          "rating": 5
+          "rating": 5,
+          "propertyImageUrl": "/images/ask-ruko.jpg",
+          "propertyLabel": "Ruko 3 Lantai Boulevard Summarecon Bekasi",
+          "propertyTransaction": "Unit Terjual",
+          "propertySlug": "ruko-3-lantai-boulevard-komersial-summarecon-bekasi"
         },
         {
           "name": "Andi & Laras Wijaya",
           "role": "Pembeli Rumah Pertama, Depok",
           "quote": "Sebagai pembeli rumah pertama, kami banyak dibantu memahami alur KPR dan dokumen. Komunikasi dengan notaris dan bank juga difasilitasi dengan rapi.",
           "avatarUrl": "/images/avatars/andi-laras.jpg",
-          "rating": 5
+          "rating": 5,
+          "propertyImageUrl": "/images/ask-townhouse.jpg",
+          "propertyLabel": "Rumah Hook Minimalis 2 Lantai Cinere Depok",
+          "propertyTransaction": "Unit Dibeli",
+          "propertySlug": "rumah-hook-minimalis-2-lantai-cinere-depok"
         },
         {
           "name": "Fajar Nugroho",
           "role": "Investor Properti, Tangerang Selatan",
           "quote": "Informasi legalitas dan potensi sewa setiap unit disampaikan lengkap. Saya bisa membandingkan beberapa opsi sebelum memutuskan pembelian.",
           "avatarUrl": "/images/avatars/fajar.jpg",
-          "rating": 5
+          "rating": 5,
+          "propertyImageUrl": "/images/ask-apartment.jpg",
+          "propertyLabel": "Apartemen Modern 2BR Full Furnished BSD City",
+          "propertyTransaction": "Unit Investasi",
+          "propertySlug": "apartemen-modern-2br-full-furnished-bsd-city"
         }
       ],
       "footerDescription": "Membantu keluarga dan pelaku usaha menemukan, menjual, serta menyewakan properti dengan informasi transparan dan pendampingan transaksi yang amanah.",

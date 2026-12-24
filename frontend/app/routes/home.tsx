@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   Form,
   Link,
@@ -10,7 +10,6 @@ import {
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
-  ArrowLeft,
   ArrowRight,
   Building2,
   CheckCircle2,
@@ -21,7 +20,6 @@ import {
   MessageCircle,
   Search,
   ShieldCheck,
-  Star,
 } from "lucide-react";
 import type { Route } from "./+types/home";
 import {
@@ -36,6 +34,7 @@ import { useToast } from "~/components/ui/toast";
 import { PropertyCard } from "~/components/property-card";
 import { SlidingTabs } from "~/components/sliding-tabs";
 import { StackedApproachDeck } from "~/components/stacked-approach-deck";
+import { TestimonialsMarquee } from "~/components/testimonials-marquee";
 import { useSavedProperties } from "~/components/saved-properties";
 import {
   EmptyState,
@@ -161,12 +160,6 @@ const SERVICE_ROWS = [
   },
 ];
 
-const STORY_BACKDROPS = [
-  "/images/ask-apartment.jpg",
-  "/images/ask-ruko.jpg",
-  "/images/ask-townhouse.jpg",
-];
-
 export default function HomePage() {
   const { toast } = useToast();
   const { result, articles } = useLoaderData<typeof loader>();
@@ -177,9 +170,6 @@ export default function HomePage() {
 
   const [activeTab, setActiveTab] = useState<HomeTab>("semua");
   const [activeServiceIdx, setActiveServiceIdx] = useState(0);
-  const [storyIdx, setStoryIdx] = useState(0);
-  const [storyDir, setStoryDir] = useState<1 | -1>(1);
-  const [storyPaused, setStoryPaused] = useState(false);
   const [visitState, setVisitState] = useState<{
     status: "idle" | "submitting" | "success" | "error";
     message?: string;
@@ -210,15 +200,6 @@ export default function HomePage() {
   const heroImageUrl =
     settings.siteContent?.heroImageUrl?.trim() || "/images/ask-hero.jpg";
   const testimonials = settings.siteContent?.testimonials ?? [];
-  const testimonialCount = testimonials.length;
-  useEffect(() => {
-    if (testimonialCount < 2 || storyPaused) return;
-    const timer = setInterval(() => {
-      setStoryDir(1);
-      setStoryIdx((prev) => (prev + 1) % testimonialCount);
-    }, 3000);
-    return () => clearInterval(timer);
-  }, [testimonialCount, storyPaused]);
   const availableLocations = result.data?.availableFilters.locations ?? [];
   const availableTypes =
     result.data?.availableFilters.types &&
@@ -263,20 +244,6 @@ export default function HomePage() {
     })
     .slice(0, 6);
 
-  const cycleStory = (dir: -1 | 1) => {
-    if (testimonials.length === 0) return;
-    setStoryDir(dir);
-    setStoryIdx(
-      (prev) => (prev + dir + testimonials.length) % testimonials.length
-    );
-  };
-
-  const selectStory = (idx: number) => {
-    if (idx === storyIdx) return;
-    setStoryDir(idx > storyIdx ? 1 : -1);
-    setStoryIdx(idx);
-  };
-
   const onVisitSubmit = async (values: SurveiFormValues) => {
     setVisitState({ status: "submitting" });
     const waLink = buildWhatsAppUrl(
@@ -316,20 +283,6 @@ export default function HomePage() {
     ...(settings.address ? { address: settings.address } : {}),
     ...(settings.officeHours ? { openingHours: settings.officeHours } : {}),
   };
-
-  const activeStory = testimonials[storyIdx] ?? testimonials[0];
-  const activeBackdrop = STORY_BACKDROPS[storyIdx % STORY_BACKDROPS.length];
-  const activeRating = Math.max(
-    1,
-    Math.min(5, Math.round(activeStory?.rating ?? 5))
-  );
-  const activeInitials = (activeStory?.name ?? "")
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => word[0])
-    .join("")
-    .toUpperCase();
 
   return (
     <div className="overflow-x-clip bg-canvas">
@@ -911,197 +864,31 @@ export default function HomePage() {
       {/* 6. Cerita & Testimoni Klien (CMS-driven, honest fallback when empty) */}
       <section
         aria-labelledby="heading-testimoni"
-        className="bg-ask-surface-warm py-14 lg:py-20"
+        className="overflow-x-clip bg-ask-surface-warm py-16 lg:py-24"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto mb-10 max-w-xl text-center">
-            <h2 id="heading-testimoni" className="leading-[1.08] text-ask-ink">
-              <span className="block font-editorial text-4xl text-petrol sm:text-5xl">
+          <div className="mx-auto mb-10 max-w-2xl text-center sm:mb-12 lg:mb-14">
+            <h2
+              id="heading-testimoni"
+              className="text-balance leading-[1.1] text-ask-ink"
+            >
+              <span className="block font-editorial text-3xl text-petrol sm:text-5xl">
                 Setiap Transaksi
               </span>
-              <span className="block font-display text-3xl font-bold sm:text-4xl">
+              <span className="mt-1 block font-display text-2xl font-bold sm:text-4xl">
                 Punya Cerita Berharga
               </span>
             </h2>
-            <p className="mt-3 text-sm text-ask-muted">
+            <p className="mx-auto mt-3.5 max-w-lg text-sm leading-relaxed text-ask-muted sm:text-[15px]">
               Pengalaman klien yang telah selesai bertransaksi bersama Amanah
               Selaras Karya.
             </p>
           </div>
 
-          {testimonials.length > 0 && activeStory ? (
-            <div
-              className="relative flex min-h-[440px] flex-col justify-between overflow-hidden rounded-[28px] bg-ask-ink p-5 sm:min-h-[500px] sm:p-8"
-              onMouseEnter={() => setStoryPaused(true)}
-              onMouseLeave={() => setStoryPaused(false)}
-              onFocusCapture={() => setStoryPaused(true)}
-              onBlurCapture={() => setStoryPaused(false)}
-            >
-              <div className="absolute inset-0" aria-hidden="true">
-                {STORY_BACKDROPS.map((bg, i) => {
-                  const isActive = i === storyIdx % STORY_BACKDROPS.length;
-                  return (
-                    <div
-                      key={bg}
-                      className={`absolute inset-0 transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                        isActive
-                          ? "scale-100 opacity-100"
-                          : "pointer-events-none scale-[1.04] opacity-0"
-                      }`}
-                    >
-                      <img
-                        src={bg}
-                        alt=""
-                        width={1280}
-                        height={720}
-                        loading="lazy"
-                        className="h-full w-full object-cover"
-                      />
-                    </div>
-                  );
-                })}
-                <div className="absolute inset-0 bg-gradient-to-t from-ask-ink/85 via-ask-ink/40 to-ask-ink/40" />
-              </div>
-
-              {testimonials.length > 1 ? (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => cycleStory(-1)}
-                    aria-label="Testimoni sebelumnya"
-                    className="group/prev absolute left-6 top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-surface text-ask-ink shadow-lg hover:bg-petrol-dark hover:text-white sm:flex ask-arrow-btn"
-                  >
-                    <ArrowLeft aria-hidden="true" className="h-4 w-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => cycleStory(1)}
-                    aria-label="Testimoni berikutnya"
-                    className="group/next absolute right-6 top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-surface text-ask-ink shadow-lg hover:bg-petrol-dark hover:text-white sm:flex ask-arrow-btn"
-                  >
-                    <ArrowRight aria-hidden="true" className="h-4 w-4" />
-                  </button>
-                </>
-              ) : null}
-
-              {/* Centered Framed Card */}
-              <div className="relative z-10 flex flex-1 items-center justify-center py-6">
-                <div
-                  key={`${activeStory.name}-${storyIdx}`}
-                  className={`relative w-full max-w-md rounded-[24px] border-2 border-white/80 bg-white/12 p-2 shadow-2xl ${
-                    storyDir === 1 ? "ask-slide-next" : "ask-slide-prev"
-                  }`}
-                >
-                  <div
-                    role="img"
-                    aria-label={`Rating ${activeRating} dari 5 bintang`}
-                    className="absolute right-4 top-4 z-10 flex items-center gap-0.5 rounded-full bg-white/95 px-2.5 py-1.5 shadow-lg"
-                  >
-                    {Array.from({ length: 5 }).map((_, i) => (
-                      <Star
-                        key={i}
-                        aria-hidden="true"
-                        className={`h-3.5 w-3.5 ${
-                          i < activeRating
-                            ? "fill-[#F59E0B] text-[#F59E0B]"
-                            : "fill-transparent text-[#D4CBC7]"
-                        }`}
-                      />
-                    ))}
-                  </div>
-                  <div className="mb-2 aspect-[16/10] overflow-hidden rounded-[16px]">
-                    <img
-                      src={activeBackdrop}
-                      alt={`Ilustrasi transaksi ${activeStory.name}`}
-                      width={640}
-                      height={400}
-                      loading="lazy"
-                      className="h-full w-full object-cover ask-image-reveal"
-                    />
-                  </div>
-                  <div className="space-y-4 rounded-[16px] bg-surface p-5">
-                    <p className="text-sm leading-relaxed text-ask-ink">
-                      &ldquo;{activeStory.quote}&rdquo;
-                    </p>
-                    <div className="flex items-center justify-between gap-2 border-t border-[#F0EAE7] pt-3">
-                      <div className="flex min-w-0 items-center gap-3">
-                        {activeStory.avatarUrl ? (
-                          <img
-                            src={activeStory.avatarUrl}
-                            alt={`Foto ${activeStory.name}`}
-                            width={40}
-                            height={40}
-                            loading="lazy"
-                            className="h-10 w-10 shrink-0 rounded-full border-2 border-white object-cover shadow"
-                          />
-                        ) : (
-                          <span
-                            aria-hidden="true"
-                            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-petrol text-xs font-bold text-white"
-                          >
-                            {activeInitials || "AS"}
-                          </span>
-                        )}
-                        <div className="min-w-0">
-                          <p className="text-xs font-bold text-ask-ink">
-                            {activeStory.name}
-                          </p>
-                          {activeStory.role ? (
-                            <p className="text-xs text-ask-muted">
-                              {activeStory.role}
-                            </p>
-                          ) : null}
-                        </div>
-                      </div>
-                      {testimonials.length > 1 ? (
-                        <div className="flex items-center gap-1.5">
-                          {testimonials.map((t, i) => (
-                            <button
-                              key={`${t.name}-${i}`}
-                              type="button"
-                              onClick={() => selectStory(i)}
-                              aria-label={`Pilih testimoni ${t.name}`}
-                              className={`h-2 rounded-full transition-all duration-300 ${
-                                i === storyIdx
-                                  ? "w-6 bg-petrol"
-                                  : "w-2 bg-[#D4CBC7] hover:bg-seafoam"
-                              }`}
-                            />
-                          ))}
-                        </div>
-                      ) : null}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-            </div>
-          ) : (
-            <div className="mx-auto max-w-3xl rounded-[28px] border border-[#EAE2DE] bg-surface p-8 text-center shadow-sm sm:p-10">
-              <p className="font-editorial text-2xl text-petrol">
-                Ulasan Terverifikasi
-              </p>
-              <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-ask-muted">
-                Kami hanya menayangkan testimoni dari klien yang telah selesai
-                bertransaksi dan memberikan izin publikasi. Ulasan terverifikasi
-                akan tampil otomatis di sini setelah dipublikasikan melalui CMS.
-              </p>
-              <div className="mt-6 flex flex-wrap justify-center gap-3">
-                <Link
-                  to="/tentang-kami"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full bg-petrol px-6 text-xs font-bold uppercase tracking-wider text-white hover:bg-petrol-dark ask-press"
-                >
-                  <span>Pelajari Standar Kami</span>
-                </Link>
-                <Link
-                  to="/kontak"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#DDD4CF] bg-canvas px-6 text-xs font-semibold text-ask-ink hover:border-petrol ask-press"
-                >
-                  <span>Konsultasi Langsung</span>
-                </Link>
-              </div>
-            </div>
-          )}
+          <TestimonialsMarquee
+            testimonials={testimonials}
+            properties={result.data?.items ?? []}
+          />
         </div>
       </section>
 
