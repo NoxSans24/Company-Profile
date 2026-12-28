@@ -8,9 +8,12 @@ import {
   Building2,
   FileEdit,
   HelpCircle,
+  History,
   Inbox,
   LogOut,
   Settings,
+  Trash2,
+  Users,
   X,
 } from "lucide-react";
 import {
@@ -24,12 +27,26 @@ import {
 import { cn } from "~/lib/utils";
 import { BrandLogoImg } from "~/components/brand-logo-img";
 
-const ADMIN_NAV = [
+const ADMIN_NAV: {
+  to: string;
+  label: string;
+  icon: typeof Building2;
+  end?: boolean;
+  adminOnly?: boolean;
+}[] = [
   { to: "/admin", label: "Daftar Properti", icon: Building2, end: true },
   { to: "/admin/permintaan", label: "Survei & Titip Jual", icon: Inbox },
   { to: "/admin/konten", label: "Editor Konten Web", icon: FileEdit },
   { to: "/admin/artikel", label: "Kelola Artikel", icon: BookOpen },
   { to: "/admin/faq", label: "Kelola FAQ", icon: HelpCircle },
+  { to: "/admin/sampah", label: "Tempat Sampah", icon: Trash2 },
+  { to: "/admin/aktivitas", label: "Log Aktivitas", icon: History },
+  {
+    to: "/admin/pengguna",
+    label: "Kelola Pengguna",
+    icon: Users,
+    adminOnly: true,
+  },
   { to: "/admin/pengaturan", label: "Pengaturan Kontak", icon: Settings },
 ];
 
@@ -104,12 +121,18 @@ export function AdminLayout({
       />
 
       {/* Brand Pill */}
-      <div className="relative z-10 space-y-2.5 border-b border-white/10 px-5 py-5">
+      <div
+        className={`relative z-10 border-b border-white/10 ${
+          isMobile ? "space-y-1 px-3 py-2.5" : "space-y-2.5 px-5 py-5"
+        }`}
+      >
         <div className="flex items-center justify-between gap-2.5">
           <Link
             to="/admin"
             onClick={() => setMobileOpen(false)}
-            className="flex flex-1 items-center justify-center rounded-full bg-white px-4 py-2 shadow-xs ask-press"
+            className={`flex flex-1 items-center justify-center rounded-full bg-white shadow-xs ask-press ${
+              isMobile ? "px-3 py-1.5" : "px-4 py-2"
+            }`}
             aria-label="Dashboard Admin PT Amanah Selaras Karya"
           >
             <BrandLogoImg
@@ -117,7 +140,9 @@ export function AdminLayout({
               alt="Logo PT Amanah Selaras Karya"
               width={140}
               height={36}
-              className="h-7 w-auto max-w-full select-none object-contain"
+              className={`w-auto max-w-full select-none object-contain ${
+                isMobile ? "h-6" : "h-7"
+              }`}
             />
           </Link>
           {isMobile ? (
@@ -125,21 +150,32 @@ export function AdminLayout({
               <button
                 type="button"
                 aria-label="Tutup menu admin"
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/15 text-white hover:bg-[#DB1B1A] ask-press"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 text-white hover:bg-[#DB1B1A] ask-press"
               >
                 <X aria-hidden="true" className="h-4 w-4" />
               </button>
             </Dialog.Close>
           ) : null}
         </div>
-        <p className="text-center font-editorial text-sm text-[#8CC7C3]">
+        <p
+          className={`text-center font-editorial text-[#8CC7C3] ${
+            isMobile ? "text-xs" : "text-sm"
+          }`}
+        >
           Ruang Kerja Admin
         </p>
       </div>
 
       {/* Navigation */}
-      <nav aria-label="Menu Admin" className="relative z-10 flex-1 space-y-1.5 p-4">
-        {ADMIN_NAV.map((item) => {
+      <nav
+        aria-label="Menu Admin"
+        className={`no-scrollbar relative z-10 min-h-0 flex-1 overflow-y-auto ${
+          isMobile ? "space-y-0.5 p-2.5" : "space-y-1 p-4"
+        }`}
+      >
+        {ADMIN_NAV.filter(
+          (item) => !item.adminOnly || preview || user?.canManage
+        ).map((item) => {
           const Icon = item.icon;
           return (
             <NavLink
@@ -149,7 +185,10 @@ export function AdminLayout({
               onClick={() => setMobileOpen(false)}
               className={({ isActive }) =>
                 cn(
-                  "flex min-h-11 items-center gap-3 rounded-full px-4 text-xs font-semibold tracking-wide transition-all duration-200 ask-press",
+                  "flex items-center gap-3 rounded-full font-semibold tracking-wide transition-all duration-200 ask-press",
+                  isMobile
+                    ? "min-h-9 px-3.5 text-[11px]"
+                    : "min-h-11 px-4 text-xs",
                   isActive
                     ? "bg-[#DB1B1A] text-white shadow-md shadow-black/20"
                     : "text-white/75 hover:bg-white/10 hover:text-white"
@@ -162,10 +201,12 @@ export function AdminLayout({
           );
         })}
 
-        <div className="pt-4">
+        <div className={isMobile ? "pt-1.5" : "pt-4"}>
           <Link
             to="/"
-            className="flex min-h-11 items-center justify-between gap-2 rounded-full border border-white/15 bg-white/6 px-4 text-xs font-semibold text-white/85 transition-colors hover:bg-white/14 hover:text-white ask-press"
+            className={`flex items-center justify-between gap-2 rounded-full border border-white/15 bg-white/6 px-4 font-semibold text-white/85 transition-colors hover:bg-white/14 hover:text-white ask-press ${
+              isMobile ? "min-h-9 text-[11px]" : "min-h-11 text-xs"
+            }`}
           >
             <span>Lihat Website Publik</span>
             <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5 text-[#8CC7C3]" />
@@ -174,8 +215,16 @@ export function AdminLayout({
       </nav>
 
       {/* Sync Status & Profile Footer */}
-      <div className="relative z-10 space-y-3 border-t border-white/10 p-4">
-        <div className="rounded-2xl border border-white/12 bg-[#1C4856]/75 p-3.5 text-xs">
+      <div
+        className={`relative z-10 border-t border-white/10 ${
+          isMobile ? "space-y-2 p-2.5" : "space-y-3 p-4"
+        }`}
+      >
+        <div
+          className={`rounded-2xl border border-white/12 bg-[#1C4856]/75 ${
+            isMobile ? "px-3 py-2 text-[11px]" : "p-3.5 text-xs"
+          }`}
+        >
           <p className="flex items-center gap-2 font-semibold text-white">
             <span
               aria-hidden="true"
@@ -185,23 +234,37 @@ export function AdminLayout({
             />
             <span>{preview ? "Mode Pratinjau UI" : "Tersinkron ke CMS"}</span>
           </p>
-          <p className="mt-1 text-[11px] leading-relaxed text-white/70">
-            {preview
-              ? "Perubahan tidak ditulis ke database WordPress."
-              : "Data terhubung langsung ke WordPress REST API."}
-          </p>
+          {!isMobile ? (
+            <p className="mt-1 text-[11px] leading-relaxed text-white/70">
+              {preview
+                ? "Perubahan tidak ditulis ke database WordPress."
+                : "Data terhubung langsung ke WordPress REST API."}
+            </p>
+          ) : null}
         </div>
 
         <div className="flex items-center justify-between gap-2.5 px-1">
           <div className="flex min-w-0 items-center gap-2.5">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/14 font-display text-xs font-bold text-white">
+            <span
+              className={`flex shrink-0 items-center justify-center rounded-full bg-white/14 font-display font-bold text-white ${
+                isMobile ? "h-8 w-8 text-[11px]" : "h-9 w-9 text-xs"
+              }`}
+            >
               {initials}
             </span>
             <div className="min-w-0">
-              <p className="truncate text-xs font-semibold text-white">
+              <p
+                className={`truncate font-semibold text-white ${
+                  isMobile ? "text-[11px]" : "text-xs"
+                }`}
+              >
                 {user?.name || "Admin"}
               </p>
-              <p className="truncate text-[11px] text-white/65">
+              <p
+                className={`truncate text-white/65 ${
+                  isMobile ? "text-[10px]" : "text-[11px]"
+                }`}
+              >
                 {user?.email || "Administrator"}
               </p>
             </div>
@@ -210,7 +273,9 @@ export function AdminLayout({
             type="button"
             onClick={() => void handleLogout()}
             aria-label="Keluar dari dashboard"
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/8 text-white/80 transition-colors hover:bg-[#DB1B1A] hover:text-white ask-press"
+            className={`inline-flex shrink-0 items-center justify-center rounded-full bg-white/8 text-white/80 transition-colors hover:bg-[#DB1B1A] hover:text-white ask-press ${
+              isMobile ? "h-9 w-9" : "h-10 w-10"
+            }`}
           >
             <LogOut aria-hidden="true" className="h-4 w-4" />
           </button>

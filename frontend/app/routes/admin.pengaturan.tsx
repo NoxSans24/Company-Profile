@@ -3,6 +3,7 @@ import { useNavigate, useOutletContext, useRevalidator } from "react-router";
 import {
   CheckCircle2,
   ExternalLink,
+  KeyRound,
   LogOut,
   MapPin,
   MessageCircle,
@@ -14,6 +15,7 @@ import {
 } from "lucide-react";
 import { getWpBaseUrl, type BusinessSettings } from "~/lib/wp-api";
 import {
+  adminChangePassword,
   adminLogout,
   adminSaveSettings,
   adminUploadMedia,
@@ -52,6 +54,10 @@ export default function AdminSettingsPage() {
   const [uploadingLogo, setUploadingLogo] = useState(false);
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [pwCurrent, setPwCurrent] = useState("");
+  const [pwNew, setPwNew] = useState("");
+  const [pwConfirm, setPwConfirm] = useState("");
+  const [changingPw, setChangingPw] = useState(false);
 
   const user = getAdminUser();
   const preview = isPreviewSession();
@@ -98,6 +104,32 @@ export default function AdminSettingsPage() {
     navigate("/admin/login", { replace: true });
   };
 
+  const handleChangePassword = async () => {
+    if (pwNew.length < 8) {
+      toast("Kata sandi baru minimal 8 karakter.", "error");
+      return;
+    }
+    if (pwNew !== pwConfirm) {
+      toast("Konfirmasi kata sandi baru tidak cocok.", "error");
+      return;
+    }
+    if (pwNew === pwCurrent) {
+      toast("Kata sandi baru harus berbeda dari kata sandi saat ini.", "error");
+      return;
+    }
+    setChangingPw(true);
+    const res = await adminChangePassword(pwCurrent, pwNew);
+    setChangingPw(false);
+    if (res.error) {
+      toast(res.error, "error");
+      return;
+    }
+    setPwCurrent("");
+    setPwNew("");
+    setPwConfirm("");
+    toast("Kata sandi berhasil diubah. Sesi lain telah dikeluarkan.", "success");
+  };
+
   const q = search.trim().toLowerCase();
   const showWaCard =
     !q ||
@@ -105,6 +137,8 @@ export default function AdminSettingsPage() {
   const showOfficeCard =
     !q ||
     "alamat kantor email media sosial instagram facebook youtube".includes(q);
+  const showPasswordCard =
+    !q || "kata sandi password keamanan akun ganti".includes(q);
 
   return (
     <AdminLayout
@@ -456,6 +490,80 @@ export default function AdminSettingsPage() {
               </div>
             </div>
           </section>
+
+          {showPasswordCard ? (
+            <section className="rounded-[26px] border border-[#EAE2DE] bg-white p-6 shadow-xs">
+              <div className="mb-4 flex items-center justify-between gap-2 border-b border-[#F0EAE7] pb-4">
+                <h2 className="font-display text-lg font-bold text-[#18292F]">
+                  Ganti Kata Sandi
+                </h2>
+                <KeyRound aria-hidden="true" className="h-5 w-5 text-[#2B687B]" />
+              </div>
+              <div className="space-y-3">
+                <div>
+                  <label
+                    htmlFor="st-pw-current"
+                    className="mb-1.5 block text-xs font-semibold text-[#18292F]"
+                  >
+                    Kata sandi saat ini
+                  </label>
+                  <input
+                    id="st-pw-current"
+                    type="password"
+                    autoComplete="current-password"
+                    required
+                    value={pwCurrent}
+                    onChange={(e) => setPwCurrent(e.target.value)}
+                    className="h-11 w-full rounded-full border border-[#E6DDD9] bg-[#FFF7F5] px-3.5 text-xs text-[#18292F]"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="st-pw-new"
+                    className="mb-1.5 block text-xs font-semibold text-[#18292F]"
+                  >
+                    Kata sandi baru (min. 8 karakter)
+                  </label>
+                  <input
+                    id="st-pw-new"
+                    type="password"
+                    autoComplete="new-password"
+                    required
+                    minLength={8}
+                    value={pwNew}
+                    onChange={(e) => setPwNew(e.target.value)}
+                    className="h-11 w-full rounded-full border border-[#E6DDD9] bg-[#FFF7F5] px-3.5 text-xs text-[#18292F]"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="st-pw-confirm"
+                    className="mb-1.5 block text-xs font-semibold text-[#18292F]"
+                  >
+                    Ulangi kata sandi baru
+                  </label>
+                  <input
+                    id="st-pw-confirm"
+                    type="password"
+                    autoComplete="new-password"
+                    required
+                    value={pwConfirm}
+                    onChange={(e) => setPwConfirm(e.target.value)}
+                    className="h-11 w-full rounded-full border border-[#E6DDD9] bg-[#FFF7F5] px-3.5 text-xs text-[#18292F]"
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void handleChangePassword()}
+                  disabled={changingPw}
+                  className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#1C4856] px-4 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#18292F] disabled:opacity-60 ask-press"
+                >
+                  <KeyRound aria-hidden="true" className="h-4 w-4" />
+                  <span>{changingPw ? "Menyimpan..." : "Simpan Kata Sandi"}</span>
+                </button>
+              </div>
+            </section>
+          ) : null}
 
           <section className="rounded-[26px] bg-[#1C4856] p-6 text-white shadow-lg shadow-[#18292F]/10">
             <div className="mb-4 flex items-center justify-between gap-2 border-b border-white/15 pb-4">

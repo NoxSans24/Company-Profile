@@ -11,7 +11,33 @@ export interface AdminUser {
   id: number;
   name: string;
   email: string;
+  role?: string;
+  canManage?: boolean;
   isPreview?: boolean;
+}
+
+export interface AdminTrashItem {
+  id: number;
+  type: "properti" | "artikel" | "faq";
+  title: string;
+  trashedAt: string;
+}
+
+export interface AdminActivityItem {
+  action: string;
+  detail: string;
+  user: string;
+  login: string;
+  at: string;
+}
+
+export interface AdminManagedUser {
+  id: number;
+  name: string;
+  email: string;
+  login: string;
+  role: string;
+  isSelf?: boolean;
 }
 
 export interface AdminInquiry {
@@ -140,7 +166,11 @@ export async function adminVerifySession(): Promise<boolean> {
   if (isPreviewSession()) return true;
   if (!getAdminToken()) return false;
   const res = await adminFetch<AdminUser>("/admin/me");
-  if (res.data) return true;
+  if (res.data) {
+    const token = getAdminToken();
+    if (token) saveAdminSession(token, res.data);
+    return true;
+  }
   if (res.status === 401 || res.status === 403) {
     clearAdminSession();
     return false;
@@ -437,6 +467,123 @@ export async function adminSaveArticle(
 export async function adminDeleteArticle(id: number) {
   if (isPreviewSession()) return { data: { ok: true }, error: null };
   return adminFetch<{ ok: boolean }>(`/admin/articles/${id}`, {
+    method: "DELETE",
+  });
+}
+
+const PREVIEW_READONLY_ERROR =
+  "Tidak tersedia dalam Mode Pratinjau. Masuk dengan akun WordPress untuk mengubah data.";
+
+export async function adminChangePassword(
+  currentPassword: string,
+  newPassword: string
+) {
+  if (isPreviewSession()) {
+    return { data: null, error: PREVIEW_READONLY_ERROR };
+  }
+  return adminFetch<{ ok: boolean }>("/admin/change-password", {
+    method: "POST",
+    body: JSON.stringify({ currentPassword, newPassword }),
+  });
+}
+
+export async function adminListTrash(): Promise<{
+  items: AdminTrashItem[];
+  error: string | null;
+}> {
+  if (isPreviewSession()) return { items: [], error: null };
+  const res = await adminFetch<{ items: AdminTrashItem[] }>("/admin/trash");
+  return { items: res.data?.items ?? [], error: res.error };
+}
+
+export async function adminRestoreTrashItem(item: {
+  id: number;
+  type: AdminTrashItem["type"];
+}) {
+  if (isPreviewSession()) return { data: null, error: PREVIEW_READONLY_ERROR };
+  return adminFetch<{ ok: boolean }>("/admin/trash/restore", {
+    method: "POST",
+    body: JSON.stringify(item),
+  });
+}
+
+export async function adminDeleteTrashItem(item: {
+  id: number;
+  type: AdminTrashItem["type"];
+}) {
+  if (isPreviewSession()) return { data: null, error: PREVIEW_READONLY_ERROR };
+  return adminFetch<{ ok: boolean }>("/admin/trash/delete", {
+    method: "POST",
+    body: JSON.stringify(item),
+  });
+}
+
+export async function adminListActivity(): Promise<{
+  items: AdminActivityItem[];
+  error: string | null;
+}> {
+  if (isPreviewSession()) return { items: [], error: null };
+  const res = await adminFetch<{ items: AdminActivityItem[] }>(
+    "/admin/activity"
+  );
+  return { items: res.data?.items ?? [], error: res.error };
+}
+
+export async function adminListUsers(): Promise<{
+  items: AdminManagedUser[];
+  roles: string[];
+  error: string | null;
+}> {
+  if (isPreviewSession()) {
+    return {
+      items: [
+        {
+          id: 0,
+          name: "Admin Pratinjau",
+          email: "preview@contoh.id",
+          login: "preview",
+          role: "administrator",
+          isSelf: true,
+        },
+      ],
+      roles: ["administrator", "editor", "author"],
+      error: null,
+    };
+  }
+  const res = await adminFetch<{ items: AdminManagedUser[]; roles: string[] }>(
+    "/admin/users"
+  );
+  return {
+    items: res.data?.items ?? [],
+    roles: res.data?.roles ?? [],
+    error: res.error,
+  };
+}
+
+export async function adminCreateUser(payload: {
+  name: string;
+  email: string;
+  password: string;
+  role: string;
+}) {
+  if (isPreviewSession()) return { data: null, error: PREVIEW_READONLY_ERROR };
+  return adminFetch<AdminManagedUser>("/admin/users", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function adminUpdateUserRole(id: number, role: string) {
+  if (isPreviewSession()) return { data: null, error: PREVIEW_READONLY_ERROR };
+  return adminFetch<AdminManagedUser>(`/admin/users/${id}`, {
+    method: "PUT",
+    body: JSON.stringify({ role }),
+  });
+}
+
+export async function adminDeleteUser(id: number) {
+  if (isPreviewSession()) return { data: null, error: PREVIEW_READONLY_ERROR };
+  return adminFetch<{ ok: boolean }>(`/admin/users/${id}`, {
     method: "DELETE",
   });
 }

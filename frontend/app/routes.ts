@@ -19,6 +19,9 @@ export default [
   route("admin/konten", "routes/admin.konten.tsx"),
   route("admin/artikel", "routes/admin.artikel.tsx"),
   route("admin/faq", "routes/admin.faq.tsx"),
+  route("admin/sampah", "routes/admin.sampah.tsx"),
+  route("admin/aktivitas", "routes/admin.aktivitas.tsx"),
+  route("admin/pengguna", "routes/admin.pengguna.tsx"),
   route("admin/permintaan", "routes/admin.permintaan.tsx"),
   route("admin/pengaturan", "routes/admin.pengaturan.tsx"),
 ] satisfies RouteConfig;

@@ -2,7 +2,10 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import {
   ArrowUpRight,
+  Bell,
+  BookOpen,
   Building2,
+  HelpCircle,
   Inbox,
   Plus,
   Search,
@@ -10,6 +13,8 @@ import {
 } from "lucide-react";
 import {
   adminDeleteProperty,
+  adminListArticles,
+  adminListFaqs,
   adminListInquiries,
   adminListProperties,
   adminSaveProperty,
@@ -29,6 +34,9 @@ export default function AdminPropertiesPage() {
   const { toast } = useToast();
   const [items, setItems] = useState<PropertyItem[]>([]);
   const [leadCount, setLeadCount] = useState(0);
+  const [newLeadCount, setNewLeadCount] = useState(0);
+  const [articleCount, setArticleCount] = useState(0);
+  const [faqCount, setFaqCount] = useState(0);
   const [search, setSearch] = useState("");
   const [regionFilter, setRegionFilter] = useState("");
   const [tujuanFilter, setTujuanFilter] = useState("");
@@ -39,13 +47,18 @@ export default function AdminPropertiesPage() {
 
   const loadData = async () => {
     setLoading(true);
-    const [propRes, inqRes] = await Promise.all([
+    const [propRes, inqRes, artRes, faqRes] = await Promise.all([
       adminListProperties(),
       adminListInquiries(),
+      adminListArticles(),
+      adminListFaqs(),
     ]);
     setItems(propRes.items);
     setError(propRes.error);
     setLeadCount(inqRes.items.length);
+    setNewLeadCount(inqRes.items.filter((i) => i.status === "baru").length);
+    setArticleCount(artRes.items.length);
+    setFaqCount(faqRes.items.length);
     setLoading(false);
   };
 
@@ -179,6 +192,58 @@ export default function AdminPropertiesPage() {
             {featuredCount}{" "}
             <span className="font-sans text-xs font-semibold text-[#526770]">
               Unit
+            </span>
+          </p>
+        </div>
+      </div>
+
+      {/* Ringkasan Konten & Antrean */}
+      <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="flex flex-col justify-between rounded-[24px] border border-[#EAE2DE] bg-white p-5 shadow-xs">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-medium text-[#526770]">
+              Permintaan Baru
+            </p>
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFF0EF] text-[#DB1B1A]">
+              <Bell aria-hidden="true" className="h-4 w-4" />
+            </span>
+          </div>
+          <p className="mt-3 font-display text-2xl font-bold tabular-nums text-[#18292F] sm:text-3xl">
+            {newLeadCount}{" "}
+            <span className="font-sans text-xs font-semibold text-[#526770]">
+              Menunggu
+            </span>
+          </p>
+        </div>
+
+        <div className="flex flex-col justify-between rounded-[24px] border border-[#EAE2DE] bg-white p-5 shadow-xs">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-medium text-[#526770]">
+              Artikel Publik
+            </p>
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#E8F4F3] text-[#2B687B]">
+              <BookOpen aria-hidden="true" className="h-4 w-4" />
+            </span>
+          </div>
+          <p className="mt-3 font-display text-2xl font-bold tabular-nums text-[#18292F] sm:text-3xl">
+            {articleCount}{" "}
+            <span className="font-sans text-xs font-semibold text-[#526770]">
+              Artikel
+            </span>
+          </p>
+        </div>
+
+        <div className="flex flex-col justify-between rounded-[24px] border border-[#EAE2DE] bg-white p-5 shadow-xs">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-medium text-[#526770]">FAQ Aktif</p>
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#E8F4F3] text-[#2B687B]">
+              <HelpCircle aria-hidden="true" className="h-4 w-4" />
+            </span>
+          </div>
+          <p className="mt-3 font-display text-2xl font-bold tabular-nums text-[#18292F] sm:text-3xl">
+            {faqCount}{" "}
+            <span className="font-sans text-xs font-semibold text-[#526770]">
+              Pertanyaan
             </span>
           </p>
         </div>
