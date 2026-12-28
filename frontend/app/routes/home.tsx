@@ -10,15 +10,17 @@ import {
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
-  ArrowLeft,
   ArrowRight,
+  ArrowUpRight,
   Building2,
   CheckCircle2,
   Clock,
+  Home,
   KeyRound,
   Landmark,
   MapPin,
   MessageCircle,
+  Quote,
   Search,
   ShieldCheck,
   Star,
@@ -216,7 +218,7 @@ export default function HomePage() {
     const timer = setInterval(() => {
       setStoryDir(1);
       setStoryIdx((prev) => (prev + 1) % testimonialCount);
-    }, 3000);
+    }, 2000);
     return () => clearInterval(timer);
   }, [testimonialCount, storyPaused]);
   const availableLocations = result.data?.availableFilters.locations ?? [];
@@ -262,14 +264,6 @@ export default function HomePage() {
       return true;
     })
     .slice(0, 6);
-
-  const cycleStory = (dir: -1 | 1) => {
-    if (testimonials.length === 0) return;
-    setStoryDir(dir);
-    setStoryIdx(
-      (prev) => (prev + dir + testimonials.length) % testimonials.length
-    );
-  };
 
   const selectStory = (idx: number) => {
     if (idx === storyIdx) return;
@@ -318,18 +312,29 @@ export default function HomePage() {
   };
 
   const activeStory = testimonials[storyIdx] ?? testimonials[0];
-  const activeBackdrop = STORY_BACKDROPS[storyIdx % STORY_BACKDROPS.length];
-  const activeRating = Math.max(
-    1,
-    Math.min(5, Math.round(activeStory?.rating ?? 5))
+  const testimonialBackdrops = testimonials.map(
+    (t, i) =>
+      t.propertyImageUrl?.trim() ||
+      STORY_BACKDROPS[i % STORY_BACKDROPS.length]
   );
-  const activeInitials = (activeStory?.name ?? "")
-    .split(/\s+/)
+  const activePropertyLabel = [
+    activeStory?.propertyLabel?.trim(),
+    activeStory?.propertyTitle?.trim(),
+  ]
     .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => word[0])
-    .join("")
-    .toUpperCase();
+    .join(" · ");
+  const carouselSlots =
+    testimonials.length >= 3
+      ? [-1, 0, 1].map((offset) => {
+          const idx =
+            (storyIdx + offset + testimonials.length) % testimonials.length;
+          return { item: testimonials[idx], idx, isCenter: offset === 0 };
+        })
+      : testimonials.map((item, idx) => ({
+          item,
+          idx,
+          isCenter: idx === storyIdx,
+        }));
 
   return (
     <div className="overflow-x-clip bg-canvas">
@@ -931,18 +936,19 @@ export default function HomePage() {
 
           {testimonials.length > 0 && activeStory ? (
             <div
-              className="relative flex min-h-[440px] flex-col justify-between overflow-hidden rounded-[28px] bg-ask-ink p-5 sm:min-h-[500px] sm:p-8"
+              className="relative flex min-h-[480px] flex-col justify-end overflow-hidden rounded-[24px] bg-ask-ink pt-32 sm:min-h-[540px] sm:rounded-[28px] sm:pt-36"
               onMouseEnter={() => setStoryPaused(true)}
               onMouseLeave={() => setStoryPaused(false)}
               onFocusCapture={() => setStoryPaused(true)}
               onBlurCapture={() => setStoryPaused(false)}
             >
+              {/* Full-bleed background image synced to the centered testimonial */}
               <div className="absolute inset-0" aria-hidden="true">
-                {STORY_BACKDROPS.map((bg, i) => {
-                  const isActive = i === storyIdx % STORY_BACKDROPS.length;
+                {testimonialBackdrops.map((bg, i) => {
+                  const isActive = i === storyIdx;
                   return (
                     <div
-                      key={bg}
+                      key={`${bg}-${i}`}
                       className={`absolute inset-0 transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                         isActive
                           ? "scale-100 opacity-100"
@@ -960,121 +966,161 @@ export default function HomePage() {
                     </div>
                   );
                 })}
-                <div className="absolute inset-0 bg-gradient-to-t from-ask-ink/85 via-ask-ink/40 to-ask-ink/40" />
+                <div className="absolute inset-0 bg-gradient-to-t from-ask-ink/90 via-ask-ink/35 to-ask-ink/15" />
               </div>
 
-              {testimonials.length > 1 ? (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => cycleStory(-1)}
-                    aria-label="Testimoni sebelumnya"
-                    className="group/prev absolute left-6 top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-surface text-ask-ink shadow-lg hover:bg-petrol-dark hover:text-white sm:flex ask-arrow-btn"
-                  >
-                    <ArrowLeft aria-hidden="true" className="h-4 w-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => cycleStory(1)}
-                    aria-label="Testimoni berikutnya"
-                    className="group/next absolute right-6 top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-surface text-ask-ink shadow-lg hover:bg-petrol-dark hover:text-white sm:flex ask-arrow-btn"
-                  >
-                    <ArrowRight aria-hidden="true" className="h-4 w-4" />
-                  </button>
-                </>
-              ) : null}
+              {/* Main row: Left dark-petrol heading panel + 3 sliding white cards */}
+              <div className="relative z-10 flex flex-col gap-3 px-3.5 pb-3 md:flex-row md:items-stretch md:gap-4 md:px-0 md:pb-4 md:pr-6">
+                {/* Left dark-petrol card (compact horizontal bar on mobile, tall side panel on desktop) */}
+                <div className="flex shrink-0 flex-row items-center gap-3 rounded-[18px] bg-[#133B46]/95 px-4 py-3 text-white shadow-xl backdrop-blur-sm md:w-52 md:flex-col md:items-start md:justify-center md:gap-0 md:rounded-l-none md:rounded-r-[24px] md:px-7 md:py-8 lg:w-56">
+                  <Quote
+                    aria-hidden="true"
+                    className="h-5 w-5 shrink-0 text-white/40 md:mb-3 md:h-7 md:w-7"
+                  />
+                  <h3 className="font-display text-base font-bold leading-snug text-white md:text-2xl">
+                    Apa kata klien kami
+                  </h3>
+                </div>
 
-              {/* Centered Framed Card */}
-              <div className="relative z-10 flex flex-1 items-center justify-center py-6">
-                <div
-                  key={`${activeStory.name}-${storyIdx}`}
-                  className={`relative w-full max-w-md rounded-[24px] border-2 border-white/80 bg-white/12 p-2 shadow-2xl ${
-                    storyDir === 1 ? "ask-slide-next" : "ask-slide-prev"
-                  }`}
-                >
-                  <div
-                    role="img"
-                    aria-label={`Rating ${activeRating} dari 5 bintang`}
-                    className="absolute right-4 top-4 z-10 flex items-center gap-0.5 rounded-full bg-white/95 px-2.5 py-1.5 shadow-lg"
-                  >
-                    {Array.from({ length: 5 }).map((_, i) => (
-                      <Star
-                        key={i}
-                        aria-hidden="true"
-                        className={`h-3.5 w-3.5 ${
-                          i < activeRating
-                            ? "fill-[#F59E0B] text-[#F59E0B]"
-                            : "fill-transparent text-[#D4CBC7]"
+                {/* 3 White testimonial cards (center highlighted, shifts left every 2s) */}
+                <div className="grid flex-1 grid-cols-1 gap-4 md:grid-cols-3">
+                  {carouselSlots.map(({ item, idx, isCenter }) => {
+                    const rating = Math.max(
+                      1,
+                      Math.min(5, Math.round(item.rating ?? 5))
+                    );
+                    const initials = item.name
+                      .split(/\s+/)
+                      .filter(Boolean)
+                      .slice(0, 2)
+                      .map((p) => p[0]?.toUpperCase() ?? "")
+                      .join("");
+                    const cardPropertyLine = [
+                      item.propertyLabel?.trim(),
+                      item.propertyTitle?.trim(),
+                    ]
+                      .filter(Boolean)
+                      .join(" · ");
+
+                    return (
+                      <article
+                        key={`${item.name}-${idx}`}
+                        onClick={() => selectStory(idx)}
+                        className={`flex cursor-pointer flex-col justify-between rounded-[20px] bg-white p-5 text-center shadow-2xl transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                          isCenter
+                            ? `z-10 scale-100 opacity-100 ring-1 ring-white/80 ${
+                                storyDir === 1 ? "ask-slide-next" : "ask-slide-prev"
+                              }`
+                            : "hidden scale-[0.94] opacity-90 hover:opacity-100 md:flex"
+                        }`}
+                      >
+                        <div className="flex flex-col items-center">
+                          {item.avatarUrl ? (
+                            <img
+                              src={item.avatarUrl}
+                              alt={`Foto ${item.name}`}
+                              width={56}
+                              height={56}
+                              loading="lazy"
+                              className="h-14 w-14 rounded-full border-2 border-[#EAE2DE] object-cover shadow-sm"
+                            />
+                          ) : (
+                            <span
+                              aria-hidden="true"
+                              className="flex h-14 w-14 items-center justify-center rounded-full bg-petrol text-sm font-bold text-white shadow-sm"
+                            >
+                              {initials || "AS"}
+                            </span>
+                          )}
+
+                          <p className="mt-3 font-display text-sm font-bold text-ask-ink">
+                            {item.name}
+                          </p>
+                          {item.role ? (
+                            <p className="mt-0.5 text-[11px] text-ask-muted">
+                              {item.role}
+                            </p>
+                          ) : null}
+
+                          <div
+                            role="img"
+                            aria-label={`Rating ${rating} dari 5 bintang`}
+                            className="mt-2 flex items-center justify-center gap-0.5"
+                          >
+                            {Array.from({ length: 5 }).map((_, i) => (
+                              <Star
+                                key={i}
+                                aria-hidden="true"
+                                className={`h-3.5 w-3.5 ${
+                                  i < rating
+                                    ? "fill-[#F59E0B] text-[#F59E0B]"
+                                    : "fill-transparent text-[#D4CBC7]"
+                                }`}
+                              />
+                            ))}
+                          </div>
+
+                          <p className="mt-3 line-clamp-4 text-xs leading-relaxed text-ask-ink/85">
+                            &ldquo;{item.quote}&rdquo;
+                          </p>
+                        </div>
+
+                        {cardPropertyLine ? (
+                          <p className="mt-4 truncate border-t border-[#F0EAE7] pt-2.5 text-[11px] font-medium text-petrol">
+                            {cardPropertyLine}
+                          </p>
+                        ) : null}
+                      </article>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Bottom bar: pagination dots + centered property caption */}
+              <div className="relative z-10 flex items-center justify-between gap-2 px-4 pb-4 pt-1 sm:px-7 sm:pb-5 sm:pt-2">
+                {testimonials.length > 1 ? (
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    {testimonials.map((t, i) => (
+                      <button
+                        key={`${t.name}-${i}`}
+                        type="button"
+                        onClick={() => selectStory(i)}
+                        aria-label={`Pilih testimoni ${t.name}`}
+                        className={`h-1.5 rounded-full transition-all duration-300 ${
+                          i === storyIdx
+                            ? "w-6 bg-seafoam"
+                            : "w-1.5 bg-white/45 hover:bg-white/75"
                         }`}
                       />
                     ))}
                   </div>
-                  <div className="mb-2 aspect-[16/10] overflow-hidden rounded-[16px]">
-                    <img
-                      src={activeBackdrop}
-                      alt={`Ilustrasi transaksi ${activeStory.name}`}
-                      width={640}
-                      height={400}
-                      loading="lazy"
-                      className="h-full w-full object-cover ask-image-reveal"
-                    />
-                  </div>
-                  <div className="space-y-4 rounded-[16px] bg-surface p-5">
-                    <p className="text-sm leading-relaxed text-ask-ink">
-                      &ldquo;{activeStory.quote}&rdquo;
-                    </p>
-                    <div className="flex items-center justify-between gap-2 border-t border-[#F0EAE7] pt-3">
-                      <div className="flex min-w-0 items-center gap-3">
-                        {activeStory.avatarUrl ? (
-                          <img
-                            src={activeStory.avatarUrl}
-                            alt={`Foto ${activeStory.name}`}
-                            width={40}
-                            height={40}
-                            loading="lazy"
-                            className="h-10 w-10 shrink-0 rounded-full border-2 border-white object-cover shadow"
-                          />
-                        ) : (
-                          <span
-                            aria-hidden="true"
-                            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-petrol text-xs font-bold text-white"
-                          >
-                            {activeInitials || "AS"}
-                          </span>
-                        )}
-                        <div className="min-w-0">
-                          <p className="text-xs font-bold text-ask-ink">
-                            {activeStory.name}
-                          </p>
-                          {activeStory.role ? (
-                            <p className="text-xs text-ask-muted">
-                              {activeStory.role}
-                            </p>
-                          ) : null}
-                        </div>
-                      </div>
-                      {testimonials.length > 1 ? (
-                        <div className="flex items-center gap-1.5">
-                          {testimonials.map((t, i) => (
-                            <button
-                              key={`${t.name}-${i}`}
-                              type="button"
-                              onClick={() => selectStory(i)}
-                              aria-label={`Pilih testimoni ${t.name}`}
-                              className={`h-2 rounded-full transition-all duration-300 ${
-                                i === storyIdx
-                                  ? "w-6 bg-petrol"
-                                  : "w-2 bg-[#D4CBC7] hover:bg-seafoam"
-                              }`}
-                            />
-                          ))}
-                        </div>
-                      ) : null}
-                    </div>
-                  </div>
-                </div>
-              </div>
+                ) : (
+                  <span />
+                )}
 
+                {activePropertyLabel ? (
+                  <Link
+                    to={
+                      activeStory.propertySlug
+                        ? `/properti/${activeStory.propertySlug}`
+                        : "/katalog"
+                    }
+                    className="inline-flex min-w-0 items-center gap-1.5 rounded-full bg-black/40 px-3 py-1.5 text-[11px] font-medium text-white/90 backdrop-blur-sm transition-colors hover:bg-black/60 sm:text-xs"
+                  >
+                    <Home
+                      aria-hidden="true"
+                      className="h-3.5 w-3.5 shrink-0 text-seafoam"
+                    />
+                    <span className="truncate">
+                      {activePropertyLabel}
+                    </span>
+                    <ArrowUpRight
+                      aria-hidden="true"
+                      className="h-3.5 w-3.5 shrink-0"
+                    />
+                  </Link>
+                ) : null}
+              </div>
             </div>
           ) : (
             <div className="mx-auto max-w-3xl rounded-[28px] border border-[#EAE2DE] bg-surface p-8 text-center shadow-sm sm:p-10">
