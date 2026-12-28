@@ -389,7 +389,7 @@ export default function KontakFaqPage() {
                   Lihat Pertanyaan Umum (FAQ) di Bawah
                 </p>
               </div>
-              <ArrowRight
+              <ChevronDown
                 aria-hidden="true"
                 className="h-4 w-4 shrink-0 text-petrol"
               />

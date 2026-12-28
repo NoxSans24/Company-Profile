@@ -108,6 +108,10 @@ export default function App() {
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
+  if (typeof console !== "undefined" && error) {
+    console.error("[ASK ErrorBoundary]", error);
+  }
+
   let title = "Terjadi Kesalahan";
   let details = "Halaman gagal dimuat. Silakan coba muat ulang.";
 
@@ -117,6 +121,8 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
       error.status === 404
         ? "Halaman yang Anda cari tidak tersedia atau telah dipindahkan."
         : error.statusText || details;
+  } else if (error instanceof Error && error.message) {
+    details = `${details} (${error.message})`;
   }
 
   return (

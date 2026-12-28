@@ -122,8 +122,28 @@ export function getWpBaseUrl(): string {
   return (fromProcess || "").replace(/\/+$/, "");
 }
 
+export function getClientApiBase(): string {
+  if (typeof window !== "undefined") {
+    const wpRestUrl = (
+      window as Window & { __ASK_WP_CONFIG__?: { restUrl?: string } }
+    ).__ASK_WP_CONFIG__?.restUrl;
+    if (wpRestUrl) {
+      return wpRestUrl.replace(/\/+$/, "");
+    }
+  }
+  return "/api/wp";
+}
+
+function hasWpRuntimeConfig(): boolean {
+  if (typeof window === "undefined") return false;
+  return Boolean(
+    (window as Window & { __ASK_WP_CONFIG__?: { restUrl?: string } })
+      .__ASK_WP_CONFIG__?.restUrl
+  );
+}
+
 function localFallbackAllowed(): boolean {
-  return !getWpBaseUrl() && !isDemoMode();
+  return !getWpBaseUrl() && !hasWpRuntimeConfig() && !isDemoMode();
 }
 
 const DEFAULT_SETTINGS: BusinessSettings = {
@@ -149,7 +169,7 @@ async function fetchWpJson<T>(
   const base = getWpBaseUrl();
   const endpoint =
     typeof window !== "undefined"
-      ? `/api/wp${path}`
+      ? `${getClientApiBase()}${path}`
       : base
         ? `${base}/wp-json/ask/v1${path}`
         : "";

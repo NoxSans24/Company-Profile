@@ -1,0 +1,502 @@
+{
+  "_admin-api-CL10Jyxl.js": {
+    "file": "assets/admin-api-CL10Jyxl.js",
+    "name": "admin-api",
+    "imports": [
+      "app/entry.wp.tsx"
+    ],
+    "dynamicImports": [
+      "app/lib/dummy-data.ts",
+      "app/lib/dummy-data.ts",
+      "app/lib/dummy-data.ts"
+    ]
+  },
+  "_admin-layout-CKeq9NxP.js": {
+    "file": "assets/admin-layout-CKeq9NxP.js",
+    "name": "admin-layout",
+    "imports": [
+      "app/entry.wp.tsx",
+      "_admin-api-CL10Jyxl.js",
+      "_building-2-BVfGu7sT.js",
+      "_users-BHKbJRbY.js"
+    ]
+  },
+  "_arrow-left-BI_WVn9C.js": {
+    "file": "assets/arrow-left-BI_WVn9C.js",
+    "name": "arrow-left",
+    "imports": [
+      "app/entry.wp.tsx"
+    ]
+  },
+  "_building-2-BVfGu7sT.js": {
+    "file": "assets/building-2-BVfGu7sT.js",
+    "name": "building-2",
+    "imports": [
+      "app/entry.wp.tsx"
+    ]
+  },
+  "_clock-C2Th7UiM.js": {
+    "file": "assets/clock-C2Th7UiM.js",
+    "name": "clock",
+    "imports": [
+      "app/entry.wp.tsx"
+    ]
+  },
+  "_confirm-dialog-DUJ-mpRi.js": {
+    "file": "assets/confirm-dialog-DUJ-mpRi.js",
+    "name": "confirm-dialog",
+    "imports": [
+      "app/entry.wp.tsx"
+    ]
+  },
+  "_download-7nM0oAtK.js": {
+    "file": "assets/download-7nM0oAtK.js",
+    "name": "download",
+    "imports": [
+      "app/entry.wp.tsx"
+    ]
+  },
+  "_external-link-DbKMCQAE.js": {
+    "file": "assets/external-link-DbKMCQAE.js",
+    "name": "external-link",
+    "imports": [
+      "app/entry.wp.tsx"
+    ]
+  },
+  "_key-round-BtDUiGWF.js": {
+    "file": "assets/key-round-BtDUiGWF.js",
+    "name": "key-round",
+    "imports": [
+      "app/entry.wp.tsx"
+    ]
+  },
+  "_plus-DzLLURzq.js": {
+    "file": "assets/plus-DzLLURzq.js",
+    "name": "plus",
+    "imports": [
+      "app/entry.wp.tsx"
+    ]
+  },
+  "_rotate-ccw-CrBDS_nO.js": {
+    "file": "assets/rotate-ccw-CrBDS_nO.js",
+    "name": "rotate-ccw",
+    "imports": [
+      "app/entry.wp.tsx"
+    ]
+  },
+  "_save-yBN0GdOn.js": {
+    "file": "assets/save-yBN0GdOn.js",
+    "name": "save",
+    "imports": [
+      "app/entry.wp.tsx"
+    ]
+  },
+  "_saved-properties-DmVPsuj_.js": {
+    "file": "assets/saved-properties-DmVPsuj_.js",
+    "name": "saved-properties",
+    "imports": [
+      "app/entry.wp.tsx",
+      "_building-2-BVfGu7sT.js"
+    ]
+  },
+  "_search-BwdPoI7E.js": {
+    "file": "assets/search-BwdPoI7E.js",
+    "name": "search",
+    "imports": [
+      "app/entry.wp.tsx"
+    ]
+  },
+  "_shield-check-BqTscmJq.js": {
+    "file": "assets/shield-check-BqTscmJq.js",
+    "name": "shield-check",
+    "imports": [
+      "app/entry.wp.tsx"
+    ]
+  },
+  "_sliding-tabs-D8QDW-32.js": {
+    "file": "assets/sliding-tabs-D8QDW-32.js",
+    "name": "sliding-tabs",
+    "imports": [
+      "app/entry.wp.tsx"
+    ]
+  },
+  "_star-Cu2JKW5P.js": {
+    "file": "assets/star-Cu2JKW5P.js",
+    "name": "star",
+    "imports": [
+      "app/entry.wp.tsx"
+    ]
+  },
+  "_ui-states-MAqNm8Me.js": {
+    "file": "assets/ui-states-MAqNm8Me.js",
+    "name": "ui-states",
+    "imports": [
+      "app/entry.wp.tsx"
+    ]
+  },
+  "_upload-CxV-S9VO.js": {
+    "file": "assets/upload-CxV-S9VO.js",
+    "name": "upload",
+    "imports": [
+      "app/entry.wp.tsx"
+    ]
+  },
+  "_users-BHKbJRbY.js": {
+    "file": "assets/users-BHKbJRbY.js",
+    "name": "users",
+    "imports": [
+      "app/entry.wp.tsx"
+    ]
+  },
+  "_validation-DRAc-DGm.js": {
+    "file": "assets/validation-DRAc-DGm.js",
+    "name": "validation",
+    "imports": [
+      "app/entry.wp.tsx"
+    ]
+  },
+  "app/entry.wp.tsx": {
+    "file": "assets/entry.wp-0BSnTWNN.js",
+    "name": "entry.wp",
+    "src": "app/entry.wp.tsx",
+    "isEntry": true,
+    "dynamicImports": [
+      "app/lib/demo-snapshot.json",
+      "app/routes/home.tsx",
+      "app/routes/katalog.tsx",
+      "app/routes/properti.$slug.tsx",
+      "app/routes/titip-jual.tsx",
+      "app/routes/tentang-kami.tsx",
+      "app/routes/kontak.tsx",
+      "app/routes/faq.tsx",
+      "app/routes/artikel.tsx",
+      "app/routes/artikel.$slug.tsx",
+      "app/routes/admin.login.tsx",
+      "app/routes/admin._index.tsx",
+      "app/routes/admin.properti.$id.tsx",
+      "app/routes/admin.konten.tsx",
+      "app/routes/admin.artikel.tsx",
+      "app/routes/admin.faq.tsx",
+      "app/routes/admin.sampah.tsx",
+      "app/routes/admin.aktivitas.tsx",
+      "app/routes/admin.pengguna.tsx",
+      "app/routes/admin.permintaan.tsx",
+      "app/routes/admin.pengaturan.tsx"
+    ],
+    "css": [
+      "assets/entry-CBN8NhNd.css"
+    ]
+  },
+  "app/lib/demo-snapshot.json": {
+    "file": "assets/demo-snapshot-Cjm44IMt.js",
+    "name": "demo-snapshot",
+    "src": "app/lib/demo-snapshot.json",
+    "isDynamicEntry": true
+  },
+  "app/lib/dummy-data.ts": {
+    "file": "assets/dummy-data-D6ZIEUZ5.js",
+    "name": "dummy-data",
+    "src": "app/lib/dummy-data.ts",
+    "isDynamicEntry": true
+  },
+  "app/routes/admin._index.tsx": {
+    "file": "assets/admin._index-DLTCSqxw.js",
+    "name": "admin._index",
+    "src": "app/routes/admin._index.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "app/entry.wp.tsx",
+      "_admin-api-CL10Jyxl.js",
+      "_admin-layout-CKeq9NxP.js",
+      "_confirm-dialog-DUJ-mpRi.js",
+      "_building-2-BVfGu7sT.js",
+      "_star-Cu2JKW5P.js",
+      "_search-BwdPoI7E.js",
+      "_plus-DzLLURzq.js",
+      "_users-BHKbJRbY.js"
+    ]
+  },
+  "app/routes/admin.aktivitas.tsx": {
+    "file": "assets/admin.aktivitas-CihcfPdF.js",
+    "name": "admin.aktivitas",
+    "src": "app/routes/admin.aktivitas.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "app/entry.wp.tsx",
+      "_admin-api-CL10Jyxl.js",
+      "_admin-layout-CKeq9NxP.js",
+      "_building-2-BVfGu7sT.js",
+      "_users-BHKbJRbY.js"
+    ]
+  },
+  "app/routes/admin.artikel.tsx": {
+    "file": "assets/admin.artikel-XYvdFTs4.js",
+    "name": "admin.artikel",
+    "src": "app/routes/admin.artikel.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "app/entry.wp.tsx",
+      "_admin-api-CL10Jyxl.js",
+      "_admin-layout-CKeq9NxP.js",
+      "_confirm-dialog-DUJ-mpRi.js",
+      "_upload-CxV-S9VO.js",
+      "_plus-DzLLURzq.js",
+      "_external-link-DbKMCQAE.js",
+      "_building-2-BVfGu7sT.js",
+      "_users-BHKbJRbY.js"
+    ]
+  },
+  "app/routes/admin.faq.tsx": {
+    "file": "assets/admin.faq-Dqm1B5lG.js",
+    "name": "admin.faq",
+    "src": "app/routes/admin.faq.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "app/entry.wp.tsx",
+      "_admin-api-CL10Jyxl.js",
+      "_admin-layout-CKeq9NxP.js",
+      "_confirm-dialog-DUJ-mpRi.js",
+      "_plus-DzLLURzq.js",
+      "_building-2-BVfGu7sT.js",
+      "_users-BHKbJRbY.js"
+    ]
+  },
+  "app/routes/admin.konten.tsx": {
+    "file": "assets/admin.konten-m3DulW7H.js",
+    "name": "admin.konten",
+    "src": "app/routes/admin.konten.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "app/entry.wp.tsx",
+      "_admin-api-CL10Jyxl.js",
+      "_admin-layout-CKeq9NxP.js",
+      "_sliding-tabs-D8QDW-32.js",
+      "_search-BwdPoI7E.js",
+      "_upload-CxV-S9VO.js",
+      "_plus-DzLLURzq.js",
+      "_save-yBN0GdOn.js",
+      "_rotate-ccw-CrBDS_nO.js",
+      "_external-link-DbKMCQAE.js",
+      "_building-2-BVfGu7sT.js",
+      "_users-BHKbJRbY.js"
+    ]
+  },
+  "app/routes/admin.login.tsx": {
+    "file": "assets/admin.login-DG-XLAlj.js",
+    "name": "admin.login",
+    "src": "app/routes/admin.login.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "app/entry.wp.tsx",
+      "_admin-api-CL10Jyxl.js",
+      "_arrow-left-BI_WVn9C.js"
+    ]
+  },
+  "app/routes/admin.pengaturan.tsx": {
+    "file": "assets/admin.pengaturan-DY6HseoK.js",
+    "name": "admin.pengaturan",
+    "src": "app/routes/admin.pengaturan.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "app/entry.wp.tsx",
+      "_admin-api-CL10Jyxl.js",
+      "_admin-layout-CKeq9NxP.js",
+      "_search-BwdPoI7E.js",
+      "_external-link-DbKMCQAE.js",
+      "_upload-CxV-S9VO.js",
+      "_key-round-BtDUiGWF.js",
+      "_shield-check-BqTscmJq.js",
+      "_save-yBN0GdOn.js",
+      "_building-2-BVfGu7sT.js",
+      "_users-BHKbJRbY.js"
+    ]
+  },
+  "app/routes/admin.pengguna.tsx": {
+    "file": "assets/admin.pengguna-C9MEk4sK.js",
+    "name": "admin.pengguna",
+    "src": "app/routes/admin.pengguna.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "app/entry.wp.tsx",
+      "_admin-api-CL10Jyxl.js",
+      "_admin-layout-CKeq9NxP.js",
+      "_confirm-dialog-DUJ-mpRi.js",
+      "_users-BHKbJRbY.js",
+      "_shield-check-BqTscmJq.js",
+      "_building-2-BVfGu7sT.js"
+    ]
+  },
+  "app/routes/admin.permintaan.tsx": {
+    "file": "assets/admin.permintaan-DMXdzpKT.js",
+    "name": "admin.permintaan",
+    "src": "app/routes/admin.permintaan.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "app/entry.wp.tsx",
+      "_admin-api-CL10Jyxl.js",
+      "_admin-layout-CKeq9NxP.js",
+      "_sliding-tabs-D8QDW-32.js",
+      "_download-7nM0oAtK.js",
+      "_building-2-BVfGu7sT.js",
+      "_users-BHKbJRbY.js"
+    ]
+  },
+  "app/routes/admin.properti.$id.tsx": {
+    "file": "assets/admin.properti._id-3_52LYHj.js",
+    "name": "admin.properti._id",
+    "src": "app/routes/admin.properti.$id.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "app/entry.wp.tsx",
+      "_admin-api-CL10Jyxl.js",
+      "_admin-layout-CKeq9NxP.js",
+      "_confirm-dialog-DUJ-mpRi.js",
+      "_arrow-left-BI_WVn9C.js",
+      "_plus-DzLLURzq.js",
+      "_star-Cu2JKW5P.js",
+      "_upload-CxV-S9VO.js",
+      "_save-yBN0GdOn.js",
+      "_building-2-BVfGu7sT.js",
+      "_users-BHKbJRbY.js"
+    ]
+  },
+  "app/routes/admin.sampah.tsx": {
+    "file": "assets/admin.sampah-BrVvkuCF.js",
+    "name": "admin.sampah",
+    "src": "app/routes/admin.sampah.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "app/entry.wp.tsx",
+      "_admin-api-CL10Jyxl.js",
+      "_admin-layout-CKeq9NxP.js",
+      "_confirm-dialog-DUJ-mpRi.js",
+      "_sliding-tabs-D8QDW-32.js",
+      "_rotate-ccw-CrBDS_nO.js",
+      "_building-2-BVfGu7sT.js",
+      "_users-BHKbJRbY.js"
+    ]
+  },
+  "app/routes/artikel.$slug.tsx": {
+    "file": "assets/artikel._slug-CnLycuN1.js",
+    "name": "artikel._slug",
+    "src": "app/routes/artikel.$slug.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "app/entry.wp.tsx",
+      "_ui-states-MAqNm8Me.js",
+      "_arrow-left-BI_WVn9C.js"
+    ]
+  },
+  "app/routes/artikel.tsx": {
+    "file": "assets/artikel-BIm5sdTu.js",
+    "name": "artikel",
+    "src": "app/routes/artikel.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "app/entry.wp.tsx",
+      "_sliding-tabs-D8QDW-32.js",
+      "_ui-states-MAqNm8Me.js",
+      "_rotate-ccw-CrBDS_nO.js",
+      "_search-BwdPoI7E.js"
+    ]
+  },
+  "app/routes/faq.tsx": {
+    "file": "assets/faq-DNInjm_v.js",
+    "name": "faq",
+    "src": "app/routes/faq.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "app/entry.wp.tsx"
+    ]
+  },
+  "app/routes/home.tsx": {
+    "file": "assets/home-D0Ojr-7g.js",
+    "name": "home",
+    "src": "app/routes/home.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "app/entry.wp.tsx",
+      "_validation-DRAc-DGm.js",
+      "_saved-properties-DmVPsuj_.js",
+      "_sliding-tabs-D8QDW-32.js",
+      "_arrow-left-BI_WVn9C.js",
+      "_ui-states-MAqNm8Me.js",
+      "_building-2-BVfGu7sT.js",
+      "_search-BwdPoI7E.js",
+      "_shield-check-BqTscmJq.js",
+      "_key-round-BtDUiGWF.js",
+      "_clock-C2Th7UiM.js",
+      "_star-Cu2JKW5P.js"
+    ]
+  },
+  "app/routes/katalog.tsx": {
+    "file": "assets/katalog-nyWGUNzt.js",
+    "name": "katalog",
+    "src": "app/routes/katalog.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "app/entry.wp.tsx",
+      "_saved-properties-DmVPsuj_.js",
+      "_sliding-tabs-D8QDW-32.js",
+      "_ui-states-MAqNm8Me.js",
+      "_rotate-ccw-CrBDS_nO.js",
+      "_search-BwdPoI7E.js",
+      "_building-2-BVfGu7sT.js"
+    ]
+  },
+  "app/routes/kontak.tsx": {
+    "file": "assets/kontak-CyUOxhQQ.js",
+    "name": "kontak",
+    "src": "app/routes/kontak.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "app/entry.wp.tsx",
+      "_validation-DRAc-DGm.js",
+      "_sliding-tabs-D8QDW-32.js",
+      "_clock-C2Th7UiM.js",
+      "_external-link-DbKMCQAE.js"
+    ]
+  },
+  "app/routes/properti.$slug.tsx": {
+    "file": "assets/properti._slug-C5EDIP6H.js",
+    "name": "properti._slug",
+    "src": "app/routes/properti.$slug.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "app/entry.wp.tsx",
+      "_validation-DRAc-DGm.js",
+      "_saved-properties-DmVPsuj_.js",
+      "_sliding-tabs-D8QDW-32.js",
+      "_ui-states-MAqNm8Me.js",
+      "_arrow-left-BI_WVn9C.js",
+      "_download-7nM0oAtK.js",
+      "_building-2-BVfGu7sT.js",
+      "_shield-check-BqTscmJq.js"
+    ]
+  },
+  "app/routes/tentang-kami.tsx": {
+    "file": "assets/tentang-kami-CDF4Jxcs.js",
+    "name": "tentang-kami",
+    "src": "app/routes/tentang-kami.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "app/entry.wp.tsx",
+      "_shield-check-BqTscmJq.js",
+      "_building-2-BVfGu7sT.js"
+    ]
+  },
+  "app/routes/titip-jual.tsx": {
+    "file": "assets/titip-jual-7O1UwJ0T.js",
+    "name": "titip-jual",
+    "src": "app/routes/titip-jual.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "app/entry.wp.tsx",
+      "_validation-DRAc-DGm.js",
+      "_sliding-tabs-D8QDW-32.js",
+      "_building-2-BVfGu7sT.js",
+      "_users-BHKbJRbY.js",
+      "_shield-check-BqTscmJq.js"
+    ]
+  }
+}

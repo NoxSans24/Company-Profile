@@ -1,4 +1,5 @@
 import {
+  getClientApiBase,
   getWpBaseUrl,
   type ArticleItem,
   type BusinessSettings,
@@ -108,7 +109,7 @@ async function adminFetch<T>(
 ): Promise<{ data: T | null; error: string | null; status?: number }> {
   const endpoint =
     typeof window !== "undefined"
-      ? `/api/wp${path}`
+      ? `${getClientApiBase()}${path}`
       : `${getWpBaseUrl()}/wp-json/ask/v1${path}`;
   const token = getAdminToken();
   try {
@@ -371,7 +372,7 @@ export async function adminUploadMedia(
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 30000);
-    const res = await fetch("/api/wp/admin/media", {
+    const res = await fetch(`${getClientApiBase()}/admin/media`, {
       method: "POST",
       signal: controller.signal,
       headers: {
