@@ -141,6 +141,22 @@ function ask_render_settings_page(): void {
                     <th><label for="ask_privacy">Pemberitahuan Penggunaan Data Pribadi</label></th>
                     <td><textarea id="ask_privacy" name="ask_business_settings[privacy_notice]" rows="3" class="large-text"><?php echo esc_textarea($s['privacy_notice']); ?></textarea></td>
                 </tr>
+                <tr>
+                    <th><label for="ask_logo">URL Logo (opsional)</label></th>
+                    <td><input type="url" id="ask_logo" name="ask_business_settings[logo_url]" class="large-text" value="<?php echo esc_attr($s['logo_url']); ?>" placeholder="Kosongkan untuk memakai logo bawaan tema"></td>
+                </tr>
+                <tr>
+                    <th><label for="ask_instagram">URL Instagram</label></th>
+                    <td><input type="url" id="ask_instagram" name="ask_business_settings[instagram_url]" class="regular-text" value="<?php echo esc_attr($s['instagram_url']); ?>" placeholder="https://instagram.com/..."></td>
+                </tr>
+                <tr>
+                    <th><label for="ask_facebook">URL Facebook</label></th>
+                    <td><input type="url" id="ask_facebook" name="ask_business_settings[facebook_url]" class="regular-text" value="<?php echo esc_attr($s['facebook_url']); ?>" placeholder="https://facebook.com/..."></td>
+                </tr>
+                <tr>
+                    <th><label for="ask_youtube">URL YouTube</label></th>
+                    <td><input type="url" id="ask_youtube" name="ask_business_settings[youtube_url]" class="regular-text" value="<?php echo esc_attr($s['youtube_url']); ?>" placeholder="https://youtube.com/..."></td>
+                </tr>
             </table>
             <?php submit_button('Simpan Pengaturan'); ?>
         </form>

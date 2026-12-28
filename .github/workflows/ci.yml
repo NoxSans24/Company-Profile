@@ -32,4 +32,5 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: "8.1"
-      - run: find wordpress/wp-content/plugins/amanah-selaras-karya-core -name '*.php' -print0 | xargs -0 -n1 php -l
+      - run: find wordpress -name '*.php' -print0 | xargs -0 -n1 php -l
+      - run: php wordpress/tests/test-token-revocation.php

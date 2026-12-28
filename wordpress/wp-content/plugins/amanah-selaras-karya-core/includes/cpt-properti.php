@@ -19,7 +19,7 @@ function ask_register_post_types(): void {
         'rest_base' => 'properti',
         'menu_icon' => 'dashicons-building',
         'supports' => ['title', 'editor', 'thumbnail', 'excerpt'],
-        'rewrite' => ['slug' => 'properti'],
+        'rewrite' => ['slug' => 'properti', 'with_front' => false],
     ]);
 
     // 2. CPT FAQ (managed in standard WP Admin, exposed via REST API)

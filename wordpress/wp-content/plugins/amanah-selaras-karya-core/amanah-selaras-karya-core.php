@@ -44,6 +44,8 @@ require_once ASK_CORE_DIR . 'includes/cpt-properti.php';
 require_once ASK_CORE_DIR . 'includes/settings.php';
 require_once ASK_CORE_DIR . 'includes/rest-api.php';
 require_once ASK_CORE_DIR . 'includes/admin-api.php';
+require_once ASK_CORE_DIR . 'includes/public.php';
+require_once ASK_CORE_DIR . 'includes/admin-ui.php';
 
 register_activation_hook(__FILE__, function () {
     ask_register_post_types();
