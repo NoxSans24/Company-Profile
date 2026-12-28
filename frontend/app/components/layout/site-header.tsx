@@ -235,10 +235,24 @@ export function SiteHeader({
             </Dialog.Trigger>
 
             <Dialog.Portal>
-              <Dialog.Overlay className="fixed inset-0 z-50 bg-[#18292F]/45 backdrop-blur-sm ask-sheet-backdrop md:hidden" />
+              <Dialog.Overlay 
+                className="fixed inset-0 z-50 bg-[#18292F]/45 backdrop-blur-sm md:hidden"
+                data-state={mobileOpen ? "open" : "closed"}
+                style={{
+                  animation: mobileOpen 
+                    ? "askSheetBackdrop 240ms cubic-bezier(0.16, 1, 0.3, 1) both" 
+                    : "askSheetBackdropOut 220ms cubic-bezier(0.16, 1, 0.3, 1) both"
+                }}
+              />
               <Dialog.Content
                 id="mobile-nav-sheet"
-                className="fixed inset-0 z-50 flex h-dvh max-h-dvh flex-col overflow-x-hidden overflow-y-auto overscroll-contain bg-[#FFF7F5] focus:outline-none ask-sheet-panel md:hidden"
+                data-state={mobileOpen ? "open" : "closed"}
+                className="fixed inset-0 z-50 flex h-dvh max-h-dvh flex-col overflow-x-hidden overflow-y-auto overscroll-contain bg-[#FFF7F5] focus:outline-none md:hidden"
+                style={{
+                  animation: mobileOpen 
+                    ? "askSheetPanel 320ms cubic-bezier(0.16, 1, 0.3, 1) both" 
+                    : "askSheetPanelOut 280ms cubic-bezier(0.16, 1, 0.3, 1) both"
+                }}
               >
                 <Dialog.Title className="sr-only">
                   Menu navigasi Amanah Selaras Karya
@@ -307,8 +321,12 @@ export function SiteHeader({
                             key={item.to}
                             to={item.to}
                             onClick={() => setMobileOpen(false)}
-                            style={{ animationDelay: `${60 + idx * 45}ms` }}
-                            className="group flex w-full items-center justify-between gap-3 py-[clamp(5px,1.05vh,11px)] text-left ask-menu-item-in ask-press"
+                            style={{ 
+                              animationDelay: mobileOpen ? `${60 + idx * 45}ms` : `${idx * 20}ms`
+                            }}
+                            className={`group flex w-full items-center justify-between gap-3 py-[clamp(5px,1.05vh,11px)] text-left ask-press ${
+                              mobileOpen ? "ask-menu-item-in" : "ask-menu-item-out"
+                            }`}
                           >
                             <div className="flex min-w-0 items-baseline gap-3">
                               <span
@@ -353,8 +371,10 @@ export function SiteHeader({
 
                     {/* Quick Resource Cards */}
                     <div
-                      className="mt-[clamp(8px,1.6vh,20px)] grid grid-cols-2 gap-2 ask-menu-item-in sm:gap-3"
-                      style={{ animationDelay: "300ms" }}
+                      className={`mt-[clamp(8px,1.6vh,20px)] grid grid-cols-2 gap-2 sm:gap-3 ${
+                        mobileOpen ? "ask-menu-item-in" : "ask-menu-item-out"
+                      }`}
+                      style={{ animationDelay: mobileOpen ? "300ms" : "0ms" }}
                     >
                       <Link
                         to="/artikel"
@@ -408,8 +428,10 @@ export function SiteHeader({
 
                   {/* Bottom Editorial Deep-Teal CTA Card */}
                   <div
-                    className="space-y-[clamp(6px,1.3vh,14px)] rounded-[22px] bg-[#1C4856] p-[clamp(12px,2vh,20px)] text-white shadow-xl shadow-[#18292F]/18 ask-menu-item-in"
-                    style={{ animationDelay: "340ms" }}
+                    className={`space-y-[clamp(6px,1.3vh,14px)] rounded-[22px] bg-[#1C4856] p-[clamp(12px,2vh,20px)] text-white shadow-xl shadow-[#18292F]/18 ${
+                      mobileOpen ? "ask-menu-item-in" : "ask-menu-item-out"
+                    }`}
+                    style={{ animationDelay: mobileOpen ? "340ms" : "0ms" }}
                   >
                     <div>
                       <p className="font-editorial text-[clamp(15px,2.2vh,20px)] leading-tight text-[#8CC7C3]">

@@ -210,6 +210,26 @@ select:not([multiple])::picker-icon {
   }
 }
 
+@keyframes askSheetPanelOut {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, -12px, 0) scale(0.985);
+  }
+}
+
+@keyframes askSheetBackdropOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
 @keyframes askMenuItemIn {
   from {
     opacity: 0;
@@ -218,6 +238,17 @@ select:not([multiple])::picker-icon {
   to {
     opacity: 1;
     transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes askMenuItemOut {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, -8px, 0);
   }
 }
 
@@ -286,12 +317,24 @@ select:not([multiple])::picker-icon {
   animation: askSheetBackdrop 240ms var(--ease-ask) both;
 }
 
+.ask-sheet-backdrop[data-state="closed"] {
+  animation: askSheetBackdropOut 220ms var(--ease-ask) both;
+}
+
 .ask-sheet-panel {
   animation: askSheetPanel 320ms var(--ease-ask) both;
 }
 
+.ask-sheet-panel[data-state="closed"] {
+  animation: askSheetPanelOut 280ms var(--ease-ask) both;
+}
+
 .ask-menu-item-in {
   animation: askMenuItemIn 340ms var(--ease-ask) both;
+}
+
+.ask-menu-item-out {
+  animation: askMenuItemOut 240ms var(--ease-ask) both;
 }
 
 .ask-slide-next {
