@@ -12,8 +12,10 @@ import {
   MapPin,
   MessageCircle,
 } from "lucide-react";
+import { isDemoMode } from "~/lib/demo-mode";
 import {
   fetchFaqs,
+  getWpBaseUrl,
   submitInquiry,
   type BusinessSettings,
   type FaqItem,
@@ -84,7 +86,11 @@ const QUICK_TOPICS = [
 export async function loader() {
   const res = await fetchFaqs();
   const faqItems =
-    res.data && res.data.items.length > 0 ? res.data.items : DEFAULT_FAQS;
+    res.data && res.data.items.length > 0
+      ? res.data.items
+      : !getWpBaseUrl() && !isDemoMode()
+        ? DEFAULT_FAQS
+        : [];
   return { faqItems };
 }
 

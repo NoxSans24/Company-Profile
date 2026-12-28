@@ -9,8 +9,9 @@ describe("WordPress API proxy", () => {
     vi.restoreAllMocks();
   });
 
-  it("forwards method, auth, client IP, body, and query to WordPress", async () => {
+  it("forwards method, auth, signed client IP, body, and query to WordPress", async () => {
     vi.stubEnv("WP_API_URL", "http://wp.test");
+    vi.stubEnv("ASK_PROXY_SECRET", "shared-secret");
     const fetchMock = vi.fn().mockResolvedValue(
       new Response(JSON.stringify({ ok: true, message: "ok" }), {
         status: 201,
@@ -25,7 +26,7 @@ describe("WordPress API proxy", () => {
         headers: {
           authorization: "Bearer abc",
           "content-type": "application/json",
-          "x-forwarded-for": "203.0.113.9",
+          "x-forwarded-for": "203.0.113.9, 10.0.0.1",
         },
         body: '{"nama":"A"}',
       }),
@@ -37,11 +38,41 @@ describe("WordPress API proxy", () => {
     expect(url).toBe("http://wp.test/wp-json/ask/v1/inquiries?x=1");
     expect(init.method).toBe("POST");
     expect(init.headers.get("authorization")).toBe("Bearer abc");
-    expect(init.headers.get("x-forwarded-for")).toBe("203.0.113.9");
-    expect(init.body).toBe('{"nama":"A"}');
+    expect(init.headers.get("x-ask-proxy-secret")).toBe("shared-secret");
+    expect(init.headers.get("x-ask-client-ip")).toBe("203.0.113.9");
+    expect(init.headers.get("x-forwarded-for")).toBeNull();
+    expect(await new Response(init.body).text()).toBe('{"nama":"A"}');
   });
 
-  it("rejects path traversal and missing WP_API_URL", async () => {
+  it("forwards multipart uploads without altering content-type or bytes", async () => {
+    vi.stubEnv("WP_API_URL", "http://wp.test");
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ id: 1, url: "https://wp.test/a.jpg" }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      })
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    const bytes = new Uint8Array([0xff, 0xd8, 0xff, 0x00, 0x7f]);
+
+    const response = await forwardWpRequest(
+      new Request("https://ask.test/api/wp/admin/media", {
+        method: "POST",
+        headers: { "content-type": "multipart/form-data; boundary=xyz" },
+        body: bytes,
+      }),
+      "admin/media"
+    );
+
+    expect(response.status).toBe(200);
+    const [, init] = fetchMock.mock.calls[0];
+    expect(init.headers.get("content-type")).toBe(
+      "multipart/form-data; boundary=xyz"
+    );
+    expect(Array.from(new Uint8Array(init.body))).toEqual(Array.from(bytes));
+  });
+
+  it("rejects oversized bodies, path traversal, and missing WP_API_URL", async () => {
     vi.stubEnv("WP_API_URL", "http://wp.test");
     const traversal = await forwardWpRequest(
       new Request("https://ask.test/api/wp/x"),
@@ -49,8 +80,17 @@ describe("WordPress API proxy", () => {
     );
     expect(traversal.status).toBe(400);
 
+    const oversized = await forwardWpRequest(
+      new Request("https://ask.test/api/wp/inquiries", {
+        method: "POST",
+        headers: { "content-length": String(11 * 1024 * 1024) },
+        body: "x",
+      }),
+      "inquiries"
+    );
+    expect(oversized.status).toBe(413);
+
     vi.stubEnv("WP_API_URL", "");
-    vi.stubEnv("VITE_WP_API_URL", "");
     const missing = await forwardWpRequest(
       new Request("https://ask.test/api/wp/settings"),
       "settings"

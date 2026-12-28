@@ -28,28 +28,34 @@ add_action('rest_api_init', function () {
         'permission_callback' => 'ask_admin_permission',
     ]);
 
+    register_rest_route('ask/v1', '/admin/stats', [
+        'methods' => 'GET',
+        'callback' => 'ask_admin_get_stats',
+        'permission_callback' => 'ask_admin_content_permission',
+    ]);
+
     register_rest_route('ask/v1', '/admin/trash', [
         'methods' => 'GET',
         'callback' => 'ask_admin_get_trash',
-        'permission_callback' => 'ask_admin_permission',
+        'permission_callback' => 'ask_admin_manage_permission',
     ]);
 
     register_rest_route('ask/v1', '/admin/trash/restore', [
         'methods' => 'POST',
         'callback' => 'ask_admin_restore_trash',
-        'permission_callback' => 'ask_admin_permission',
+        'permission_callback' => 'ask_admin_manage_permission',
     ]);
 
     register_rest_route('ask/v1', '/admin/trash/delete', [
         'methods' => 'POST',
         'callback' => 'ask_admin_delete_trash',
-        'permission_callback' => 'ask_admin_permission',
+        'permission_callback' => 'ask_admin_manage_permission',
     ]);
 
     register_rest_route('ask/v1', '/admin/activity', [
         'methods' => 'GET',
         'callback' => 'ask_admin_get_activity',
-        'permission_callback' => 'ask_admin_permission',
+        'permission_callback' => 'ask_admin_manage_permission',
     ]);
 
     register_rest_route('ask/v1', '/admin/users', [
@@ -82,12 +88,12 @@ add_action('rest_api_init', function () {
         [
             'methods' => 'GET',
             'callback' => 'ask_admin_get_properties',
-            'permission_callback' => 'ask_admin_permission',
+            'permission_callback' => 'ask_admin_content_permission',
         ],
         [
             'methods' => 'POST',
             'callback' => 'ask_admin_create_property',
-            'permission_callback' => 'ask_admin_permission',
+            'permission_callback' => 'ask_admin_content_permission',
         ],
     ]);
 
@@ -95,86 +101,86 @@ add_action('rest_api_init', function () {
         [
             'methods' => 'GET',
             'callback' => 'ask_admin_get_property',
-            'permission_callback' => 'ask_admin_permission',
+            'permission_callback' => 'ask_admin_content_permission',
         ],
         [
             'methods' => 'PUT',
             'callback' => 'ask_admin_update_property',
-            'permission_callback' => 'ask_admin_permission',
+            'permission_callback' => 'ask_admin_content_permission',
         ],
         [
             'methods' => 'DELETE',
             'callback' => 'ask_admin_delete_property',
-            'permission_callback' => 'ask_admin_permission',
+            'permission_callback' => 'ask_admin_content_permission',
         ],
     ]);
 
     register_rest_route('ask/v1', '/admin/inquiries', [
         'methods' => 'GET',
         'callback' => 'ask_admin_get_inquiries',
-        'permission_callback' => 'ask_admin_permission',
+        'permission_callback' => 'ask_admin_manage_permission',
     ]);
 
     register_rest_route('ask/v1', '/admin/inquiries/(?P<id>\d+)', [
         'methods' => 'PUT',
         'callback' => 'ask_admin_update_inquiry',
-        'permission_callback' => 'ask_admin_permission',
+        'permission_callback' => 'ask_admin_manage_permission',
     ]);
 
     register_rest_route('ask/v1', '/admin/content', [
         [
             'methods' => 'GET',
             'callback' => 'ask_admin_get_content',
-            'permission_callback' => 'ask_admin_permission',
+            'permission_callback' => 'ask_admin_manage_permission',
         ],
         [
             'methods' => 'PUT',
             'callback' => 'ask_admin_update_content',
-            'permission_callback' => 'ask_admin_permission',
+            'permission_callback' => 'ask_admin_manage_permission',
         ],
     ]);
 
     register_rest_route('ask/v1', '/admin/settings', [
         'methods' => 'PUT',
         'callback' => 'ask_admin_update_settings',
-        'permission_callback' => 'ask_admin_permission',
+        'permission_callback' => 'ask_admin_manage_permission',
     ]);
 
     register_rest_route('ask/v1', '/admin/media', [
         'methods' => 'POST',
         'callback' => 'ask_admin_upload_media',
-        'permission_callback' => 'ask_admin_permission',
+        'permission_callback' => 'ask_admin_media_permission',
     ]);
 
     register_rest_route('ask/v1', '/admin/faqs', [
         [
             'methods' => 'GET',
             'callback' => 'ask_admin_get_faqs',
-            'permission_callback' => 'ask_admin_permission',
+            'permission_callback' => 'ask_admin_content_permission',
         ],
         [
             'methods' => 'POST',
             'callback' => 'ask_admin_create_faq',
-            'permission_callback' => 'ask_admin_permission',
+            'permission_callback' => 'ask_admin_content_permission',
         ],
     ]);
 
     register_rest_route('ask/v1', '/admin/faqs/(?P<id>\d+)', [
         'methods' => 'DELETE',
         'callback' => 'ask_admin_delete_faq',
-        'permission_callback' => 'ask_admin_permission',
+        'permission_callback' => 'ask_admin_content_permission',
     ]);
 
     register_rest_route('ask/v1', '/admin/articles', [
         [
             'methods' => 'GET',
             'callback' => 'ask_admin_get_articles',
-            'permission_callback' => 'ask_admin_permission',
+            'permission_callback' => 'ask_admin_content_permission',
         ],
         [
             'methods' => 'POST',
             'callback' => 'ask_admin_create_article',
-            'permission_callback' => 'ask_admin_permission',
+            'permission_callback' => 'ask_admin_content_permission',
         ],
     ]);
 
@@ -182,12 +188,12 @@ add_action('rest_api_init', function () {
         [
             'methods' => 'PUT',
             'callback' => 'ask_admin_update_article',
-            'permission_callback' => 'ask_admin_permission',
+            'permission_callback' => 'ask_admin_content_permission',
         ],
         [
             'methods' => 'DELETE',
             'callback' => 'ask_admin_delete_article',
-            'permission_callback' => 'ask_admin_permission',
+            'permission_callback' => 'ask_admin_content_permission',
         ],
     ]);
 });
@@ -200,8 +206,21 @@ function ask_extract_bearer_token(WP_REST_Request $request): string {
     return '';
 }
 
+function ask_admin_user_role_allowed(WP_User $user): bool {
+    foreach ((array) $user->roles as $role) {
+        if (in_array($role, ask_allowed_admin_roles(), true)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+function ask_admin_token_user_allowed(WP_User $user): bool {
+    return user_can($user, 'edit_posts') && ask_admin_user_role_allowed($user);
+}
+
 function ask_admin_permission(WP_REST_Request $request): bool {
-    if (current_user_can('edit_posts')) {
+    if (current_user_can('edit_posts') && ask_admin_user_role_allowed(wp_get_current_user())) {
         return true;
     }
 
@@ -220,29 +239,39 @@ function ask_admin_permission(WP_REST_Request $request): bool {
     if (!empty($users)) {
         $user = $users[0];
         $expires = (int) get_user_meta($user->ID, '_ask_api_token_exp', true);
-        if ($expires >= time() && user_can($user, 'edit_posts')) {
+        if ($expires >= time() && ask_admin_token_user_allowed($user)) {
             wp_set_current_user($user->ID);
             return true;
         }
     }
 
-    // Fallback: check multi-session token list so login in another tab doesn't break active sessions.
-    $multi_users = get_users([
-        'meta_key' => '_ask_api_tokens',
-        'number' => 20,
-    ]);
-    foreach ($multi_users as $u) {
-        $tokens = get_user_meta($u->ID, '_ask_api_tokens', true);
-        if (!is_array($tokens)) {
+    // Multi-session token list: look up the exact hash directly in usermeta (no arbitrary 20-user cap).
+    global $wpdb;
+    $user_ids = $wpdb->get_col($wpdb->prepare(
+        "SELECT DISTINCT user_id FROM {$wpdb->usermeta} WHERE meta_key = '_ask_api_tokens' AND meta_value LIKE %s LIMIT 5",
+        '%' . $wpdb->esc_like($hash) . '%'
+    ));
+    foreach ((array) $user_ids as $uid) {
+        $u = get_user_by('id', (int) $uid);
+        if (!$u) {
             continue;
         }
-        if (isset($tokens[$hash]) && (int) $tokens[$hash] >= time() && user_can($u, 'edit_posts')) {
+        $tokens = get_user_meta($u->ID, '_ask_api_tokens', true);
+        if (is_array($tokens) && isset($tokens[$hash]) && (int) $tokens[$hash] >= time() && ask_admin_token_user_allowed($u)) {
             wp_set_current_user($u->ID);
             return true;
         }
     }
 
     return false;
+}
+
+function ask_admin_content_permission(WP_REST_Request $request): bool {
+    return ask_admin_permission($request) && current_user_can('edit_others_posts');
+}
+
+function ask_admin_media_permission(WP_REST_Request $request): bool {
+    return ask_admin_permission($request) && current_user_can('upload_files');
 }
 
 function ask_admin_manage_permission(WP_REST_Request $request): bool {
@@ -266,7 +295,7 @@ function ask_admin_login(WP_REST_Request $request): WP_REST_Response {
     }
 
     $user = wp_authenticate($username, $password);
-    if (is_wp_error($user) || !user_can($user, 'edit_posts')) {
+    if (is_wp_error($user) || !ask_admin_token_user_allowed($user)) {
         set_transient($rate_key, $attempts + 1, 10 * MINUTE_IN_SECONDS);
         return new WP_REST_Response(['error' => 'Kredensial tidak valid atau akun tidak memiliki akses admin.'], 401);
     }
@@ -349,20 +378,43 @@ function ask_admin_me(): WP_REST_Response {
     ], 200);
 }
 
-function ask_admin_get_properties(): WP_REST_Response {
-    $posts = get_posts([
+function ask_admin_page_args(WP_REST_Request $request, int $default = 50): array {
+    $page = max(1, (int) $request->get_param('page'));
+    $per_page = min(100, max(1, (int) ($request->get_param('per_page') ?: $default)));
+    return [$page, $per_page];
+}
+
+function ask_admin_paginated_response(array $items, WP_Query $query, int $page): WP_REST_Response {
+    $response = new WP_REST_Response([
+        'items' => $items,
+        'total' => (int) $query->found_posts,
+        'page' => $page,
+        'totalPages' => max(1, (int) $query->max_num_pages),
+    ], 200);
+    $response->header('Cache-Control', 'no-store');
+    return $response;
+}
+
+function ask_is_trashed_post(?WP_Post $post): bool {
+    return !$post || in_array($post->post_status, ['trash', 'auto-draft', 'inherit'], true);
+}
+
+function ask_admin_get_properties(WP_REST_Request $request): WP_REST_Response {
+    [$page, $per_page] = ask_admin_page_args($request, 100);
+    $query = new WP_Query([
         'post_type' => 'properti',
         'post_status' => ['publish', 'draft'],
-        'posts_per_page' => 100,
+        'posts_per_page' => $per_page,
+        'paged' => $page,
         'orderby' => 'date',
         'order' => 'DESC',
     ]);
-    return new WP_REST_Response(['items' => array_map('ask_format_property', $posts)], 200);
+    return ask_admin_paginated_response(array_map('ask_format_property', $query->posts), $query, $page);
 }
 
 function ask_admin_get_property(WP_REST_Request $request): WP_REST_Response {
     $post = get_post((int) $request->get_param('id'));
-    if (!$post || $post->post_type !== 'properti') {
+    if (!$post || $post->post_type !== 'properti' || ask_is_trashed_post($post)) {
         return new WP_REST_Response(['error' => 'Properti tidak ditemukan.'], 404);
     }
     return new WP_REST_Response(ask_format_property($post), 200);
@@ -453,7 +505,7 @@ function ask_admin_create_property(WP_REST_Request $request): WP_REST_Response {
 function ask_admin_update_property(WP_REST_Request $request): WP_REST_Response {
     $post_id = (int) $request->get_param('id');
     $post = get_post($post_id);
-    if (!$post || $post->post_type !== 'properti') {
+    if (!$post || $post->post_type !== 'properti' || ask_is_trashed_post($post)) {
         return new WP_REST_Response(['error' => 'Properti tidak ditemukan.'], 404);
     }
 
@@ -479,7 +531,7 @@ function ask_admin_update_property(WP_REST_Request $request): WP_REST_Response {
 function ask_admin_delete_property(WP_REST_Request $request): WP_REST_Response {
     $post_id = (int) $request->get_param('id');
     $post = get_post($post_id);
-    if (!$post || $post->post_type !== 'properti') {
+    if (!$post || $post->post_type !== 'properti' || ask_is_trashed_post($post)) {
         return new WP_REST_Response(['error' => 'Properti tidak ditemukan.'], 404);
     }
     wp_trash_post($post_id);
@@ -488,11 +540,13 @@ function ask_admin_delete_property(WP_REST_Request $request): WP_REST_Response {
     return new WP_REST_Response(['ok' => true, 'id' => $post_id], 200);
 }
 
-function ask_admin_get_inquiries(): WP_REST_Response {
-    $posts = get_posts([
+function ask_admin_get_inquiries(WP_REST_Request $request): WP_REST_Response {
+    [$page, $per_page] = ask_admin_page_args($request, 100);
+    $query = new WP_Query([
         'post_type' => 'ask_inquiry',
         'post_status' => ['private', 'publish'],
-        'posts_per_page' => 100,
+        'posts_per_page' => $per_page,
+        'paged' => $page,
         'orderby' => 'date',
         'order' => 'DESC',
     ]);
@@ -506,9 +560,53 @@ function ask_admin_get_inquiries(): WP_REST_Response {
             'status' => $status,
             'createdAt' => get_the_date('c', $p),
         ];
-    }, $posts);
+    }, $query->posts);
 
-    return new WP_REST_Response(['items' => $items], 200);
+    return ask_admin_paginated_response($items, $query, $page);
+}
+
+function ask_admin_get_stats(): WP_REST_Response {
+    global $wpdb;
+    $prop_counts = wp_count_posts('properti');
+    $article_counts = wp_count_posts('post');
+    $faq_counts = wp_count_posts('ask_faq');
+    $featured = (int) $wpdb->get_var(
+        "SELECT COUNT(DISTINCT p.ID) FROM {$wpdb->posts} p
+         INNER JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = '_ask_unggulan'
+         WHERE p.post_type = 'properti' AND p.post_status IN ('publish','draft') AND m.meta_value = '1'"
+    );
+    $portfolio_value = (int) $wpdb->get_var(
+        "SELECT COALESCE(SUM(CAST(m.meta_value AS UNSIGNED)), 0) FROM {$wpdb->posts} p
+         INNER JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = '_ask_harga'
+         WHERE p.post_type = 'properti' AND p.post_status IN ('publish','draft') AND m.meta_value <> ''"
+    );
+    $can_manage = current_user_can('manage_options');
+    $inquiries = null;
+    $new_inquiries = null;
+    if ($can_manage) {
+        $inquiries = (int) $wpdb->get_var(
+            "SELECT COUNT(p.ID) FROM {$wpdb->posts} p
+             WHERE p.post_type = 'ask_inquiry' AND p.post_status IN ('private','publish')"
+        );
+        $new_inquiries = (int) $wpdb->get_var(
+            "SELECT COUNT(p.ID) FROM {$wpdb->posts} p
+             LEFT JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = '_ask_lead_status'
+             WHERE p.post_type = 'ask_inquiry' AND p.post_status IN ('private','publish')
+               AND (m.meta_value IS NULL OR m.meta_value = '' OR m.meta_value = 'baru')"
+        );
+    }
+
+    $response = new WP_REST_Response([
+        'properties' => (int) ($prop_counts->publish ?? 0) + (int) ($prop_counts->draft ?? 0),
+        'featured' => $featured,
+        'portfolioValue' => $portfolio_value,
+        'inquiries' => $inquiries,
+        'newInquiries' => $new_inquiries,
+        'articles' => (int) ($article_counts->publish ?? 0),
+        'faqs' => (int) ($faq_counts->publish ?? 0),
+    ], 200);
+    $response->header('Cache-Control', 'no-store');
+    return $response;
 }
 
 function ask_admin_update_inquiry(WP_REST_Request $request): WP_REST_Response {
@@ -643,9 +741,6 @@ function ask_admin_update_content(WP_REST_Request $request): WP_REST_Response {
 }
 
 function ask_admin_update_settings(WP_REST_Request $request): WP_REST_Response {
-    if (!current_user_can('manage_options')) {
-        return new WP_REST_Response(['error' => 'Akses ditolak.'], 403);
-    }
     $p = $request->get_json_params();
     if (!is_array($p)) {
         return new WP_REST_Response(['error' => 'Payload tidak valid.'], 400);
@@ -702,8 +797,23 @@ function ask_admin_upload_media(WP_REST_Request $request): WP_REST_Response {
     ], 201);
 }
 
-function ask_admin_get_faqs(): WP_REST_Response {
-    return ask_rest_get_faqs();
+function ask_admin_get_faqs(WP_REST_Request $request): WP_REST_Response {
+    [$page, $per_page] = ask_admin_page_args($request, 100);
+    $query = new WP_Query([
+        'post_type' => 'ask_faq',
+        'post_status' => ['publish', 'draft'],
+        'posts_per_page' => $per_page,
+        'paged' => $page,
+        'orderby' => 'menu_order',
+        'order' => 'ASC',
+    ]);
+    $items = array_map(fn(WP_Post $p) => [
+        'id' => $p->ID,
+        'question' => html_entity_decode(get_the_title($p), ENT_QUOTES, 'UTF-8'),
+        'answer' => wp_strip_all_tags($p->post_content),
+        'category' => (string) (get_post_meta($p->ID, '_ask_faq_category', true) ?: 'Umum'),
+    ], $query->posts);
+    return ask_admin_paginated_response($items, $query, $page);
 }
 
 function ask_admin_create_faq(WP_REST_Request $request): WP_REST_Response {
@@ -740,7 +850,7 @@ function ask_admin_create_faq(WP_REST_Request $request): WP_REST_Response {
 function ask_admin_delete_faq(WP_REST_Request $request): WP_REST_Response {
     $post_id = (int) $request->get_param('id');
     $post = get_post($post_id);
-    if (!$post || $post->post_type !== 'ask_faq') {
+    if (!$post || $post->post_type !== 'ask_faq' || ask_is_trashed_post($post)) {
         return new WP_REST_Response(['error' => 'FAQ tidak ditemukan.'], 404);
     }
     wp_trash_post($post_id);
@@ -749,8 +859,17 @@ function ask_admin_delete_faq(WP_REST_Request $request): WP_REST_Response {
     return new WP_REST_Response(['ok' => true, 'id' => $post_id], 200);
 }
 
-function ask_admin_get_articles(): WP_REST_Response {
-    return ask_rest_get_articles();
+function ask_admin_get_articles(WP_REST_Request $request): WP_REST_Response {
+    [$page, $per_page] = ask_admin_page_args($request, 50);
+    $query = new WP_Query([
+        'post_type' => 'post',
+        'post_status' => ['publish', 'draft'],
+        'posts_per_page' => $per_page,
+        'paged' => $page,
+        'orderby' => 'date',
+        'order' => 'DESC',
+    ]);
+    return ask_admin_paginated_response(array_map('ask_format_article', $query->posts), $query, $page);
 }
 
 function ask_admin_create_article(WP_REST_Request $request): WP_REST_Response {
@@ -789,7 +908,7 @@ function ask_admin_create_article(WP_REST_Request $request): WP_REST_Response {
 function ask_admin_update_article(WP_REST_Request $request): WP_REST_Response {
     $post_id = (int) $request->get_param('id');
     $post = get_post($post_id);
-    if (!$post || $post->post_type !== 'post') {
+    if (!$post || $post->post_type !== 'post' || ask_is_trashed_post($post)) {
         return new WP_REST_Response(['error' => 'Artikel tidak ditemukan.'], 404);
     }
 
@@ -824,7 +943,7 @@ function ask_admin_update_article(WP_REST_Request $request): WP_REST_Response {
 function ask_admin_delete_article(WP_REST_Request $request): WP_REST_Response {
     $post_id = (int) $request->get_param('id');
     $post = get_post($post_id);
-    if (!$post || $post->post_type !== 'post') {
+    if (!$post || $post->post_type !== 'post' || ask_is_trashed_post($post)) {
         return new WP_REST_Response(['error' => 'Artikel tidak ditemukan.'], 404);
     }
     wp_trash_post($post_id);
@@ -911,33 +1030,28 @@ function ask_trash_action_prefix(string $type): string {
     return $type === 'artikel' ? 'article' : 'faq';
 }
 
-function ask_admin_get_trash(): WP_REST_Response {
-    $items = [];
-    foreach (ask_trash_post_types() as $type => $post_type) {
-        $posts = get_posts([
-            'post_type' => $post_type,
-            'post_status' => 'trash',
-            'posts_per_page' => 200,
-            'orderby' => 'date',
-            'order' => 'DESC',
-        ]);
-        foreach ($posts as $post) {
-            $ts = (int) get_post_meta($post->ID, '_wp_trash_meta_time', true);
-            $items[] = [
-                'id' => $post->ID,
-                'type' => $type,
-                'title' => $post->post_title,
-                'trashedAt' => $ts > 0 ? gmdate('c', $ts) : '',
-                '_ts' => $ts,
-            ];
-        }
-    }
-    usort($items, fn($a, $b) => $b['_ts'] <=> $a['_ts']);
-    foreach ($items as &$item) {
-        unset($item['_ts']);
-    }
-    unset($item);
-    return new WP_REST_Response(['items' => $items], 200);
+function ask_admin_get_trash(WP_REST_Request $request): WP_REST_Response {
+    [$page, $per_page] = ask_admin_page_args($request, 100);
+    $type_map = ask_trash_post_types();
+    $query = new WP_Query([
+        'post_type' => array_values($type_map),
+        'post_status' => 'trash',
+        'posts_per_page' => $per_page,
+        'paged' => $page,
+        'orderby' => 'date',
+        'order' => 'DESC',
+    ]);
+    $by_post_type = array_flip($type_map);
+    $items = array_map(function (WP_Post $post) use ($by_post_type) {
+        $ts = (int) get_post_meta($post->ID, '_wp_trash_meta_time', true);
+        return [
+            'id' => $post->ID,
+            'type' => (string) ($by_post_type[$post->post_type] ?? $post->post_type),
+            'title' => $post->post_title,
+            'trashedAt' => $ts > 0 ? gmdate('c', $ts) : '',
+        ];
+    }, $query->posts);
+    return ask_admin_paginated_response($items, $query, $page);
 }
 
 function ask_resolve_trash_post(WP_REST_Request $request): array {
@@ -960,11 +1074,12 @@ function ask_admin_restore_trash(WP_REST_Request $request): WP_REST_Response {
     if ($err) {
         return $err;
     }
-    if (!wp_untrash_post($post->ID)) {
+    // Keep the status the post had before trashing (publish stays publish, draft stays draft).
+    add_filter('wp_untrash_post_status', 'wp_untrash_post_set_previous_status', 10, 3);
+    $restored = wp_untrash_post($post->ID);
+    remove_filter('wp_untrash_post_status', 'wp_untrash_post_set_previous_status', 10);
+    if (!$restored) {
         return new WP_REST_Response(['error' => 'Gagal memulihkan data.'], 500);
-    }
-    if (get_post_status($post->ID) !== 'publish') {
-        wp_update_post(['ID' => $post->ID, 'post_status' => 'publish']);
     }
     ask_invalidate_property_facets_cache();
     ask_log_activity(ask_trash_action_prefix($type) . '.restore', $post->post_title);
@@ -990,7 +1105,7 @@ function ask_admin_get_activity(): WP_REST_Response {
 }
 
 function ask_allowed_admin_roles(): array {
-    return ['administrator', 'editor', 'author'];
+    return ['administrator', 'editor'];
 }
 
 function ask_format_admin_user(WP_User $user): array {
@@ -1008,7 +1123,7 @@ function ask_format_admin_user(WP_User $user): array {
 function ask_admin_get_users(): WP_REST_Response {
     $items = [];
     foreach (get_users(['orderby' => 'display_name', 'order' => 'ASC']) as $u) {
-        if (user_can($u, 'edit_posts')) {
+        if (ask_admin_token_user_allowed($u)) {
             $items[] = ask_format_admin_user($u);
         }
     }
@@ -1046,7 +1161,7 @@ function ask_admin_create_user(WP_REST_Request $request): WP_REST_Response {
         'role' => $role,
     ]);
     if (is_wp_error($uid)) {
-        return new WP_REST_Response(['error' => $uid->get_error_message()], 500);
+        return new WP_REST_Response(['error' => $uid->get_error_message()], 422);
     }
     ask_log_activity('user.create', $name . ' (' . $email . ') sebagai ' . $role);
     return new WP_REST_Response(ask_format_admin_user(get_user_by('id', $uid)), 201);
@@ -1066,6 +1181,12 @@ function ask_admin_update_user(WP_REST_Request $request): WP_REST_Response {
     if (!in_array($role, ask_allowed_admin_roles(), true)) {
         return new WP_REST_Response(['error' => 'Peran tidak valid.'], 422);
     }
+    if (user_can($target, 'manage_options') && $role !== 'administrator') {
+        $admins = get_users(['role' => 'administrator', 'fields' => 'ID']);
+        if (count($admins) <= 1) {
+            return new WP_REST_Response(['error' => 'Tidak dapat menurunkan peran administrator terakhir.'], 422);
+        }
+    }
     $res = wp_update_user(['ID' => $id, 'role' => $role]);
     if (is_wp_error($res)) {
         return new WP_REST_Response(['error' => 'Gagal mengubah peran pengguna.'], 500);
@@ -1083,8 +1204,15 @@ function ask_admin_delete_user(WP_REST_Request $request): WP_REST_Response {
     if ($id === get_current_user_id()) {
         return new WP_REST_Response(['error' => 'Tidak dapat menghapus akun sendiri.'], 422);
     }
+    if (user_can($target, 'manage_options')) {
+        $admins = get_users(['role' => 'administrator', 'fields' => 'ID']);
+        if (count($admins) <= 1) {
+            return new WP_REST_Response(['error' => 'Tidak dapat menghapus administrator terakhir.'], 422);
+        }
+    }
     require_once ABSPATH . 'wp-admin/includes/user.php';
-    if (!wp_delete_user($id)) {
+    // Reassign any posts owned by the deleted user to the current admin instead of deleting them.
+    if (!wp_delete_user($id, get_current_user_id())) {
         return new WP_REST_Response(['error' => 'Gagal menghapus pengguna.'], 500);
     }
     ask_log_activity('user.delete', $target->display_name . ' (' . $target->user_email . ')');

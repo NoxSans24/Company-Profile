@@ -1,5 +1,11 @@
 import { useEffect, useState } from "react";
-import { Link, NavLink, useNavigate, useOutletContext } from "react-router";
+import {
+  Link,
+  NavLink,
+  useLocation,
+  useNavigate,
+  useOutletContext,
+} from "react-router";
 import * as Dialog from "@radix-ui/react-dialog";
 import type { BusinessSettings } from "~/lib/wp-api";
 import {
@@ -35,19 +41,44 @@ const ADMIN_NAV: {
   adminOnly?: boolean;
 }[] = [
   { to: "/admin", label: "Daftar Properti", icon: Building2, end: true },
-  { to: "/admin/permintaan", label: "Survei & Titip Jual", icon: Inbox },
-  { to: "/admin/konten", label: "Editor Konten Web", icon: FileEdit },
+  {
+    to: "/admin/permintaan",
+    label: "Survei & Titip Jual",
+    icon: Inbox,
+    adminOnly: true,
+  },
+  {
+    to: "/admin/konten",
+    label: "Editor Konten Web",
+    icon: FileEdit,
+    adminOnly: true,
+  },
   { to: "/admin/artikel", label: "Kelola Artikel", icon: BookOpen },
   { to: "/admin/faq", label: "Kelola FAQ", icon: HelpCircle },
-  { to: "/admin/sampah", label: "Tempat Sampah", icon: Trash2 },
-  { to: "/admin/aktivitas", label: "Log Aktivitas", icon: History },
+  {
+    to: "/admin/sampah",
+    label: "Tempat Sampah",
+    icon: Trash2,
+    adminOnly: true,
+  },
+  {
+    to: "/admin/aktivitas",
+    label: "Log Aktivitas",
+    icon: History,
+    adminOnly: true,
+  },
   {
     to: "/admin/pengguna",
     label: "Kelola Pengguna",
     icon: Users,
     adminOnly: true,
   },
-  { to: "/admin/pengaturan", label: "Pengaturan Kontak", icon: Settings },
+  {
+    to: "/admin/pengaturan",
+    label: "Pengaturan Kontak",
+    icon: Settings,
+    adminOnly: true,
+  },
 ];
 
 export function AdminLayout({
@@ -62,6 +93,7 @@ export function AdminLayout({
   children: React.ReactNode;
 }) {
   const navigate = useNavigate();
+  const location = useLocation();
   const outletCtx = useOutletContext<{ settings?: BusinessSettings } | null>();
   const resolvedLogo =
     outletCtx?.settings?.logoUrl?.trim() || "/images/logo-ask.png";
@@ -105,6 +137,16 @@ export function AdminLayout({
   }
 
   const preview = isPreviewSession();
+  const restricted =
+    !preview &&
+    !user?.canManage &&
+    ADMIN_NAV.some(
+      (item) =>
+        item.adminOnly &&
+        (item.end
+          ? location.pathname === item.to
+          : location.pathname.startsWith(item.to))
+    );
   const initials = (user?.name || "AD")
     .split(" ")
     .slice(0, 2)
@@ -232,13 +274,13 @@ export function AdminLayout({
                 preview ? "bg-amber-400" : "bg-[#8CC7C3]"
               }`}
             />
-            <span>{preview ? "Mode Pratinjau UI" : "Tersinkron ke CMS"}</span>
+            <span>{preview ? "Mode Pratinjau UI" : "Terhubung ke WordPress"}</span>
           </p>
           {!isMobile ? (
             <p className="mt-1 text-[11px] leading-relaxed text-white/70">
               {preview
                 ? "Perubahan tidak ditulis ke database WordPress."
-                : "Data terhubung langsung ke WordPress REST API."}
+                : "Data admin dibaca dan ditulis langsung ke WordPress REST API."}
             </p>
           ) : null}
         </div>
@@ -350,7 +392,7 @@ export function AdminLayout({
                 />
                 {preview ? "Mode Pratinjau" : "Publik Aktif"}
               </span>
-              {actions ? (
+              {actions && !restricted ? (
                 <div className="flex items-center gap-2">{actions}</div>
               ) : null}
             </div>
@@ -358,7 +400,16 @@ export function AdminLayout({
         </header>
 
         <main className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-8 ask-page-enter">
-          {children}
+          {restricted ? (
+            <div
+              role="alert"
+              className="rounded-[24px] border border-[#F3C6C3] bg-[#FFF0EF] p-6 text-sm text-[#B51413]"
+            >
+              Akses ditolak. Halaman ini hanya untuk Administrator.
+            </div>
+          ) : (
+            children
+          )}
         </main>
       </div>
     </div>

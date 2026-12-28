@@ -24,7 +24,6 @@ jobs:
       - run: npm run build
         env:
           WP_API_URL: http://localhost:10011
-          VITE_WP_API_URL: http://localhost:10011
 
   wordpress:
     runs-on: ubuntu-latest

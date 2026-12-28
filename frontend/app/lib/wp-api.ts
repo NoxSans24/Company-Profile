@@ -119,8 +119,11 @@ export interface ApiResult<T> {
 export function getWpBaseUrl(): string {
   const fromProcess =
     typeof process !== "undefined" ? process.env.WP_API_URL : undefined;
-  const fromVite = import.meta.env.VITE_WP_API_URL as string | undefined;
-  return (fromProcess || fromVite || "").replace(/\/+$/, "");
+  return (fromProcess || "").replace(/\/+$/, "");
+}
+
+function localFallbackAllowed(): boolean {
+  return !getWpBaseUrl() && !isDemoMode();
 }
 
 const DEFAULT_SETTINGS: BusinessSettings = {
@@ -154,7 +157,7 @@ async function fetchWpJson<T>(
     return {
       data: null,
       error:
-        "URL API WordPress belum dikonfigurasi (set WP_API_URL / VITE_WP_API_URL pada file .env).",
+        "URL API WordPress belum dikonfigurasi (set WP_API_URL pada file .env).",
     };
   }
 
@@ -206,36 +209,15 @@ export async function fetchProperties(
   for (const [k, v] of Object.entries(params)) {
     if (v && v.trim() !== "") qs.set(k, v.trim());
   }
-  const hasFilter = [
-    "tujuan",
-    "tipe",
-    "lokasi",
-    "min_harga",
-    "max_harga",
-    "min_lt",
-    "min_lb",
-    "min_kt",
-    "search",
-    "unggulan",
-  ].some((key) => Boolean(params[key]?.trim()));
-
-  if (!getWpBaseUrl() && !isDemoMode()) {
+  if (localFallbackAllowed()) {
     const { queryDummyProperties } = await import("~/lib/dummy-data");
     return { data: queryDummyProperties(params), error: null };
   }
 
   const query = qs.toString();
-  const res = await fetchWpJson<PropertyListResponse>(
+  return fetchWpJson<PropertyListResponse>(
     `/properties${query ? `?${query}` : ""}`
   );
-  if (res.data) {
-    if (res.data.items.length > 0 || hasFilter || res.data.total > 0) {
-      return res;
-    }
-    const { queryDummyProperties } = await import("~/lib/dummy-data");
-    return { data: queryDummyProperties(params), error: null };
-  }
-  return res;
 }
 
 export async function fetchPropertyBySlug(
@@ -244,7 +226,7 @@ export async function fetchPropertyBySlug(
   const res = await fetchWpJson<PropertyItem>(
     `/properties/${encodeURIComponent(slug)}`
   );
-  if (res.data) return res;
+  if (res.data || !localFallbackAllowed()) return res;
   const { DUMMY_PROPERTIES } = await import("~/lib/dummy-data");
   const found = DUMMY_PROPERTIES.find((p) => p.slug === slug) ?? null;
   if (found) return { data: found, error: null };
@@ -301,11 +283,22 @@ export async function fetchArticles(): Promise<{
   items: ArticleItem[];
   isSample: boolean;
 }> {
-  const res = await fetchWpJson<{ items: ArticleItem[] }>("/articles");
-  if (res.data && res.data.items.length > 0) {
-    return { items: res.data.items, isSample: false };
+  const items: ArticleItem[] = [];
+  for (let page = 1; page <= 20; page++) {
+    const res = await fetchWpJson<{
+      items: ArticleItem[];
+      totalPages?: number;
+    }>(`/articles?per_page=48&page=${page}`);
+    if (!res.data) {
+      if (page === 1 && localFallbackAllowed()) {
+        return { items: SAMPLE_ARTICLES, isSample: true };
+      }
+      break;
+    }
+    items.push(...(res.data.items ?? []));
+    if (page >= Math.max(1, res.data.totalPages ?? 1)) break;
   }
-  return { items: SAMPLE_ARTICLES, isSample: true };
+  return { items, isSample: false };
 }
 
 export async function fetchArticleBySlug(
@@ -314,7 +307,7 @@ export async function fetchArticleBySlug(
   const res = await fetchWpJson<ArticleItem>(
     `/articles/${encodeURIComponent(slug)}`
   );
-  if (res.data) return res;
+  if (res.data || !localFallbackAllowed()) return res;
   const sample = SAMPLE_ARTICLES.find((a) => a.slug === slug) ?? null;
   if (sample) return { data: sample, error: null };
   return res;

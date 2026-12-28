@@ -14,7 +14,12 @@ async function get(path) {
 
 const settings = await get("/settings");
 const faqs = (await get("/faqs")).items;
-const articles = (await get("/articles")).items;
+
+const firstArticles = await get("/articles?per_page=48&page=1");
+const articles = [...firstArticles.items];
+for (let p = 2; p <= (firstArticles.totalPages || 1); p++) {
+  articles.push(...(await get(`/articles?per_page=48&page=${p}`)).items);
+}
 
 const first = await get("/properties?per_page=48&page=1");
 const properties = [...first.items];

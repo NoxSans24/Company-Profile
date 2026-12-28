@@ -19,7 +19,6 @@ export function meta() {
 const ROLE_LABELS: Record<string, string> = {
   administrator: "Administrator",
   editor: "Editor",
-  author: "Penulis",
 };
 
 const INPUT_CLASS =
@@ -31,7 +30,6 @@ export default function AdminUsersPage() {
   const [roles, setRoles] = useState<string[]>([
     "administrator",
     "editor",
-    "author",
   ]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -287,8 +285,8 @@ export default function AdminUsersPage() {
                   aria-hidden="true"
                   className="mt-0.5 h-4 w-4 shrink-0 text-[#2B687B]"
                 />
-                Administrator dapat mengelola pengguna dan pengaturan; Editor
-                fokus mengelola properti, konten, artikel, FAQ, dan permintaan.
+                Administrator dapat mengelola pengguna, pengaturan, dan data
+                masuk; Editor fokus mengelola properti, artikel, dan FAQ.
               </p>
             </form>
           </section>

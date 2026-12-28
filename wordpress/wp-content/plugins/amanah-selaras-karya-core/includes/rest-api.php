@@ -198,14 +198,25 @@ function ask_rest_get_properties(WP_REST_Request $request): WP_REST_Response {
     }
 
     $sort = sanitize_text_field((string) $request->get_param('sort'));
-    if ($sort === 'harga_asc') {
-        $args['meta_key'] = '_ask_harga';
-        $args['orderby'] = 'meta_value_num';
-        $args['order'] = 'ASC';
-    } elseif ($sort === 'harga_desc') {
-        $args['meta_key'] = '_ask_harga';
-        $args['orderby'] = 'meta_value_num';
-        $args['order'] = 'DESC';
+    if ($sort === 'harga_asc' || $sort === 'harga_desc') {
+        // Sort by price without dropping properties that have no _ask_harga meta yet.
+        $meta_query[] = [
+            'relation' => 'OR',
+            'ask_harga_sort' => [
+                'key' => '_ask_harga',
+                'type' => 'NUMERIC',
+                'compare' => 'EXISTS',
+            ],
+            'ask_harga_missing' => [
+                'key' => '_ask_harga',
+                'compare' => 'NOT EXISTS',
+            ],
+        ];
+        $args['meta_query'] = $meta_query;
+        $args['orderby'] = [
+            'ask_harga_sort' => $sort === 'harga_asc' ? 'ASC' : 'DESC',
+            'date' => 'DESC',
+        ];
     } else {
         $args['orderby'] = 'date';
         $args['order'] = 'DESC';
@@ -354,16 +365,24 @@ function ask_format_article(WP_Post $post): array {
     ];
 }
 
-function ask_rest_get_articles(): WP_REST_Response {
-    $posts = get_posts([
+function ask_rest_get_articles(WP_REST_Request $request): WP_REST_Response {
+    $page = max(1, (int) $request->get_param('page'));
+    $per_page = min(48, max(1, (int) ($request->get_param('per_page') ?: 24)));
+    $query = new WP_Query([
         'post_type' => 'post',
         'post_status' => 'publish',
-        'posts_per_page' => 24,
+        'posts_per_page' => $per_page,
+        'paged' => $page,
         'orderby' => 'date',
         'order' => 'DESC',
     ]);
-    $items = array_map('ask_format_article', $posts);
-    $response = new WP_REST_Response(['items' => $items], 200);
+    $items = array_map('ask_format_article', $query->posts);
+    $response = new WP_REST_Response([
+        'items' => $items,
+        'total' => (int) $query->found_posts,
+        'page' => $page,
+        'totalPages' => max(1, (int) $query->max_num_pages),
+    ], 200);
     $response->header('Cache-Control', 'public, max-age=120');
     return $response;
 }
@@ -412,7 +431,7 @@ function ask_rest_create_inquiry(WP_REST_Request $request): WP_REST_Response {
 
     if ($jenis === 'newsletter') {
         $email = sanitize_email((string) ($params['email'] ?? ''));
-        if ($email === '' || !is_email($email)) {
+        if ($email === '' || !is_email($email) || mb_strlen($email) > 200) {
             return new WP_REST_Response(['error' => 'Masukkan alamat email yang valid.'], 422);
         }
         $post_id = wp_insert_post([
@@ -444,7 +463,16 @@ function ask_rest_create_inquiry(WP_REST_Request $request): WP_REST_Response {
     if (mb_strlen($nama) < 2 || mb_strlen($nama) > 120) {
         return new WP_REST_Response(['error' => 'Nama wajib diisi (2 hingga 120 karakter).'], 422);
     }
-    if (!preg_match('/^[0-9+\-\s]{9,20}$/', $whatsapp)) {
+    if (
+        mb_strlen($lokasi) > 160
+        || mb_strlen($tipe) > 60
+        || mb_strlen($tujuan) > 60
+        || mb_strlen($properti_slug) > 160
+        || mb_strlen($catatan) > 2000
+    ) {
+        return new WP_REST_Response(['error' => 'Isi formulir terlalu panjang. Ringkas data yang dikirim.'], 422);
+    }
+    if (mb_strlen($whatsapp) > 20 || !preg_match('/^[0-9+\-\s]{9,20}$/', $whatsapp)) {
         return new WP_REST_Response(['error' => 'Format nomor WhatsApp tidak valid.'], 422);
     }
     if (!$persetujuan) {

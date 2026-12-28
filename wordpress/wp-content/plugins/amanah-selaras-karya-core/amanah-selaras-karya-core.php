@@ -15,24 +15,26 @@ define('ASK_CORE_VERSION', '1.0.0');
 define('ASK_CORE_DIR', plugin_dir_path(__FILE__));
 
 /**
- * Resolve the visitor IP, trusting forwarded headers only when WordPress is behind a local proxy/tunnel.
+ * Resolve the visitor IP. Forwarded headers are only trusted when the request carries the shared
+ * proxy secret configured on the frontend (ASK_PROXY_SECRET), preventing IP spoofing on rate limits.
  */
 function ask_client_ip(): string {
     $remote = isset($_SERVER['REMOTE_ADDR']) ? trim((string) $_SERVER['REMOTE_ADDR']) : '';
-    $is_proxy = $remote === '' || !filter_var($remote, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE);
-    if ($is_proxy) {
-        $candidates = [];
-        if (!empty($_SERVER['HTTP_CF_CONNECTING_IP'])) {
-            $candidates[] = (string) $_SERVER['HTTP_CF_CONNECTING_IP'];
-        }
-        if (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
-            $candidates = array_merge($candidates, explode(',', (string) $_SERVER['HTTP_X_FORWARDED_FOR']));
-        }
-        foreach ($candidates as $candidate) {
-            $candidate = trim($candidate);
-            if (filter_var($candidate, FILTER_VALIDATE_IP)) {
-                return $candidate;
-            }
+    $secret = '';
+    if (defined('ASK_PROXY_SECRET') && is_string(ASK_PROXY_SECRET)) {
+        $secret = ASK_PROXY_SECRET;
+    } elseif (getenv('ASK_PROXY_SECRET')) {
+        $secret = (string) getenv('ASK_PROXY_SECRET');
+    }
+    if (
+        $secret !== ''
+        && !empty($_SERVER['HTTP_X_ASK_PROXY_SECRET'])
+        && hash_equals($secret, (string) $_SERVER['HTTP_X_ASK_PROXY_SECRET'])
+        && !empty($_SERVER['HTTP_X_ASK_CLIENT_IP'])
+    ) {
+        $candidate = trim((string) $_SERVER['HTTP_X_ASK_CLIENT_IP']);
+        if (filter_var($candidate, FILTER_VALIDATE_IP)) {
+            return $candidate;
         }
     }
     return $remote !== '' ? $remote : 'unknown';

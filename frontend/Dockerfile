@@ -9,8 +9,6 @@ FROM node:22-alpine AS build
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-ARG VITE_WP_API_URL
-ENV VITE_WP_API_URL=${VITE_WP_API_URL}
 RUN npm run build
 
 FROM node:22-alpine AS prod-deps

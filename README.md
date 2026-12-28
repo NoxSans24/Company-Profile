@@ -602,9 +602,10 @@ Menjadi:
 Isi konfigurasi berikut:
 
 ```env
-# WordPress REST API Base URL
+# WordPress REST API Base URL (dipakai proxy server /api/wp)
 WP_API_URL=http://localhost:10011
-VITE_WP_API_URL=http://localhost:10011
+# Harus sama dengan define('ASK_PROXY_SECRET', '...') di wp-config.php
+ASK_PROXY_SECRET=
 ```
 
 Sesuaikan URL dengan alamat instalasi WordPress lokal Anda.
@@ -685,17 +686,17 @@ Environment variable berikut harus diarahkan ke domain CMS:
 
 ```env
 WP_API_URL=https://cms.amanahselaraskarya.id
-VITE_WP_API_URL=https://cms.amanahselaraskarya.id
+ASK_PROXY_SECRET=<string-acak-panjang-sama-dengan-wp-config>
 ```
 
 Pastikan konfigurasi CORS, koneksi API, dan environment production telah disesuaikan sebelum aplikasi dipublikasikan.
 
 ### Operasional, Snapshot & Rollback
 
-- **Mode snapshot** (`DEMO_SNAPSHOT=1` / `VITE_DEMO_SNAPSHOT=1`): halaman publik membaca data dari `frontend/app/lib/demo-snapshot.json`. Refresh setelah mengubah konten CMS: `cd frontend && node scripts/snapshot-wp.mjs`, lalu commit snapshot.
-- **Form & admin**: browser memanggil proxy same-origin `/api/wp/*` (`frontend/app/routes/api.wp.$.tsx`) yang diteruskan ke `WP_API_URL` di server. Pastikan `WP_API_URL` mengarah ke CMS yang bisa diakses; bila CMS mati, form menampilkan error dan tautan fallback WhatsApp (tidak lagi mengaku sukses).
-- **Environment Vercel**: set `WP_API_URL` (wajib untuk form/admin) dan `DEMO_SNAPSHOT`/`VITE_DEMO_SNAPSHOT` bila memakai snapshot. Perubahan env berlaku setelah redeploy.
-- **CORS WordPress**: untuk CMS remote, isi `URL Origin Frontend React (CORS)` di Pengaturan WordPress atau definisikan `ASK_FRONTEND_ORIGIN` di `wp-config.php`.
+- **Mode snapshot** (`DEMO_SNAPSHOT=1` / `VITE_DEMO_SNAPSHOT=1`): halaman publik membaca data beku dari `frontend/app/lib/demo-snapshot.json`, sedangkan dashboard admin tetap menulis ke WordPress. Perubahan konten CMS **tidak** tampil di halaman publik sampai snapshot di-refresh: `cd frontend && node scripts/snapshot-wp.mjs`, lalu commit + push. Untuk tampil real-time tanpa snapshot, hapus `DEMO_SNAPSHOT`/`VITE_DEMO_SNAPSHOT` di Vercel dan arahkan `WP_API_URL` ke CMS permanen (bukan tunnel sementara).
+- **Form & admin**: browser memanggil proxy same-origin `/api/wp/*` (`frontend/app/routes/api.wp.$.tsx`) yang diteruskan ke `WP_API_URL` di server, termasuk unggah media (multipart). Pastikan `WP_API_URL` mengarah ke CMS yang bisa diakses; bila CMS mati, form menampilkan error dan tautan fallback WhatsApp (tidak lagi mengaku sukses).
+- **Environment Vercel**: set `WP_API_URL`, `ASK_PROXY_SECRET` (sama dengan `define('ASK_PROXY_SECRET', '...')` di `wp-config.php` WordPress agar IP klien asli diteruskan untuk rate limit), dan `DEMO_SNAPSHOT`/`VITE_DEMO_SNAPSHOT` bila memakai snapshot. Perubahan env berlaku setelah redeploy.
+- **CORS WordPress**: untuk CMS remote, isi `URL Origin Frontend React (CORS)` di Pengaturan WordPress atau definisikan `ASK_FRONTEND_ORIGIN` di `wp-config.php`. Wildcard `*.vercel.app` tidak lagi diizinkan otomatis.
 - **Rollback**: `npx vercel rollback` (atau Deployments → Promote di dashboard Vercel) untuk mengembalikan deployment; `git revert <commit>` untuk kode/snapshot.
 - **CI**: `.github/workflows/ci.yml` menjalankan typecheck, unit test, build frontend, dan `php -l` plugin WordPress pada setiap push/PR.
 

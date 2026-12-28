@@ -13,11 +13,10 @@ import {
 } from "lucide-react";
 import {
   adminDeleteProperty,
-  adminListArticles,
-  adminListFaqs,
-  adminListInquiries,
+  adminGetStats,
   adminListProperties,
   adminSaveProperty,
+  type AdminStats,
 } from "~/lib/admin-api";
 import type { PropertyItem } from "~/lib/wp-api";
 import { formatRupiah, propertyTypeLabel } from "~/lib/utils";
@@ -33,10 +32,7 @@ export function meta() {
 export default function AdminPropertiesPage() {
   const { toast } = useToast();
   const [items, setItems] = useState<PropertyItem[]>([]);
-  const [leadCount, setLeadCount] = useState(0);
-  const [newLeadCount, setNewLeadCount] = useState(0);
-  const [articleCount, setArticleCount] = useState(0);
-  const [faqCount, setFaqCount] = useState(0);
+  const [stats, setStats] = useState<AdminStats | null>(null);
   const [search, setSearch] = useState("");
   const [regionFilter, setRegionFilter] = useState("");
   const [tujuanFilter, setTujuanFilter] = useState("");
@@ -47,18 +43,13 @@ export default function AdminPropertiesPage() {
 
   const loadData = async () => {
     setLoading(true);
-    const [propRes, inqRes, artRes, faqRes] = await Promise.all([
+    const [propRes, statsRes] = await Promise.all([
       adminListProperties(),
-      adminListInquiries(),
-      adminListArticles(),
-      adminListFaqs(),
+      adminGetStats(),
     ]);
     setItems(propRes.items);
-    setError(propRes.error);
-    setLeadCount(inqRes.items.length);
-    setNewLeadCount(inqRes.items.filter((i) => i.status === "baru").length);
-    setArticleCount(artRes.items.length);
-    setFaqCount(faqRes.items.length);
+    setStats(statsRes.data);
+    setError(propRes.error || statsRes.error);
     setLoading(false);
   };
 
@@ -82,8 +73,15 @@ export default function AdminPropertiesPage() {
     return matchSearch && matchRegion && matchTujuan;
   });
 
-  const totalValue = items.reduce((acc, p) => acc + (p.harga ?? 0), 0);
-  const featuredCount = items.filter((p) => p.unggulan).length;
+  const totalValue =
+    stats?.portfolioValue ?? items.reduce((acc, p) => acc + (p.harga ?? 0), 0);
+  const featuredCount =
+    stats?.featured ?? items.filter((p) => p.unggulan).length;
+  const portfolioCount = stats?.properties ?? items.length;
+  const leadCount = stats?.inquiries ?? 0;
+  const newLeadCount = stats?.newInquiries ?? 0;
+  const articleCount = stats?.articles ?? 0;
+  const faqCount = stats?.faqs ?? 0;
 
   const handleToggleFeatured = async (item: PropertyItem) => {
     const next = !item.unggulan;
@@ -155,7 +153,7 @@ export default function AdminPropertiesPage() {
             </span>
           </div>
           <p className="mt-3 font-display text-2xl font-bold tabular-nums text-[#18292F] sm:text-3xl">
-            {items.length}{" "}
+            {portfolioCount}{" "}
             <span className="font-sans text-xs font-semibold text-[#526770]">
               Unit
             </span>

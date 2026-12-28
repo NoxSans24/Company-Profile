@@ -26,7 +26,8 @@ function applySecurityHeaders(request: Request, headers: Headers) {
   const imgSrc = ["'self'", "data:", "blob:", "https:", wpOrigin]
     .filter(Boolean)
     .join(" ");
-  const connectSrc = ["'self'", wpOrigin, isProd ? "" : "ws: wss:"]
+  // Browser requests to WordPress go through the same-origin /api/wp proxy only.
+  const connectSrc = ["'self'", isProd ? "" : "ws: wss:"]
     .filter(Boolean)
     .join(" ");
 

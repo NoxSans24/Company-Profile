@@ -14,9 +14,23 @@ export async function loader({ request }: Route.LoaderArgs) {
   const origin = new URL(request.url).origin;
 
   const [propsRes, articlesRes] = await Promise.all([
-    fetchProperties({ per_page: "48", sort: "terbaru" }),
+    fetchProperties({ per_page: "48", page: "1", sort: "terbaru" }),
     fetchArticles(),
   ]);
+  const propertyItems = [];
+  if (propsRes.data && !propsRes.data.isDummy) {
+    propertyItems.push(...propsRes.data.items);
+    const totalPages = Math.min(50, propsRes.data.totalPages || 1);
+    for (let page = 2; page <= totalPages; page++) {
+      const next = await fetchProperties({
+        per_page: "48",
+        page: String(page),
+        sort: "terbaru",
+      });
+      if (!next.data) break;
+      propertyItems.push(...next.data.items);
+    }
+  }
 
   const staticPaths = [
     { path: "/", priority: "1.0", changefreq: "daily" },
@@ -32,15 +46,13 @@ export async function loader({ request }: Route.LoaderArgs) {
       `  <url>\n    <loc>${escapeXml(`${origin}${item.path}`)}</loc>\n    <changefreq>${item.changefreq}</changefreq>\n    <priority>${item.priority}</priority>\n  </url>`
   );
 
-  if (propsRes.data && !propsRes.data.isDummy) {
-    for (const prop of propsRes.data.items) {
-      const lastmod = prop.updatedAt
-        ? `\n    <lastmod>${escapeXml(prop.updatedAt)}</lastmod>`
-        : "";
-      entries.push(
-        `  <url>\n    <loc>${escapeXml(`${origin}/properti/${prop.slug}`)}</loc>${lastmod}\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>`
-      );
-    }
+  for (const prop of propertyItems) {
+    const lastmod = prop.updatedAt
+      ? `\n    <lastmod>${escapeXml(prop.updatedAt)}</lastmod>`
+      : "";
+    entries.push(
+      `  <url>\n    <loc>${escapeXml(`${origin}/properti/${prop.slug}`)}</loc>${lastmod}\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>`
+    );
   }
 
   if (!articlesRes.isSample) {

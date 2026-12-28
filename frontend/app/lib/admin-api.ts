@@ -69,17 +69,12 @@ const USER_KEY = "ask_admin_user";
 
 export function getAdminToken(): string | null {
   if (typeof window === "undefined") return null;
-  return (
-    window.localStorage.getItem(TOKEN_KEY) ||
-    window.sessionStorage.getItem(TOKEN_KEY)
-  );
+  return window.sessionStorage.getItem(TOKEN_KEY);
 }
 
 export function getAdminUser(): AdminUser | null {
   if (typeof window === "undefined") return null;
-  const raw =
-    window.localStorage.getItem(USER_KEY) ||
-    window.sessionStorage.getItem(USER_KEY);
+  const raw = window.sessionStorage.getItem(USER_KEY);
   if (!raw) return null;
   try {
     return JSON.parse(raw) as AdminUser;
@@ -89,8 +84,9 @@ export function getAdminUser(): AdminUser | null {
 }
 
 export function saveAdminSession(token: string, user: AdminUser) {
-  window.localStorage.setItem(TOKEN_KEY, token);
-  window.localStorage.setItem(USER_KEY, JSON.stringify(user));
+  // Session-scoped storage: closing the tab drops the bearer token; legacy localStorage is cleaned up.
+  window.localStorage.removeItem(TOKEN_KEY);
+  window.localStorage.removeItem(USER_KEY);
   window.sessionStorage.setItem(TOKEN_KEY, token);
   window.sessionStorage.setItem(USER_KEY, JSON.stringify(user));
 }
@@ -140,10 +136,7 @@ async function adminFetch<T>(
     }
 
     if (!res.ok) {
-      if (
-        (res.status === 401 || res.status === 403) &&
-        path !== "/admin/login"
-      ) {
+      if (res.status === 401 && path !== "/admin/login") {
         clearAdminSession();
       }
       return {
@@ -173,9 +166,8 @@ export async function adminVerifySession(): Promise<boolean> {
   }
   if (res.status === 401 || res.status === 403) {
     clearAdminSession();
-    return false;
   }
-  return true;
+  return false;
 }
 
 export async function adminLogin(username: string, password: string) {
@@ -190,6 +182,43 @@ export async function adminLogout() {
     await adminFetch("/admin/logout", { method: "POST" });
   }
   clearAdminSession();
+}
+
+export interface AdminStats {
+  properties: number;
+  featured: number;
+  portfolioValue: number;
+  inquiries: number | null;
+  newInquiries: number | null;
+  articles: number;
+  faqs: number;
+}
+
+export async function adminGetStats(): Promise<{
+  data: AdminStats | null;
+  error: string | null;
+}> {
+  if (isPreviewSession()) {
+    const { DUMMY_PROPERTIES } = await import("~/lib/dummy-data");
+    return {
+      data: {
+        properties: DUMMY_PROPERTIES.length,
+        featured: DUMMY_PROPERTIES.filter((p) => p.unggulan).length,
+        portfolioValue: DUMMY_PROPERTIES.reduce(
+          (acc, p) => acc + (p.harga ?? 0),
+          0
+        ),
+        inquiries: PREVIEW_INQUIRIES.length,
+        newInquiries: PREVIEW_INQUIRIES.filter((i) => i.status === "baru")
+          .length,
+        articles: 0,
+        faqs: 0,
+      },
+      error: null,
+    };
+  }
+  const res = await adminFetch<AdminStats>("/admin/stats");
+  return { data: res.data, error: res.error };
 }
 
 export async function adminListProperties(): Promise<{
@@ -336,17 +365,13 @@ export async function adminUploadMedia(
       error: "Unggah foto membutuhkan login WordPress aktif (bukan Mode Pratinjau).",
     };
   }
-  const base = getWpBaseUrl();
-  if (!base) {
-    return { data: null, error: "URL API WordPress belum dikonfigurasi." };
-  }
   const token = getAdminToken();
   const body = new FormData();
   body.append("file", file);
   try {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 20000);
-    const res = await fetch(`${base}/wp-json/ask/v1/admin/media`, {
+    const timer = setTimeout(() => controller.abort(), 30000);
+    const res = await fetch("/api/wp/admin/media", {
       method: "POST",
       signal: controller.signal,
       headers: {
@@ -374,7 +399,7 @@ export async function adminUploadMedia(
     } catch {
       json = null;
     }
-    if (res.status === 401 || res.status === 403) {
+    if (res.status === 401) {
       clearAdminSession();
     }
     if (!res.ok || !json?.url) {
@@ -546,7 +571,7 @@ export async function adminListUsers(): Promise<{
           isSelf: true,
         },
       ],
-      roles: ["administrator", "editor", "author"],
+      roles: ["administrator", "editor"],
       error: null,
     };
   }
