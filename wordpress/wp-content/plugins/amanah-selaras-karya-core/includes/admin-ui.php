@@ -268,7 +268,7 @@ function ask_admin_ui_sanitize_testimonial_lines(string $raw): array {
         if (trim($line) === '') {
             continue;
         }
-        $parts = array_map('trim', explode('|', $line, 5));
+        $parts = array_map('trim', explode('|', $line, 9));
         if (count($parts) < 4) {
             continue;
         }
@@ -277,11 +277,16 @@ function ask_admin_ui_sanitize_testimonial_lines(string $raw): array {
         $rating = max(1, min(5, (int) $parts[2]));
         $quote = sanitize_textarea_field($parts[3]);
         $avatar_raw = $parts[4] ?? '';
-        if (str_starts_with($avatar_raw, '/images/')) {
-            $avatar = sanitize_text_field($avatar_raw);
-        } else {
-            $avatar = esc_url_raw($avatar_raw, ['http', 'https']);
-        }
+        $avatar = str_starts_with($avatar_raw, '/images/')
+            ? sanitize_text_field($avatar_raw)
+            : esc_url_raw($avatar_raw, ['http', 'https']);
+        $prop_img_raw = $parts[5] ?? '';
+        $prop_img = str_starts_with($prop_img_raw, '/images/')
+            ? sanitize_text_field($prop_img_raw)
+            : esc_url_raw($prop_img_raw, ['http', 'https']);
+        $prop_label = sanitize_text_field($parts[6] ?? '');
+        $prop_title = sanitize_text_field($parts[7] ?? '');
+        $prop_slug = sanitize_title($parts[8] ?? '');
         if ($name !== '' && $quote !== '') {
             $out[] = [
                 'name' => $name,
@@ -289,6 +294,10 @@ function ask_admin_ui_sanitize_testimonial_lines(string $raw): array {
                 'quote' => $quote,
                 'avatarUrl' => $avatar,
                 'rating' => $rating,
+                'propertyImageUrl' => $prop_img,
+                'propertyLabel' => $prop_label,
+                'propertyTitle' => $prop_title,
+                'propertySlug' => $prop_slug,
             ];
         }
     }
@@ -298,13 +307,23 @@ function ask_admin_ui_sanitize_testimonial_lines(string $raw): array {
 function ask_admin_ui_testimonials_to_lines(array $testimonials): string {
     $lines = [];
     foreach ($testimonials as $t) {
-        $lines[] = implode(' | ', [
+        $cols = [
             (string) ($t['name'] ?? ''),
             (string) ($t['role'] ?? ''),
             (string) ($t['rating'] ?? 5),
             (string) ($t['quote'] ?? ''),
             (string) ($t['avatarUrl'] ?? ''),
-        ]);
+        ];
+        $extra = [
+            (string) ($t['propertyImageUrl'] ?? ''),
+            (string) ($t['propertyLabel'] ?? ''),
+            (string) ($t['propertyTitle'] ?? ''),
+            (string) ($t['propertySlug'] ?? ''),
+        ];
+        if (implode('', $extra) !== '') {
+            $cols = array_merge($cols, $extra);
+        }
+        $lines[] = implode(' | ', $cols);
     }
     return implode("\n", $lines);
 }
@@ -344,12 +363,20 @@ function ask_admin_ui_sanitize_site_content($input): array {
             } else {
                 $avatar = esc_url_raw($avatar_raw, ['http', 'https']);
             }
+            $prop_img_raw = trim((string) ($t['propertyImageUrl'] ?? ''));
+            $prop_img = str_starts_with($prop_img_raw, '/images/')
+                ? sanitize_text_field($prop_img_raw)
+                : esc_url_raw($prop_img_raw, ['http', 'https']);
             $testimonials[] = [
                 'name' => $name,
                 'role' => sanitize_text_field((string) ($t['role'] ?? '')),
                 'quote' => $quote,
                 'avatarUrl' => $avatar,
                 'rating' => max(1, min(5, (int) ($t['rating'] ?? 5))),
+                'propertyImageUrl' => $prop_img,
+                'propertyLabel' => sanitize_text_field((string) ($t['propertyLabel'] ?? '')),
+                'propertyTitle' => sanitize_text_field((string) ($t['propertyTitle'] ?? '')),
+                'propertySlug' => sanitize_title((string) ($t['propertySlug'] ?? '')),
             ];
         }
     } else {

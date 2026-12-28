@@ -383,13 +383,18 @@ select:not([multiple])::picker-icon {
 .ask-accordion-panel {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 280ms var(--ease-ask), opacity 220ms var(--ease-ask);
+  transition:
+    grid-template-rows 280ms var(--ease-ask),
+    opacity 220ms var(--ease-ask),
+    visibility 220ms var(--ease-ask);
   opacity: 0;
+  visibility: hidden;
 }
 
 .ask-accordion-panel[data-open="true"] {
   grid-template-rows: 1fr;
   opacity: 1;
+  visibility: visible;
 }
 
 .ask-accordion-inner {

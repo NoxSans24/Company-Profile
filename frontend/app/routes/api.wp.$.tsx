@@ -14,7 +14,7 @@ export async function forwardWpRequest(
   }
 
   const rest = (splat || "").replace(/^\/+/, "");
-  if (!rest || rest.includes("..")) {
+  if (!rest || rest.includes("..") || !/^[a-z0-9/_-]+$/i.test(rest)) {
     return Response.json({ error: "Endpoint tidak valid." }, { status: 400 });
   }
 
@@ -25,9 +25,15 @@ export async function forwardWpRequest(
   }
   // WordPress only trusts this client IP when the shared proxy secret matches its wp-config.
   const proxySecret = process.env.ASK_PROXY_SECRET;
+  const xffParts = (request.headers.get("x-forwarded-for") || "")
+    .split(",")
+    .map((p) => p.trim())
+    .filter(Boolean);
   const clientIp = (
-    request.headers.get("x-forwarded-for")?.split(",")[0] ||
+    request.headers.get("x-vercel-forwarded-for")?.split(",")[0] ||
+    request.headers.get("cf-connecting-ip") ||
     request.headers.get("x-real-ip") ||
+    xffParts[xffParts.length - 1] ||
     ""
   ).trim();
   if (proxySecret && clientIp) {
@@ -38,7 +44,8 @@ export async function forwardWpRequest(
   const url = new URL(request.url);
   const target = `${base}/wp-json/ask/v1/${rest}${url.search}`;
   const hasBody = !["GET", "HEAD"].includes(request.method);
-  const MAX_BODY_BYTES = 10 * 1024 * 1024;
+  const isMedia = rest.startsWith("admin/media");
+  const MAX_BODY_BYTES = isMedia ? 11 * 1024 * 1024 : 10 * 1024 * 1024;
   let body: ArrayBuffer | undefined;
   if (hasBody) {
     const declared = Number(request.headers.get("content-length") || 0);
@@ -56,13 +63,23 @@ export async function forwardWpRequest(
       method: request.method,
       headers,
       body,
-      signal: AbortSignal.timeout(rest.startsWith("admin/media") ? 25000 : 10000),
+      redirect: "manual",
+      signal: AbortSignal.timeout(isMedia ? 25000 : 10000),
     });
-    return new Response(await res.text(), {
+    const contentType = res.headers.get("content-type") || "application/json";
+    if (contentType.toLowerCase().includes("text/html")) {
+      return Response.json(
+        { error: "Respons server WordPress tidak valid." },
+        { status: 502, headers: { "X-Content-Type-Options": "nosniff" } }
+      );
+    }
+    const emptyBody = res.status === 204 || res.status === 304 || request.method === "HEAD";
+    return new Response(emptyBody ? null : await res.text(), {
       status: res.status,
       headers: {
-        "Content-Type": res.headers.get("content-type") || "application/json",
+        "Content-Type": contentType,
         "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
       },
     });
   } catch {

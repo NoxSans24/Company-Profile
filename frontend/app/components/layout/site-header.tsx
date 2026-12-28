@@ -148,7 +148,7 @@ export function SiteHeader({
         {/* Zone 1: Brand mark */}
         <Link
           to="/"
-          className="flex shrink-0 items-center whitespace-nowrap rounded-full ask-press"
+          className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full ask-press"
           aria-label="Ke beranda Amanah Selaras Karya"
         >
           <BrandLogoImg
@@ -246,6 +246,7 @@ export function SiteHeader({
               />
               <Dialog.Content
                 id="mobile-nav-sheet"
+                data-ask-mobile-drawer=""
                 data-state={mobileOpen ? "open" : "closed"}
                 className="fixed inset-0 z-50 flex h-dvh max-h-dvh flex-col overflow-x-hidden overflow-y-auto overscroll-contain bg-[#FFF7F5] focus:outline-none md:hidden"
                 style={{
@@ -276,7 +277,7 @@ export function SiteHeader({
                   <Link
                     to="/"
                     onClick={() => setMobileOpen(false)}
-                    className="flex shrink-0 items-center ask-press"
+                    className="inline-flex min-h-11 shrink-0 items-center ask-press"
                     aria-label="Ke beranda Amanah Selaras Karya"
                   >
                     <BrandLogoImg
@@ -292,7 +293,7 @@ export function SiteHeader({
                     <button
                       type="button"
                       aria-label="Tutup menu"
-                      className="flex h-10 w-10 items-center justify-center rounded-full bg-[#18292F] text-white shadow-sm hover:bg-[#DB1B1A] ask-arrow-btn sm:h-11 sm:w-11"
+                      className="flex h-11 w-11 items-center justify-center rounded-full bg-[#18292F] text-white shadow-sm hover:bg-[#DB1B1A] ask-arrow-btn"
                     >
                       <X
                         aria-hidden="true"

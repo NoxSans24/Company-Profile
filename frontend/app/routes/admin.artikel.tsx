@@ -6,6 +6,7 @@ import {
   adminListArticles,
   adminSaveArticle,
   adminUploadMedia,
+  getAdminToken,
 } from "~/lib/admin-api";
 import type { ArticleItem } from "~/lib/wp-api";
 import { htmlToEditableText } from "~/lib/utils";
@@ -51,6 +52,10 @@ export default function AdminArtikelPage() {
   };
 
   useEffect(() => {
+    if (!getAdminToken()) {
+      setLoading(false);
+      return;
+    }
     void loadArticles();
   }, []);
 
@@ -92,9 +97,14 @@ export default function AdminArtikelPage() {
     if (!title.trim() || !content.trim()) return;
     setSaving(true);
     setNotice(null);
+    const escapeHtml = (s: string) =>
+      s
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
     const htmlContent = content
       .split(/\n{2,}/)
-      .map((para) => `<p>${para.trim().replace(/\n/g, "<br/>")}</p>`)
+      .map((para) => `<p>${escapeHtml(para.trim()).replace(/\n/g, "<br/>")}</p>`)
       .join("");
     const res = await adminSaveArticle(editingId, {
       title: title.trim(),
@@ -324,18 +334,18 @@ export default function AdminArtikelPage() {
               items.map((item) => (
                 <div
                   key={item.id}
-                  className="flex items-start justify-between gap-4 rounded-[20px] border border-[#EAE2DE] bg-[#FFF7F5] p-4 transition-colors hover:border-[#8CC7C3]"
+                  className="flex flex-col gap-3 rounded-[20px] border border-[#EAE2DE] bg-[#FFF7F5] p-4 transition-colors hover:border-[#8CC7C3] sm:flex-row sm:items-start sm:justify-between sm:gap-4"
                 >
-                  <div className="flex min-w-0 items-start gap-3.5">
+                  <div className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-start sm:gap-3.5">
                     {item.coverUrl ? (
                       <img
                         src={item.coverUrl}
                         alt={item.title}
                         referrerPolicy="no-referrer"
-                        className="h-16 w-22 shrink-0 rounded-xl object-cover"
+                        className="h-32 w-full shrink-0 rounded-xl object-cover sm:h-16 sm:w-22"
                       />
                     ) : (
-                      <div className="h-16 w-22 shrink-0 rounded-xl bg-[#E8F4F3]" />
+                      <div className="h-24 w-full shrink-0 rounded-xl bg-[#E8F4F3] sm:h-16 sm:w-22" />
                     )}
                     <div className="min-w-0">
                       <span className="rounded-full bg-[#1C4856] px-2.5 py-0.5 text-[10px] font-semibold uppercase text-white">
@@ -350,7 +360,7 @@ export default function AdminArtikelPage() {
                     </div>
                   </div>
 
-                  <div className="flex shrink-0 items-center gap-1">
+                  <div className="flex shrink-0 items-center justify-end gap-1 border-t border-[#EAE2DE] pt-2 sm:border-t-0 sm:pt-0">
                     <button
                       type="button"
                       onClick={() => handleEdit(item)}

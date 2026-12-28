@@ -53,8 +53,19 @@ function ask_register_post_types(): void {
         'supports' => ['title', 'editor'],
         'capabilities' => [
             'create_posts' => 'do_not_allow',
+            'edit_post' => 'manage_options',
+            'read_post' => 'manage_options',
+            'delete_post' => 'manage_options',
+            'edit_posts' => 'manage_options',
+            'edit_others_posts' => 'manage_options',
+            'read_private_posts' => 'manage_options',
+            'delete_posts' => 'manage_options',
+            'delete_private_posts' => 'manage_options',
+            'delete_others_posts' => 'manage_options',
+            'edit_private_posts' => 'manage_options',
+            'publish_posts' => 'manage_options',
         ],
-        'map_meta_cap' => true,
+        'map_meta_cap' => false,
     ]);
 
     ask_register_property_meta();
@@ -68,6 +79,10 @@ function ask_sanitize_maps_embed_url(string $url): string {
     }
     $host = strtolower((string) wp_parse_url($clean, PHP_URL_HOST));
     if (!in_array($host, ['maps.google.com', 'www.google.com'], true)) {
+        return '';
+    }
+    $path = (string) (wp_parse_url($clean, PHP_URL_PATH) ?: '');
+    if (!str_starts_with($path, '/maps')) {
         return '';
     }
     return $clean;

@@ -4,6 +4,8 @@ import {
   adminDeleteTrashItem,
   adminListTrash,
   adminRestoreTrashItem,
+  getAdminToken,
+  getAdminUser,
   type AdminTrashItem,
 } from "~/lib/admin-api";
 import { AdminLayout } from "~/components/admin/admin-layout";
@@ -55,6 +57,10 @@ export default function AdminTrashPage() {
   };
 
   useEffect(() => {
+    if (!getAdminToken() || !getAdminUser()?.canManage) {
+      setLoading(false);
+      return;
+    }
     void load();
   }, []);
 
@@ -153,12 +159,12 @@ export default function AdminTrashPage() {
                       {item.title || "(Tanpa judul)"}
                     </p>
                   </div>
-                  <div className="flex shrink-0 items-center gap-2">
+                  <div className="flex shrink-0 flex-wrap items-center gap-2">
                     <button
                       type="button"
                       onClick={() => void handleRestore(item)}
                       disabled={restoringId === key}
-                      className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#CFE4E2] bg-[#E8F4F3] px-3.5 text-xs font-semibold text-[#1C4856] hover:bg-[#D5EBE8] disabled:opacity-60 ask-press"
+                      className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[#CFE4E2] bg-[#E8F4F3] px-3.5 text-xs font-semibold text-[#1C4856] hover:bg-[#D5EBE8] disabled:opacity-60 ask-press"
                     >
                       <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" />
                       {restoringId === key ? "Memulihkan..." : "Pulihkan"}
@@ -166,7 +172,7 @@ export default function AdminTrashPage() {
                     <button
                       type="button"
                       onClick={() => setPendingDelete(item)}
-                      className="inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold text-[#DB1B1A] hover:bg-[#FFF0EF] ask-press"
+                      className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold text-[#DB1B1A] hover:bg-[#FFF0EF] ask-press"
                     >
                       <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />
                       Hapus Permanen

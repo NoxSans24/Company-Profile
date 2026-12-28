@@ -2,7 +2,12 @@ import { Link, data, useLoaderData, useOutletContext } from "react-router";
 import { ArrowLeft, MessageCircle } from "lucide-react";
 import type { Route } from "./+types/artikel.$slug";
 import { fetchArticleBySlug, type BusinessSettings } from "~/lib/wp-api";
-import { buildWhatsAppUrl, sanitizeRichHtml } from "~/lib/utils";
+import {
+  buildWhatsAppUrl,
+  formatDateSafe,
+  safeJsonLd,
+  sanitizeRichHtml,
+} from "~/lib/utils";
 import { ErrorState } from "~/components/ui-states";
 
 export function meta({ data }: Route.MetaArgs) {
@@ -91,11 +96,11 @@ export default function ArtikelDetailPage() {
     <article className="bg-canvas pb-16 pt-8 sm:pt-12">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(articleJsonLd) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbJsonLd) }}
       />
 
       <div className="mx-auto max-w-4xl space-y-8 px-4 sm:px-6 lg:px-8">
@@ -115,7 +120,7 @@ export default function ArtikelDetailPage() {
               {article.category}
             </span>
             <span>
-              {new Date(article.publishedAt).toLocaleDateString("id-ID", {
+              {formatDateSafe(article.publishedAt, {
                 day: "numeric",
                 month: "long",
                 year: "numeric",

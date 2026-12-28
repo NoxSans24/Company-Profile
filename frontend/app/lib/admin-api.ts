@@ -112,9 +112,9 @@ async function adminFetch<T>(
       ? `${getClientApiBase()}${path}`
       : `${getWpBaseUrl()}/wp-json/ask/v1${path}`;
   const token = getAdminToken();
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 10000);
   try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 10000);
     const res = await fetch(endpoint, {
       ...init,
       signal: controller.signal,
@@ -127,7 +127,6 @@ async function adminFetch<T>(
         ...(init?.headers ?? {}),
       },
     });
-    clearTimeout(timer);
 
     let json: (T & { error?: string; message?: string }) | null = null;
     try {
@@ -153,6 +152,8 @@ async function adminFetch<T>(
       data: null,
       error: "Tidak dapat terhubung ke server WordPress.",
     };
+  } finally {
+    clearTimeout(timer);
   }
 }
 
@@ -369,9 +370,9 @@ export async function adminUploadMedia(
   const token = getAdminToken();
   const body = new FormData();
   body.append("file", file);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 30000);
   try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 30000);
     const res = await fetch(`${getClientApiBase()}/admin/media`, {
       method: "POST",
       signal: controller.signal,
@@ -383,7 +384,6 @@ export async function adminUploadMedia(
       },
       body,
     });
-    clearTimeout(timer);
     let json: {
       id?: number;
       url?: string;
@@ -412,6 +412,8 @@ export async function adminUploadMedia(
     return { data: { id: json.id ?? 0, url: json.url }, error: null };
   } catch {
     return { data: null, error: "Tidak dapat terhubung ke server WordPress." };
+  } finally {
+    clearTimeout(timer);
   }
 }
 

@@ -60,17 +60,25 @@ register_deactivation_hook(__FILE__, function () {
  * Configure CORS headers for the headless React frontend on /wp-json/ask/v1/* routes.
  */
 add_action('rest_api_init', function () {
-    remove_filter('rest_pre_serve_request', 'rest_send_cors_headers');
     add_filter('rest_pre_serve_request', function ($value) {
+        $req_uri = isset($_SERVER['REQUEST_URI']) ? (string) wp_unslash($_SERVER['REQUEST_URI']) : '';
+        $rest_route = isset($_GET['rest_route']) ? (string) wp_unslash($_GET['rest_route']) : '';
+        $is_ask_route = str_contains($req_uri, '/wp-json/ask/v1/')
+            || str_ends_with($req_uri, '/wp-json/ask/v1')
+            || str_starts_with($rest_route, '/ask/v1/');
+        if (!$is_ask_route) {
+            return $value;
+        }
+
+        header('Vary: Origin');
         $request_origin = isset($_SERVER['HTTP_ORIGIN']) ? esc_url_raw(wp_unslash($_SERVER['HTTP_ORIGIN'])) : '';
 
         if (ask_is_origin_allowed($request_origin)) {
             header('Access-Control-Allow-Origin: ' . untrailingslashit($request_origin));
             header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
             header('Access-Control-Allow-Headers: Content-Type, Accept, Authorization');
-            header('Vary: Origin');
         }
 
         return $value;
-    });
+    }, 15);
 }, 15);

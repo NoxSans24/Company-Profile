@@ -234,13 +234,13 @@ export default function TitipJualPage() {
               </div>
 
               {/* Honest Principles Strip */}
-              <div className="grid grid-cols-3 gap-3 border-t border-white/15 pt-6 text-center">
+              <div className="grid grid-cols-1 gap-2.5 border-t border-white/15 pt-6 text-center sm:grid-cols-3 sm:gap-3">
                 <div className="rounded-2xl border border-white/15 bg-white/10 px-2 py-3">
-                  <p className="font-display text-base font-bold">Terbuka</p>
+                  <p className="font-display text-sm font-bold sm:text-base">Terbuka</p>
                   <p className="mt-0.5 text-[11px] text-white/80">Skema Komisi</p>
                 </div>
                 <div className="rounded-2xl border border-white/15 bg-white/10 px-2 py-3">
-                  <p className="font-display text-base font-bold">Langsung</p>
+                  <p className="font-display text-sm font-bold sm:text-base">Langsung</p>
                   <p className="mt-0.5 text-[11px] text-white/80">Negosiasi</p>
                 </div>
                 <div className="rounded-2xl border border-white/15 bg-white/10 px-2 py-3">

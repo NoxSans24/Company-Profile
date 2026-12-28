@@ -27,10 +27,16 @@ export function StackedApproachDeck({ cards }: { cards: ApproachCardItem[] }) {
 
   useEffect(() => {
     if (count < 2 || isPaused || isDragging) return;
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
     const timer = setInterval(() => {
       setDirection(1);
       setActiveIdx((prev) => (prev + 1) % count);
-    }, 3000);
+    }, 4000);
     return () => clearInterval(timer);
   }, [count, isPaused, isDragging]);
 
@@ -221,8 +227,8 @@ export function StackedApproachDeck({ cards }: { cards: ApproachCardItem[] }) {
                   isFront
                     ? "translate-y-0 opacity-100"
                     : isFar
-                      ? "translate-y-4 opacity-45"
-                      : "translate-y-3 opacity-65"
+                      ? "pointer-events-none translate-y-4 opacity-0 sm:opacity-45"
+                      : "pointer-events-none translate-y-3 opacity-0 sm:opacity-65"
                 }`}
               >
                 <h3 className="mb-2 font-display text-xl font-bold leading-snug sm:text-2xl">
@@ -240,7 +246,7 @@ export function StackedApproachDeck({ cards }: { cards: ApproachCardItem[] }) {
           type="button"
           onClick={() => step(-1)}
           aria-label="Kartu sebelumnya"
-          className="group/prev absolute left-1 top-1/2 z-40 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-ask-border bg-surface text-ask-ink shadow-lg hover:border-petrol-dark hover:bg-petrol-dark hover:text-white sm:left-4 ask-arrow-btn"
+          className="group/prev absolute left-4 top-1/2 z-40 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-ask-border bg-surface text-ask-ink shadow-lg hover:border-petrol-dark hover:bg-petrol-dark hover:text-white sm:flex ask-arrow-btn"
         >
           <ArrowLeft
             aria-hidden="true"
@@ -252,12 +258,35 @@ export function StackedApproachDeck({ cards }: { cards: ApproachCardItem[] }) {
           type="button"
           onClick={() => step(1)}
           aria-label="Kartu berikutnya"
-          className="group/next absolute right-1 top-1/2 z-40 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-ask-border bg-surface text-ask-ink shadow-lg hover:border-petrol-dark hover:bg-petrol-dark hover:text-white sm:right-4 ask-arrow-btn"
+          className="group/next absolute right-4 top-1/2 z-40 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-ask-border bg-surface text-ask-ink shadow-lg hover:border-petrol-dark hover:bg-petrol-dark hover:text-white sm:flex ask-arrow-btn"
         >
           <ArrowRight
             aria-hidden="true"
             className="h-4 w-4 transition-transform duration-200 group-hover/next:translate-x-0.5"
           />
+        </button>
+      </div>
+
+      {/* Mobile Prev/Next Controls (below stage so they never overlap cards) */}
+      <div className="flex items-center justify-center gap-4 sm:hidden">
+        <button
+          type="button"
+          onClick={() => step(-1)}
+          aria-label="Kartu sebelumnya"
+          className="flex h-11 w-11 items-center justify-center rounded-full border border-ask-border bg-surface text-ask-ink shadow-sm hover:border-petrol-dark hover:bg-petrol-dark hover:text-white ask-arrow-btn"
+        >
+          <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+        </button>
+        <span className="text-xs font-semibold tabular-nums text-ask-muted">
+          {activeIdx + 1} / {count}
+        </span>
+        <button
+          type="button"
+          onClick={() => step(1)}
+          aria-label="Kartu berikutnya"
+          className="flex h-11 w-11 items-center justify-center rounded-full border border-ask-border bg-surface text-ask-ink shadow-sm hover:border-petrol-dark hover:bg-petrol-dark hover:text-white ask-arrow-btn"
+        >
+          <ArrowRight aria-hidden="true" className="h-4 w-4" />
         </button>
       </div>
 

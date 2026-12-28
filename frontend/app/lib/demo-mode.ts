@@ -20,13 +20,22 @@ export async function demoResponse<T>(path: string): Promise<ApiResult<T>> {
   }
   if (segs[0] === "faqs") return ok<T>({ items: snap.faqs });
   if (segs[0] === "articles") {
-    if (!segs[1]) return ok<T>({ items: snap.articles });
-    const found = snap.articles.find((a) => a.slug === segs[1]);
+    if (!segs[1]) {
+      return ok<T>({
+        items: snap.articles,
+        total: snap.articles.length,
+        page: 1,
+        totalPages: 1,
+      });
+    }
+    const slug = decodeURIComponent(segs[1]);
+    const found = snap.articles.find((a) => a.slug === slug);
     return found ? ok<T>(found) : notFound<T>("Artikel tidak ditemukan.");
   }
   if (segs[0] === "properties") {
     if (segs[1]) {
-      const found = snap.properties.find((p) => p.slug === segs[1]);
+      const slug = decodeURIComponent(segs[1]);
+      const found = snap.properties.find((p) => p.slug === slug);
       return found ? ok<T>(found) : notFound<T>("Properti tidak ditemukan.");
     }
     return ok<T>(filterProperties(snap.properties, url.searchParams));
@@ -70,8 +79,13 @@ function filterProperties<P extends Prop>(all: P[], q: URLSearchParams) {
   if (q.get("unggulan") === "1" || q.get("unggulan") === "true") list = list.filter((p) => p.unggulan);
 
   const sort = q.get("sort");
-  if (sort === "harga_asc") list.sort((a, b) => (a.harga ?? 0) - (b.harga ?? 0));
-  else if (sort === "harga_desc") list.sort((a, b) => (b.harga ?? 0) - (a.harga ?? 0));
+  if (sort === "harga_asc") {
+    list.sort((a, b) => {
+      const pa = a.harga && a.harga > 0 ? a.harga : Number.POSITIVE_INFINITY;
+      const pb = b.harga && b.harga > 0 ? b.harga : Number.POSITIVE_INFINITY;
+      return pa - pb;
+    });
+  } else if (sort === "harga_desc") list.sort((a, b) => (b.harga ?? 0) - (a.harga ?? 0));
   else list.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 
   const perPage = Math.min(48, Math.max(1, num("per_page") || 12));

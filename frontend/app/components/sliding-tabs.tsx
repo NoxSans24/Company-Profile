@@ -85,21 +85,40 @@ export function SlidingTabs<T extends string>({
 
   const padClass =
     size === "sm"
-      ? "min-h-10 px-3.5 py-2 text-xs"
-      : "min-h-11 px-4 sm:px-5 py-2.5 text-xs sm:text-[13px]";
+      ? "min-h-10 px-3 py-2 text-xs"
+      : "min-h-11 px-3 sm:px-5 py-2.5 text-xs sm:text-[13px]";
 
   const pillReady = indicator.ready && indicator.width > 0;
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const idx = options.findIndex((o) => o.id === value);
+    if (idx < 0 || options.length < 2) return;
+    let nextIdx = -1;
+    if (e.key === "ArrowRight") nextIdx = (idx + 1) % options.length;
+    else if (e.key === "ArrowLeft")
+      nextIdx = (idx - 1 + options.length) % options.length;
+    else if (e.key === "Home") nextIdx = 0;
+    else if (e.key === "End") nextIdx = options.length - 1;
+    if (nextIdx < 0) return;
+    e.preventDefault();
+    const nextOpt = options[nextIdx];
+    onChange(nextOpt.id);
+    const btn = buttonRefs.current[nextOpt.id];
+    btn?.focus();
+    btn?.scrollIntoView({ behavior: "auto", inline: "nearest", block: "nearest" });
+  };
 
   return (
     <div
       ref={containerRef}
       role="tablist"
       aria-label={ariaLabel}
-      className={`relative inline-flex w-max flex-nowrap items-center gap-0.5 rounded-full border border-ask-ink/10 bg-surface/90 p-1 shadow-[inset_0_1px_2px_rgba(24,41,47,0.05),0_8px_24px_-18px_rgba(24,41,47,0.28)] ${className}`}
+      onKeyDown={handleKeyDown}
+      className={`relative inline-flex w-max max-w-none flex-nowrap items-center gap-0.5 rounded-full border border-ask-ink/10 bg-surface/90 p-1.5 shadow-[inset_0_1px_2px_rgba(24,41,47,0.05),0_8px_24px_-18px_rgba(24,41,47,0.28)] ${className}`}
     >
       <span
         aria-hidden="true"
-        className={`pointer-events-none absolute bottom-1 left-0 top-1 overflow-hidden rounded-full bg-gradient-to-br from-petrol-dark via-[#265D6F] to-ask-ink shadow-[0_6px_16px_-6px_rgba(24,41,47,0.5)] ${
+        className={`pointer-events-none absolute bottom-1.5 left-0 top-1.5 overflow-hidden rounded-full bg-gradient-to-br from-petrol-dark via-[#265D6F] to-ask-ink shadow-[0_6px_16px_-6px_rgba(24,41,47,0.5)] ${
           canAnimate
             ? "transition-[transform,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
             : ""
@@ -123,8 +142,16 @@ export function SlidingTabs<T extends string>({
             }}
             type="button"
             role="tab"
+            tabIndex={active ? 0 : -1}
             aria-selected={active}
-            onClick={() => onChange(opt.id)}
+            onClick={() => {
+              onChange(opt.id);
+              buttonRefs.current[opt.id]?.scrollIntoView({
+                behavior: "auto",
+                inline: "nearest",
+                block: "nearest",
+              });
+            }}
             className={`relative z-10 inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full font-semibold tracking-[0.01em] transition-colors duration-200 ask-press ${padClass} ${
               active
                 ? pillReady

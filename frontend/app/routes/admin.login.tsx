@@ -143,7 +143,7 @@ export default function AdminLoginPage() {
                   aria-label={
                     showPw ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"
                   }
-                  className="absolute right-1.5 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-[#526770] hover:bg-white hover:text-[#18292F]"
+                  className="absolute right-0.5 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-[#526770] hover:bg-white hover:text-[#18292F]"
                 >
                   {showPw ? (
                     <EyeOff aria-hidden="true" className="h-4 w-4" />

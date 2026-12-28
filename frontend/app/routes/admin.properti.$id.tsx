@@ -16,6 +16,7 @@ import {
   adminGetProperty,
   adminSaveProperty,
   adminUploadMedia,
+  getAdminToken,
 } from "~/lib/admin-api";
 import { formatRupiah, htmlToEditableText } from "~/lib/utils";
 import { AdminLayout } from "~/components/admin/admin-layout";
@@ -81,6 +82,7 @@ export default function AdminEditPropertyPage() {
   const [unggulan, setUnggulan] = useState(false);
   const [enableKpr, setEnableKpr] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [loading, setLoading] = useState(!isNew);
   const [deleting, setDeleting] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploadingPdf, setUploadingPdf] = useState(false);
@@ -89,9 +91,15 @@ export default function AdminEditPropertyPage() {
   const replaceInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
-    if (isNew || !id) return;
+    if (isNew || !id || !getAdminToken()) {
+      setLoading(false);
+      return;
+    }
+    let active = true;
+    setLoading(true);
     void (async () => {
       const res = await adminGetProperty(id);
+      if (!active) return;
       if (res.data) {
         const p = res.data;
         setTitle(p.title);
@@ -129,7 +137,11 @@ export default function AdminEditPropertyPage() {
       } else if (res.error) {
         setNotice(res.error);
       }
+      setLoading(false);
     })();
+    return () => {
+      active = false;
+    };
   }, [id, isNew]);
 
   const toggleFacility = (label: string) => {
@@ -304,10 +316,10 @@ export default function AdminEditPropertyPage() {
             form="property-editor-form"
             variant="primary"
             size="sm"
-            disabled={saving}
+            disabled={saving || loading}
           >
             <Save aria-hidden="true" className="h-4 w-4" />
-            {saving ? "Menyimpan..." : "Simpan Properti"}
+            {loading ? "Memuat..." : saving ? "Menyimpan..." : "Simpan Properti"}
           </Button>
         </div>
       }
@@ -656,7 +668,7 @@ export default function AdminEditPropertyPage() {
                 )}
               </div>
 
-              <div className="mt-3 flex gap-2">
+              <div className="mt-3 flex flex-col gap-2 sm:flex-row">
                 <input
                   id="ep-custom-fac"
                   type="text"
@@ -668,8 +680,9 @@ export default function AdminEditPropertyPage() {
                       addCustomFacility();
                     }
                   }}
+                  aria-label="Tambah fasilitas tambahan"
                   placeholder="Tambah fasilitas lain (contoh: Kolam Renang Privat)"
-                  className={`${INPUT_CLASS} flex-1`}
+                  className={`${INPUT_CLASS} min-w-0 flex-1`}
                 />
                 <Button
                   type="button"
@@ -794,7 +807,7 @@ export default function AdminEditPropertyPage() {
             <div className="mt-4 flex flex-col gap-2 sm:flex-row">
               <input
                 id="ep-images"
-                type="url"
+                type="text"
                 value={newImageUrl}
                 onChange={(e) => setNewImageUrl(e.target.value)}
                 onKeyDown={(e) => {
@@ -803,8 +816,9 @@ export default function AdminEditPropertyPage() {
                     handleAddImageUrl();
                   }
                 }}
+                aria-label="URL foto properti"
                 placeholder="Atau tempel URL foto (mis. https://...)"
-                className={`${INPUT_CLASS} flex-1`}
+                className={`${INPUT_CLASS} min-w-0 flex-1`}
               />
               <Button
                 type="button"
@@ -901,14 +915,14 @@ export default function AdminEditPropertyPage() {
                   />
                 </label>
               </div>
-              <div className="flex gap-2">
+              <div className="flex flex-col gap-2 sm:flex-row">
                 <input
                   id="ep-brochure"
                   type="url"
                   value={brochureUrl}
                   onChange={(e) => setBrochureUrl(e.target.value)}
                   placeholder="https://.../brosur-unit.pdf"
-                  className={`${INPUT_CLASS} flex-1`}
+                  className={`${INPUT_CLASS} min-w-0 flex-1`}
                 />
                 {brochureUrl ? (
                   <button

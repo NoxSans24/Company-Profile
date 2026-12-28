@@ -1,6 +1,11 @@
 import { useEffect, useState } from "react";
 import { History } from "lucide-react";
-import { adminListActivity, type AdminActivityItem } from "~/lib/admin-api";
+import {
+  adminListActivity,
+  getAdminToken,
+  getAdminUser,
+  type AdminActivityItem,
+} from "~/lib/admin-api";
 import { AdminLayout } from "~/components/admin/admin-layout";
 
 export function meta() {
@@ -52,6 +57,10 @@ export default function AdminActivityPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!getAdminToken() || !getAdminUser()?.canManage) {
+      setLoading(false);
+      return;
+    }
     void (async () => {
       const res = await adminListActivity();
       setItems(res.items);

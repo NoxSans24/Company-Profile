@@ -4,11 +4,13 @@ import {
   buildWhatsAppUrl,
   calculateKprMonthly,
   escapeCsvCell,
+  formatDateSafe,
   formatPropertyDate,
   formatRupiah,
   htmlToEditableText,
   propertyTypeLabel,
   resolvePropertyWhatsAppNumber,
+  safeJsonLd,
   sanitizeMapsEmbedUrl,
   sanitizeRichHtml,
 } from "../utils";
@@ -285,5 +287,39 @@ describe("Admin Session Verification (401 auto-clear)", () => {
     expect(ok).toBe(false);
     expect(getAdminToken()).toBeNull();
     clearAdminSession();
+  });
+});
+
+describe("Audit hardening utilities", () => {
+  it("escapes <, >, and & in safeJsonLd to block script breakout", () => {
+    const out = safeJsonLd({ title: "</script><img src=x>&test" });
+    expect(out).not.toContain("</script>");
+    expect(out).toContain("\\u003c/script\\u003e");
+    expect(out).toContain("\\u0026test");
+  });
+
+  it("clamps extreme KPR interest rates so monthly estimate never becomes NaN", () => {
+    const res = calculateKprMonthly(1_000_000_000, 20, 25, 15000);
+    expect(Number.isFinite(res.estimatedMonthly)).toBe(true);
+    expect(res.estimatedMonthly).toBeGreaterThan(0);
+  });
+
+  it("decodes HTML entities in htmlToEditableText", () => {
+    expect(htmlToEditableText("<p>Rumah &amp; Ruko &lt;200m&#178;&gt;</p>")).toBe(
+      "Rumah & Ruko <200m²>"
+    );
+  });
+
+  it("returns empty string from formatDateSafe for invalid dates", () => {
+    expect(formatDateSafe("not-a-date")).toBe("");
+    expect(formatDateSafe("")).toBe("");
+    expect(formatDateSafe("2026-12-28T00:00:00Z")).toMatch(/2026/);
+  });
+
+  it("rejects non-/maps paths on www.google.com in sanitizeMapsEmbedUrl", () => {
+    expect(sanitizeMapsEmbedUrl("https://www.google.com/url?q=https://evil.test")).toBeNull();
+    expect(sanitizeMapsEmbedUrl("https://www.google.com/maps/embed?pb=123")).toBe(
+      "https://www.google.com/maps/embed?pb=123"
+    );
   });
 });

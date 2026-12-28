@@ -21,7 +21,7 @@ import {
   type FaqItem,
 } from "~/lib/wp-api";
 import { surveiSchema, type SurveiFormValues } from "~/lib/validation";
-import { buildWhatsAppUrl } from "~/lib/utils";
+import { buildWhatsAppUrl, safeJsonLd } from "~/lib/utils";
 import { SlidingTabs } from "~/components/sliding-tabs";
 import { useToast } from "~/components/ui/toast";
 
@@ -88,7 +88,7 @@ export async function loader() {
   const faqItems =
     res.data && res.data.items.length > 0
       ? res.data.items
-      : !getWpBaseUrl() && !isDemoMode()
+      : !res.error && !isDemoMode()
         ? DEFAULT_FAQS
         : [];
   return { faqItems };
@@ -190,7 +190,7 @@ export default function KontakFaqPage() {
     <div className="overflow-x-clip bg-canvas">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(faqJsonLd) }}
       />
 
       {/* 1. Centered Editorial Hero with Soft Mist Backdrop */}
@@ -289,7 +289,7 @@ export default function KontakFaqPage() {
                         href={waUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-0.5 inline-block text-sm font-bold tabular-nums text-white hover:text-seafoam"
+                        className="mt-0.5 inline-flex min-h-11 items-center text-sm font-bold tabular-nums text-white hover:text-seafoam"
                       >
                         +{settings.whatsappNumber}
                       </a>
@@ -313,7 +313,7 @@ export default function KontakFaqPage() {
                       </h3>
                       <a
                         href={`mailto:${settings.email}`}
-                        className="mt-0.5 block break-all text-sm font-medium text-white hover:text-seafoam"
+                        className="mt-0.5 inline-flex min-h-11 items-center break-all text-sm font-medium text-white hover:text-seafoam"
                       >
                         {settings.email}
                       </a>
@@ -613,9 +613,9 @@ export default function KontakFaqPage() {
       <section
         id="faq"
         aria-labelledby="heading-faq"
-        className="mx-auto max-w-7xl border-t border-ask-border px-4 py-14 sm:px-6 lg:px-8 lg:py-20"
+        className="mx-auto max-w-7xl scroll-mt-20 border-t border-ask-border px-4 py-14 sm:px-6 lg:px-8 lg:py-20"
       >
-        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+        <div className="flex flex-col gap-5">
           <div>
             <p className="font-editorial text-3xl text-petrol sm:text-4xl">
               Pertanyaan Umum (FAQ)

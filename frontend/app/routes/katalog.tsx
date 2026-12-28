@@ -90,7 +90,10 @@ export default function KatalogPage() {
     if (nextPage > 1) next.set("page", String(nextPage));
     else next.delete("page");
     setSearchParams(next);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    const reduce =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
   };
 
   const activeFilterCount = [

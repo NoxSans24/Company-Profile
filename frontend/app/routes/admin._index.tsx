@@ -16,6 +16,7 @@ import {
   adminGetStats,
   adminListProperties,
   adminSaveProperty,
+  getAdminToken,
   type AdminStats,
 } from "~/lib/admin-api";
 import type { PropertyItem } from "~/lib/wp-api";
@@ -54,6 +55,7 @@ export default function AdminPropertiesPage() {
   };
 
   useEffect(() => {
+    if (!getAdminToken()) return;
     void loadData();
   }, []);
 
@@ -97,7 +99,13 @@ export default function AdminPropertiesPage() {
         prev.map((p) => (p.id === item.id ? { ...p, unggulan: !next } : p))
       );
       toast(res.error, "error");
+      return;
     }
+    setStats((prev) =>
+      prev
+        ? { ...prev, featured: Math.max(0, prev.featured + (next ? 1 : -1)) }
+        : prev
+    );
   };
 
   const handleConfirmDelete = async () => {
@@ -109,8 +117,24 @@ export default function AdminPropertiesPage() {
       toast(res.error, "error");
       return;
     }
-    setItems((prev) => prev.filter((p) => p.id !== pendingDelete.id));
-    toast(`Properti "${pendingDelete.title}" telah dihapus.`, "success");
+    const deleted = pendingDelete;
+    setItems((prev) => prev.filter((p) => p.id !== deleted.id));
+    setStats((prev) =>
+      prev
+        ? {
+            ...prev,
+            properties: Math.max(0, prev.properties - 1),
+            featured: deleted.unggulan
+              ? Math.max(0, prev.featured - 1)
+              : prev.featured,
+            portfolioValue: Math.max(
+              0,
+              prev.portfolioValue - (deleted.harga ?? 0)
+            ),
+          }
+        : prev
+    );
+    toast(`Properti "${deleted.title}" telah dihapus.`, "success");
     setPendingDelete(null);
   };
 
@@ -359,10 +383,30 @@ export default function AdminPropertiesPage() {
                       </div>
                     </div>
                   </div>
-                  <div className="mt-3 flex items-center justify-between border-t border-[#F0EAE7] pt-3">
-                    <p className="font-display text-sm font-bold tabular-nums text-[#DB1B1A]">
-                      {formatRupiah(item.harga)}
-                    </p>
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#F0EAE7] pt-3">
+                    <div className="flex items-center gap-2">
+                      <p className="font-display text-sm font-bold tabular-nums text-[#DB1B1A]">
+                        {formatRupiah(item.harga)}
+                      </p>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={item.unggulan}
+                        aria-label={`Sorotan utama ${item.title}`}
+                        onClick={() => void handleToggleFeatured(item)}
+                        className={`inline-flex min-h-9 items-center gap-1 rounded-full px-2.5 text-[11px] font-semibold transition-colors ${
+                          item.unggulan
+                            ? "bg-[#1C4856] text-white"
+                            : "bg-[#F4EFEC] text-[#526770]"
+                        }`}
+                      >
+                        <Star
+                          aria-hidden="true"
+                          className={`h-3 w-3 ${item.unggulan ? "fill-current" : ""}`}
+                        />
+                        {item.unggulan ? "Sorotan" : "Biasa"}
+                      </button>
+                    </div>
                     <div className="flex items-center gap-3 text-xs font-semibold">
                       <Link
                         to={`/admin/properti/${item.id}`}

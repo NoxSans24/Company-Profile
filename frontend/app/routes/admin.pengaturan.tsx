@@ -105,6 +105,10 @@ export default function AdminSettingsPage() {
   };
 
   const handleChangePassword = async () => {
+    if (!pwCurrent) {
+      toast("Kata sandi saat ini wajib diisi.", "error");
+      return;
+    }
     if (pwNew.length < 8) {
       toast("Kata sandi baru minimal 8 karakter.", "error");
       return;
@@ -136,7 +140,9 @@ export default function AdminSettingsPage() {
     "whatsapp concierge pesan otomatis jam operasional privasi".includes(q);
   const showOfficeCard =
     !q ||
-    "alamat kantor email media sosial instagram facebook youtube".includes(q);
+    "alamat kantor email media sosial sosmed instagram facebook youtube".includes(
+      q
+    );
   const showPasswordCard =
     !q || "kata sandi password keamanan akun ganti".includes(q);
 
@@ -511,7 +517,6 @@ export default function AdminSettingsPage() {
                     id="st-pw-current"
                     type="password"
                     autoComplete="current-password"
-                    required
                     value={pwCurrent}
                     onChange={(e) => setPwCurrent(e.target.value)}
                     className="h-11 w-full rounded-full border border-[#E6DDD9] bg-[#FFF7F5] px-3.5 text-xs text-[#18292F]"
@@ -528,8 +533,6 @@ export default function AdminSettingsPage() {
                     id="st-pw-new"
                     type="password"
                     autoComplete="new-password"
-                    required
-                    minLength={8}
                     value={pwNew}
                     onChange={(e) => setPwNew(e.target.value)}
                     className="h-11 w-full rounded-full border border-[#E6DDD9] bg-[#FFF7F5] px-3.5 text-xs text-[#18292F]"
@@ -546,7 +549,6 @@ export default function AdminSettingsPage() {
                     id="st-pw-confirm"
                     type="password"
                     autoComplete="new-password"
-                    required
                     value={pwConfirm}
                     onChange={(e) => setPwConfirm(e.target.value)}
                     className="h-11 w-full rounded-full border border-[#E6DDD9] bg-[#FFF7F5] px-3.5 text-xs text-[#18292F]"

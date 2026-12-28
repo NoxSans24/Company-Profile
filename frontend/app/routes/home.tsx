@@ -20,6 +20,8 @@ import {
   Landmark,
   MapPin,
   MessageCircle,
+  Pause,
+  Play,
   Quote,
   Search,
   ShieldCheck,
@@ -33,7 +35,12 @@ import {
   type BusinessSettings,
 } from "~/lib/wp-api";
 import { surveiSchema, type SurveiFormValues } from "~/lib/validation";
-import { buildWhatsAppUrl, propertyTypeLabel } from "~/lib/utils";
+import {
+  buildWhatsAppUrl,
+  formatDateSafe,
+  propertyTypeLabel,
+  safeJsonLd,
+} from "~/lib/utils";
 import { useToast } from "~/components/ui/toast";
 import { PropertyCard } from "~/components/property-card";
 import { SlidingTabs } from "~/components/sliding-tabs";
@@ -68,7 +75,7 @@ export function meta() {
 
 export async function loader() {
   const [result, articlesRes] = await Promise.all([
-    fetchProperties({ per_page: "9", sort: "terbaru" }),
+    fetchProperties({ per_page: "24", sort: "terbaru" }),
     fetchArticles(),
   ]);
   return { result, articles: articlesRes.items.slice(0, 3) };
@@ -182,6 +189,7 @@ export default function HomePage() {
   const [storyIdx, setStoryIdx] = useState(0);
   const [storyDir, setStoryDir] = useState<1 | -1>(1);
   const [storyPaused, setStoryPaused] = useState(false);
+  const [storyManuallyPaused, setStoryManuallyPaused] = useState(false);
   const [visitState, setVisitState] = useState<{
     status: "idle" | "submitting" | "success" | "error";
     message?: string;
@@ -214,13 +222,19 @@ export default function HomePage() {
   const testimonials = settings.siteContent?.testimonials ?? [];
   const testimonialCount = testimonials.length;
   useEffect(() => {
-    if (testimonialCount < 2 || storyPaused) return;
+    if (testimonialCount < 2 || storyPaused || storyManuallyPaused) return;
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
     const timer = setInterval(() => {
       setStoryDir(1);
       setStoryIdx((prev) => (prev + 1) % testimonialCount);
-    }, 2000);
+    }, 6000);
     return () => clearInterval(timer);
-  }, [testimonialCount, storyPaused]);
+  }, [testimonialCount, storyPaused, storyManuallyPaused]);
   const availableLocations = result.data?.availableFilters.locations ?? [];
   const availableTypes =
     result.data?.availableFilters.types &&
@@ -340,7 +354,7 @@ export default function HomePage() {
     <div className="overflow-x-clip bg-canvas">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(orgJsonLd) }}
       />
 
       {/* 1. Editorial Hero + Concave Arched Architectural Window + Floating Search Card */}
@@ -808,7 +822,7 @@ export default function HomePage() {
 
               {/* Honest Scope Tile */}
               <div className="order-2 flex min-h-[104px] flex-col items-center justify-center rounded-[20px] border border-white/25 bg-petrol-dark/70 p-4 text-center text-white sm:order-none sm:min-h-[168px] sm:p-6">
-                <p className="font-display text-2xl font-bold sm:text-4xl">
+                <p className="font-display text-lg font-bold sm:text-4xl">
                   B2C & B2B
                 </p>
                 <p className="mt-1 text-xs leading-tight text-white/85">
@@ -1005,7 +1019,15 @@ export default function HomePage() {
                     return (
                       <article
                         key={`${item.name}-${idx}`}
+                        role="button"
+                        tabIndex={0}
                         onClick={() => selectStory(idx)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            selectStory(idx);
+                          }
+                        }}
                         className={`flex cursor-pointer flex-col justify-between rounded-[20px] bg-white p-5 text-center shadow-2xl transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                           isCenter
                             ? `z-10 scale-100 opacity-100 ring-1 ring-white/80 ${
@@ -1079,19 +1101,42 @@ export default function HomePage() {
               {/* Bottom bar: pagination dots + centered property caption */}
               <div className="relative z-10 flex items-center justify-between gap-2 px-4 pb-4 pt-1 sm:px-7 sm:pb-5 sm:pt-2">
                 {testimonials.length > 1 ? (
-                  <div className="flex shrink-0 items-center gap-1.5">
+                  <div className="flex shrink-0 items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => setStoryManuallyPaused((v) => !v)}
+                      aria-label={
+                        storyManuallyPaused
+                          ? "Putar otomatis testimoni"
+                          : "Jeda otomatis testimoni"
+                      }
+                      aria-pressed={storyManuallyPaused}
+                      className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-black/40 text-white/90 backdrop-blur-sm transition-colors hover:bg-black/60"
+                    >
+                      {storyManuallyPaused ? (
+                        <Play aria-hidden="true" className="h-3.5 w-3.5" />
+                      ) : (
+                        <Pause aria-hidden="true" className="h-3.5 w-3.5" />
+                      )}
+                    </button>
                     {testimonials.map((t, i) => (
                       <button
                         key={`${t.name}-${i}`}
                         type="button"
                         onClick={() => selectStory(i)}
                         aria-label={`Pilih testimoni ${t.name}`}
-                        className={`h-1.5 rounded-full transition-all duration-300 ${
-                          i === storyIdx
-                            ? "w-6 bg-seafoam"
-                            : "w-1.5 bg-white/45 hover:bg-white/75"
-                        }`}
-                      />
+                        aria-current={i === storyIdx ? "true" : undefined}
+                        className="inline-flex h-11 min-w-7 items-center justify-center rounded-full"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className={`h-1.5 rounded-full transition-all duration-300 ${
+                            i === storyIdx
+                              ? "w-6 bg-seafoam"
+                              : "w-1.5 bg-white/55 hover:bg-white/85"
+                          }`}
+                        />
+                      </button>
                     ))}
                   </div>
                 ) : (
@@ -1199,7 +1244,7 @@ export default function HomePage() {
               </Link>
               <p className="mb-1 text-xs text-ask-muted">
                 {article.category} ·{" "}
-                {new Date(article.publishedAt).toLocaleDateString("id-ID", {
+                {formatDateSafe(article.publishedAt, {
                   day: "numeric",
                   month: "long",
                   year: "numeric",
@@ -1220,7 +1265,7 @@ export default function HomePage() {
         {/* Jadwalkan Kunjungan Privat Card (keeps live WordPress Inquiry form) */}
         <div
           id="kunjungan-privat"
-          className="mt-16 grid grid-cols-1 gap-8 rounded-[28px] bg-petrol-dark p-6 text-white shadow-xl shadow-ask-ink/12 sm:p-9 lg:grid-cols-12 lg:p-12"
+          className="mt-16 grid scroll-mt-20 grid-cols-1 gap-8 rounded-[28px] bg-petrol-dark p-6 text-white shadow-xl shadow-ask-ink/12 sm:p-9 lg:grid-cols-12 lg:p-12"
         >
           <div className="flex flex-col justify-between gap-6 lg:col-span-6">
             <div>

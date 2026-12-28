@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { ArrowUp, MessageCircle, Send, X } from "lucide-react";
 import type { BusinessSettings } from "~/lib/wp-api";
@@ -34,6 +34,8 @@ export function FloatingActions({ settings }: { settings: BusinessSettings }) {
   const [waOpen, setWaOpen] = useState(false);
   const [selectedTopic, setSelectedTopic] = useState(0);
   const [customNote, setCustomNote] = useState("");
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const onScroll = () => setShowTop(window.scrollY > 360);
@@ -45,14 +47,29 @@ export function FloatingActions({ settings }: { settings: BusinessSettings }) {
   useEffect(() => {
     if (!waOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setWaOpen(false);
+      if (e.key === "Escape") {
+        setWaOpen(false);
+        triggerRef.current?.focus();
+      }
+    };
+    const onPointerDown = (e: PointerEvent) => {
+      if (wrapperRef.current && !wrapperRef.current.contains(e.target as Node)) {
+        setWaOpen(false);
+      }
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    window.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("pointerdown", onPointerDown);
+    };
   }, [waOpen]);
 
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    const reduce =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
   };
 
   const baseText =
@@ -66,17 +83,22 @@ export function FloatingActions({ settings }: { settings: BusinessSettings }) {
     <>
       {/* Left: WhatsApp Quick Popup & Trigger */}
       <div
+        ref={wrapperRef}
         className={`fixed left-4 z-40 flex flex-col items-start gap-2.5 sm:left-5 ${
-          isDetailPage ? "bottom-20 lg:bottom-5" : "bottom-5"
+          isDetailPage ? "bottom-24 lg:bottom-5" : "bottom-5"
         }`}
       >
         {waOpen ? (
           <div
             role="dialog"
             aria-label="Popup konsultasi WhatsApp"
-            className="w-[calc(100vw-2rem)] max-w-sm overflow-hidden rounded-[24px] border border-[#EAE2DE] bg-surface shadow-2xl shadow-ask-ink/15 ask-card-enter"
+            className={`w-[calc(100vw-2rem)] max-w-sm overflow-y-auto rounded-[24px] border border-[#EAE2DE] bg-surface shadow-2xl shadow-ask-ink/15 ask-card-enter ${
+              isDetailPage
+                ? "max-h-[calc(100dvh-11rem)] lg:max-h-[calc(100dvh-7.5rem)]"
+                : "max-h-[calc(100dvh-7.5rem)]"
+            }`}
           >
-              <div className="flex items-center justify-between bg-petrol-dark px-5 py-3.5 text-white">
+              <div className="sticky top-0 z-10 flex items-center justify-between bg-petrol-dark px-5 py-3.5 text-white">
                 <div className="flex items-center gap-2.5">
                   <img
                     src="/images/logo-ask-icon.png"
@@ -97,9 +119,12 @@ export function FloatingActions({ settings }: { settings: BusinessSettings }) {
                 </div>
                 <button
                   type="button"
-                  onClick={() => setWaOpen(false)}
+                  onClick={() => {
+                    setWaOpen(false);
+                    triggerRef.current?.focus();
+                  }}
                   aria-label="Tutup popup WhatsApp"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-full text-white/90 hover:bg-white/15"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full text-white/90 hover:bg-white/15"
                 >
                   <X aria-hidden="true" className="h-4 w-4" />
                 </button>
@@ -116,8 +141,9 @@ export function FloatingActions({ settings }: { settings: BusinessSettings }) {
                     <button
                       key={topic.label}
                       type="button"
+                      aria-pressed={selectedTopic === idx}
                       onClick={() => setSelectedTopic(idx)}
-                      className={`min-h-10 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ask-press ${
+                      className={`min-h-11 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ask-press ${
                         selectedTopic === idx
                           ? "bg-petrol text-white"
                           : "border border-[#E5DDD9] bg-canvas text-ask-ink hover:border-seafoam"
@@ -177,6 +203,7 @@ export function FloatingActions({ settings }: { settings: BusinessSettings }) {
 
         {/* Trigger Button (Icon Only) */}
         <button
+          ref={triggerRef}
           type="button"
           onClick={() => setWaOpen((prev) => !prev)}
           aria-expanded={waOpen}
@@ -190,7 +217,7 @@ export function FloatingActions({ settings }: { settings: BusinessSettings }) {
       {/* Right: Scroll-to-Top */}
       <div
         className={`fixed right-4 z-40 sm:right-5 ${
-          isDetailPage ? "bottom-20 lg:bottom-5" : "bottom-5"
+          isDetailPage ? "bottom-24 lg:bottom-5" : "bottom-5"
         }`}
       >
         {showTop ? (

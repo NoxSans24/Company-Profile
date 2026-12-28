@@ -16,6 +16,8 @@ import {
   adminSaveContent,
   adminUploadMedia,
   DEFAULT_SITE_CONTENT,
+  getAdminToken,
+  getAdminUser,
   isPreviewSession,
   type SiteContentData,
 } from "~/lib/admin-api";
@@ -78,8 +80,13 @@ export default function AdminContentPage() {
   const [newTestiQuote, setNewTestiQuote] = useState("");
   const [newTestiAvatar, setNewTestiAvatar] = useState("");
   const [newTestiRating, setNewTestiRating] = useState(5);
+  const [newTestiPropImg, setNewTestiPropImg] = useState("");
+  const [newTestiPropLabel, setNewTestiPropLabel] = useState("");
+  const [newTestiPropTitle, setNewTestiPropTitle] = useState("");
+  const [newTestiPropSlug, setNewTestiPropSlug] = useState("");
 
   useEffect(() => {
+    if (!getAdminToken() || !getAdminUser()?.canManage) return;
     void (async () => {
       const [contentRes, propRes] = await Promise.all([
         adminGetContent(),
@@ -136,6 +143,10 @@ export default function AdminContentPage() {
           quote: newTestiQuote.trim(),
           avatarUrl: newTestiAvatar.trim(),
           rating: newTestiRating,
+          propertyImageUrl: newTestiPropImg.trim(),
+          propertyLabel: newTestiPropLabel.trim(),
+          propertyTitle: newTestiPropTitle.trim(),
+          propertySlug: newTestiPropSlug.trim(),
         },
       ],
     }));
@@ -144,6 +155,10 @@ export default function AdminContentPage() {
     setNewTestiQuote("");
     setNewTestiAvatar("");
     setNewTestiRating(5);
+    setNewTestiPropImg("");
+    setNewTestiPropLabel("");
+    setNewTestiPropTitle("");
+    setNewTestiPropSlug("");
   };
 
   const handleRemoveTestimonial = (idx: number) => {
@@ -554,12 +569,14 @@ export default function AdminContentPage() {
                       value={newTestiName}
                       onChange={(e) => setNewTestiName(e.target.value)}
                       placeholder="Nama klien"
+                      aria-label="Nama klien testimoni"
                       className={INPUT_CLASS}
                     />
                     <input
                       value={newTestiRole}
                       onChange={(e) => setNewTestiRole(e.target.value)}
                       placeholder="Peran / Kota (mis. Pembeli Rumah, BSD)"
+                      aria-label="Peran dan kota klien"
                       className={INPUT_CLASS}
                     />
                   </div>
@@ -568,6 +585,7 @@ export default function AdminContentPage() {
                       value={newTestiAvatar}
                       onChange={(e) => setNewTestiAvatar(e.target.value)}
                       placeholder="URL foto profil klien (opsional)"
+                      aria-label="URL foto profil klien"
                       className={INPUT_CLASS}
                     />
                     <select
@@ -585,11 +603,44 @@ export default function AdminContentPage() {
                       ))}
                     </select>
                   </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <input
+                      value={newTestiPropLabel}
+                      onChange={(e) => setNewTestiPropLabel(e.target.value)}
+                      placeholder="Label transaksi (mis. Unit Dibeli, opsional)"
+                      aria-label="Label properti testimoni"
+                      className={INPUT_CLASS}
+                    />
+                    <input
+                      value={newTestiPropTitle}
+                      onChange={(e) => setNewTestiPropTitle(e.target.value)}
+                      placeholder="Judul properti terkait (opsional)"
+                      aria-label="Judul properti testimoni"
+                      className={INPUT_CLASS}
+                    />
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <input
+                      value={newTestiPropImg}
+                      onChange={(e) => setNewTestiPropImg(e.target.value)}
+                      placeholder="URL foto latar properti (opsional)"
+                      aria-label="URL foto properti testimoni"
+                      className={INPUT_CLASS}
+                    />
+                    <input
+                      value={newTestiPropSlug}
+                      onChange={(e) => setNewTestiPropSlug(e.target.value)}
+                      placeholder="Slug properti untuk tautan (opsional)"
+                      aria-label="Slug properti testimoni"
+                      className={INPUT_CLASS}
+                    />
+                  </div>
                   <textarea
                     rows={2}
                     value={newTestiQuote}
                     onChange={(e) => setNewTestiQuote(e.target.value)}
                     placeholder="Kutipan testimoni klien..."
+                    aria-label="Kutipan testimoni klien"
                     className={TEXTAREA_CLASS}
                   />
                   <Button
@@ -618,6 +669,14 @@ export default function AdminContentPage() {
                           <p className="mt-1 text-xs leading-relaxed text-[#526770]">
                             &ldquo;{t.quote}&rdquo;
                           </p>
+                          {t.propertyLabel || t.propertyTitle ? (
+                            <p className="mt-1 text-[11px] font-medium text-[#2B687B]">
+                              {[t.propertyLabel, t.propertyTitle]
+                                .filter(Boolean)
+                                .join(" · ")}
+                              {t.propertySlug ? ` (/${t.propertySlug})` : ""}
+                            </p>
+                          ) : null}
                         </div>
                         <button
                           type="button"

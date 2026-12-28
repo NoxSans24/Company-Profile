@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import {
   ArrowRight,
   Check,
@@ -11,6 +11,8 @@ import { submitNewsletter, type BusinessSettings } from "~/lib/wp-api";
 import { buildWhatsAppUrl } from "~/lib/utils";
 
 export function SiteFooter({ settings }: { settings: BusinessSettings }) {
+  const { pathname } = useLocation();
+  const isDetailPage = pathname.startsWith("/properti/");
   const [email, setEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [subscribed, setSubscribed] = useState(false);
@@ -48,8 +50,12 @@ export function SiteFooter({ settings }: { settings: BusinessSettings }) {
     .join(" · ");
 
   return (
-    <footer className="bg-[#FFF7F5] px-3 pb-6 pt-6 sm:px-6 lg:px-8">
-      <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[28px] bg-[#18292F] px-6 pb-6 pt-10 text-white shadow-xl shadow-[#18292F]/12 sm:px-10 lg:px-12">
+    <footer
+      className={`bg-[#FFF7F5] px-3 pt-6 sm:px-6 lg:px-8 ${
+        isDetailPage ? "pb-40 lg:pb-24" : "pb-24"
+      }`}
+    >
+      <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[28px] bg-[#18292F] px-6 pb-8 pt-10 text-white shadow-xl shadow-[#18292F]/12 sm:px-10 lg:px-12">
         {/* Subtle seafoam ambient glow matching zip design */}
         <div
           className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#8CC7C3]/14 blur-3xl"
@@ -85,7 +91,7 @@ export function SiteFooter({ settings }: { settings: BusinessSettings }) {
                   href={waUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-[11px] font-medium tabular-nums text-white/90 transition-colors hover:bg-[#DB1B1A] ask-press"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-2 text-[11px] font-medium tabular-nums text-white/90 transition-colors hover:bg-[#DB1B1A] ask-press"
                 >
                   <MessageCircle
                     aria-hidden="true"
@@ -98,7 +104,7 @@ export function SiteFooter({ settings }: { settings: BusinessSettings }) {
               {settings.email ? (
                 <a
                   href={`mailto:${settings.email}`}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-[11px] font-medium text-white/85 transition-colors hover:bg-white/20 ask-press"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-2 text-[11px] font-medium text-white/85 transition-colors hover:bg-white/20 ask-press"
                 >
                   <Mail
                     aria-hidden="true"
@@ -217,13 +223,13 @@ export function SiteFooter({ settings }: { settings: BusinessSettings }) {
                 }}
                 placeholder="Alamat email Anda..."
                 aria-label="Alamat email untuk info listing terbaru"
-                className="h-11 w-full rounded-full border border-white/15 bg-white/10 pl-4 pr-12 text-xs text-white placeholder:text-white/55 focus:border-[#8CC7C3] disabled:opacity-60"
+                className="h-12 w-full rounded-full border border-white/15 bg-white/10 pl-4 pr-14 text-xs text-white placeholder:text-white/55 focus:border-[#8CC7C3] disabled:opacity-60"
               />
               <button
                 type="submit"
                 disabled={submitting}
                 aria-label="Daftar info listing"
-                className="absolute right-1 flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#18292F] transition-colors hover:bg-[#DB1B1A] hover:text-white disabled:opacity-60 ask-press"
+                className="absolute right-0.5 flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#18292F] transition-colors hover:bg-[#DB1B1A] hover:text-white disabled:opacity-60 ask-press"
               >
                 {subscribed ? (
                   <Check aria-hidden="true" className="h-3.5 w-3.5" />

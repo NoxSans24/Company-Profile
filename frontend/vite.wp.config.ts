@@ -6,7 +6,7 @@ import tsconfigPaths from "vite-tsconfig-paths";
 export default defineConfig({
   plugins: [tailwindcss(), tsconfigPaths()],
   publicDir: "public",
-  base: "/wp-content/themes/ask-theme/build/",
+  base: "./",
   build: {
     outDir: path.resolve(
       __dirname,

@@ -26,7 +26,7 @@ describe("WordPress API proxy", () => {
         headers: {
           authorization: "Bearer abc",
           "content-type": "application/json",
-          "x-forwarded-for": "203.0.113.9, 10.0.0.1",
+          "x-forwarded-for": "203.0.113.9, 198.51.100.7",
         },
         body: '{"nama":"A"}',
       }),
@@ -39,7 +39,7 @@ describe("WordPress API proxy", () => {
     expect(init.method).toBe("POST");
     expect(init.headers.get("authorization")).toBe("Bearer abc");
     expect(init.headers.get("x-ask-proxy-secret")).toBe("shared-secret");
-    expect(init.headers.get("x-ask-client-ip")).toBe("203.0.113.9");
+    expect(init.headers.get("x-ask-client-ip")).toBe("198.51.100.7");
     expect(init.headers.get("x-forwarded-for")).toBeNull();
     expect(await new Response(init.body).text()).toBe('{"nama":"A"}');
   });
@@ -89,6 +89,27 @@ describe("WordPress API proxy", () => {
       "inquiries"
     );
     expect(oversized.status).toBe(413);
+
+    const badChars = await forwardWpRequest(
+      new Request("https://ask.test/api/wp/x"),
+      "admin/login%2f.."
+    );
+    expect(badChars.status).toBe(400);
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response("<html>error</html>", {
+          status: 500,
+          headers: { "content-type": "text/html; charset=utf-8" },
+        })
+      )
+    );
+    const htmlResp = await forwardWpRequest(
+      new Request("https://ask.test/api/wp/settings"),
+      "settings"
+    );
+    expect(htmlResp.status).toBe(502);
 
     vi.stubEnv("WP_API_URL", "");
     const missing = await forwardWpRequest(

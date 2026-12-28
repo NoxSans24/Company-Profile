@@ -117,7 +117,7 @@ export default function TentangKamiPage() {
 
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="relative overflow-hidden rounded-[32px] border border-[#EAE2DE] shadow-xl shadow-ask-ink/8">
-            <div className="relative aspect-[16/9] w-full sm:aspect-[21/9]">
+            <div className="relative min-h-[300px] w-full sm:min-h-0 sm:aspect-[21/9]">
               <img
                 src={aboutImageUrl}
                 alt="Hunian residensial terkurasi PT Amanah Selaras Karya"

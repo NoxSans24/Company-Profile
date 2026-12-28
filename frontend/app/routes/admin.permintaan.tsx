@@ -3,13 +3,15 @@ import { Download } from "lucide-react";
 import {
   adminListInquiries,
   adminUpdateInquiryStatus,
+  getAdminToken,
+  getAdminUser,
   type AdminInquiry,
 } from "~/lib/admin-api";
 import { AdminLayout } from "~/components/admin/admin-layout";
 import { SlidingTabs } from "~/components/sliding-tabs";
 import { Button } from "~/components/ui/button";
 import { useToast } from "~/components/ui/toast";
-import { escapeCsvCell } from "~/lib/utils";
+import { escapeCsvCell, formatDateSafe } from "~/lib/utils";
 
 export function meta() {
   return [{ title: "Survei & Titip Jual | Admin Amanah Selaras Karya" }];
@@ -22,12 +24,18 @@ export default function AdminInquiriesPage() {
   const [filter, setFilter] = useState<string>("semua");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!getAdminToken() || !getAdminUser()?.canManage) {
+      setLoading(false);
+      return;
+    }
     void (async () => {
       setLoading(true);
       const res = await adminListInquiries();
       setItems(res.items);
+      setError(res.error);
       if (res.items[0]) setSelected(res.items[0]);
       setLoading(false);
     })();
@@ -37,6 +45,12 @@ export default function AdminInquiriesPage() {
     if (filter === "semua") return true;
     return item.status === filter;
   });
+
+  useEffect(() => {
+    if (!selected || !filtered.some((x) => x.id === selected.id)) {
+      setSelected(filtered[0] ?? null);
+    }
+  }, [filter, items]);
 
   const handleStatusChange = async (newStatus: string) => {
     if (!selected) return;
@@ -111,6 +125,10 @@ export default function AdminInquiriesPage() {
         <div className="overflow-hidden rounded-[24px] border border-[#EAE2DE] bg-white shadow-xs lg:col-span-7">
           {loading ? (
             <p className="p-6 text-sm text-[#526770]">Memuat permintaan...</p>
+          ) : error ? (
+            <p role="alert" className="p-6 text-sm text-[#DB1B1A]">
+              {error}
+            </p>
           ) : filtered.length === 0 ? (
             <p className="p-6 text-sm text-[#526770]">
               Belum ada permintaan pada kategori ini.
@@ -133,11 +151,7 @@ export default function AdminInquiriesPage() {
                         {item.title}
                       </p>
                       <p className="mt-1 text-xs tabular-nums text-[#526770]">
-                        {new Date(item.createdAt).toLocaleDateString("id-ID", {
-                          day: "numeric",
-                          month: "short",
-                          year: "numeric",
-                        })}
+                        {formatDateSafe(item.createdAt) || "-"}
                       </p>
                     </div>
                     <span className="shrink-0 rounded-full bg-[#FFF7F5] border border-[#E5DDD9] px-3 py-1 text-[11px] font-semibold uppercase text-[#1C4856]">

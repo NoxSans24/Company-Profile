@@ -4,6 +4,7 @@ import {
   adminCreateFaq,
   adminDeleteFaq,
   adminListFaqs,
+  getAdminToken,
 } from "~/lib/admin-api";
 import type { FaqItem } from "~/lib/wp-api";
 import { AdminLayout } from "~/components/admin/admin-layout";
@@ -44,6 +45,10 @@ export default function AdminFaqPage() {
   };
 
   useEffect(() => {
+    if (!getAdminToken()) {
+      setLoading(false);
+      return;
+    }
     void loadFaqs();
   }, []);
 

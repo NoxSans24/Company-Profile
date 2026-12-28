@@ -83,19 +83,18 @@ export function calculateKprMonthly(
   const dpAmount = Math.round((price * clampedDp) / 100);
   const loanPrincipal = Math.max(0, price - dpAmount);
   const totalMonths = tenorYears * 12;
-  const monthlyRate = Math.max(0, annualRatePercent) / 100 / 12;
+  const monthlyRate = Math.min(50, Math.max(0, annualRatePercent)) / 100 / 12;
 
   if (loanPrincipal === 0) {
     return { dpAmount, loanPrincipal: 0, estimatedMonthly: 0 };
   }
-  const estimatedMonthly =
+  const rawMonthly =
     monthlyRate > 0
-      ? Math.round(
-          (loanPrincipal *
-            (monthlyRate * Math.pow(1 + monthlyRate, totalMonths))) /
-            (Math.pow(1 + monthlyRate, totalMonths) - 1)
-        )
-      : Math.round(loanPrincipal / totalMonths);
+      ? (loanPrincipal *
+          (monthlyRate * Math.pow(1 + monthlyRate, totalMonths))) /
+        (Math.pow(1 + monthlyRate, totalMonths) - 1)
+      : loanPrincipal / totalMonths;
+  const estimatedMonthly = Number.isFinite(rawMonthly) ? Math.round(rawMonthly) : 0;
 
   return { dpAmount, loanPrincipal, estimatedMonthly };
 }
@@ -132,6 +131,7 @@ export function sanitizeMapsEmbedUrl(url: string | null | undefined): string | n
     if (parsed.protocol !== "https:") return null;
     const host = parsed.hostname.toLowerCase();
     if (host !== "maps.google.com" && host !== "www.google.com") return null;
+    if (!parsed.pathname.startsWith("/maps")) return null;
     return parsed.toString();
   } catch {
     return null;
@@ -148,13 +148,58 @@ export function escapeCsvCell(value: string | number | null | undefined): string
 }
 
 /**
+ * Escapes JSON for safe embedding inside <script type="application/ld+json">.
+ */
+export function safeJsonLd(data: unknown): string {
+  return JSON.stringify(data)
+    .replace(/</g, "\\u003c")
+    .replace(/>/g, "\\u003e")
+    .replace(/&/g, "\\u0026");
+}
+
+/**
+ * Formats an ISO date safely without ever returning "Invalid Date".
+ */
+export function formatDateSafe(
+  raw: string | null | undefined,
+  options: Intl.DateTimeFormatOptions = {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }
+): string {
+  if (!raw) return "";
+  const date = new Date(raw);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleDateString("id-ID", options);
+}
+
+/**
  * Converts WordPress HTML paragraphs/breaks into clean plain text for admin textareas.
  */
 export function htmlToEditableText(html: string): string {
   if (!html) return "";
-  return html
+  const decoded = html
     .replace(/<\/p>\s*<p[^>]*>/gi, "\n\n")
     .replace(/<br\s*\/?>/gi, "\n")
     .replace(/<[^>]+>/g, "")
-    .trim();
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#0?39;|&apos;/gi, "'")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&#(\d+);/g, (_, code) => {
+      const n = Number(code);
+      return Number.isFinite(n) && n > 0 && n <= 0x10ffff
+        ? String.fromCodePoint(n)
+        : "";
+    })
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => {
+      const n = parseInt(hex, 16);
+      return Number.isFinite(n) && n > 0 && n <= 0x10ffff
+        ? String.fromCodePoint(n)
+        : "";
+    })
+    .replace(/&amp;/gi, "&");
+  return decoded.trim();
 }

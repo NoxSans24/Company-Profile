@@ -232,7 +232,11 @@ export function queryDummyProperties(
   }
 
   if (params.sort === "harga_asc") {
-    list.sort((a, b) => (a.harga ?? 0) - (b.harga ?? 0));
+    list.sort((a, b) => {
+      const pa = a.harga && a.harga > 0 ? a.harga : Number.POSITIVE_INFINITY;
+      const pb = b.harga && b.harga > 0 ? b.harga : Number.POSITIVE_INFINITY;
+      return pa - pb;
+    });
   } else if (params.sort === "harga_desc") {
     list.sort((a, b) => (b.harga ?? 0) - (a.harga ?? 0));
   }

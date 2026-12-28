@@ -185,9 +185,9 @@ async function fetchWpJson<T>(
     };
   }
 
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
   try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 8000);
     const res = await fetch(endpoint, {
       ...init,
       signal: controller.signal,
@@ -196,7 +196,6 @@ async function fetchWpJson<T>(
         ...(init?.headers ?? {}),
       },
     });
-    clearTimeout(timer);
 
     if (!res.ok) {
       let msg = `Permintaan gagal (${res.status}).`;
@@ -217,6 +216,8 @@ async function fetchWpJson<T>(
       error:
         "Tidak dapat terhubung ke server WordPress. Periksa koneksi jaringan atau status server CMS.",
     };
+  } finally {
+    clearTimeout(timer);
   }
 }
 

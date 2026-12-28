@@ -10,7 +10,7 @@ add_action('rest_api_init', function () {
         'permission_callback' => '__return_true',
     ]);
 
-    register_rest_route('ask/v1', '/properties/(?P<slug>[a-zA-Z0-9-]+)', [
+    register_rest_route('ask/v1', '/properties/(?P<slug>[a-zA-Z0-9_-]+)', [
         'methods' => 'GET',
         'callback' => 'ask_rest_get_property_by_slug',
         'permission_callback' => '__return_true',
@@ -34,7 +34,7 @@ add_action('rest_api_init', function () {
         'permission_callback' => '__return_true',
     ]);
 
-    register_rest_route('ask/v1', '/articles/(?P<slug>[a-zA-Z0-9-]+)', [
+    register_rest_route('ask/v1', '/articles/(?P<slug>[a-zA-Z0-9_-]+)', [
         'methods' => 'GET',
         'callback' => 'ask_rest_get_article_by_slug',
         'permission_callback' => '__return_true',
@@ -101,6 +101,17 @@ function ask_format_property(WP_Post $post): array {
             ];
         }
     }
+
+    // Deduplicate gallery entries by URL while preserving display order.
+    $seen_gallery = [];
+    $deduped_gallery = [];
+    foreach ($gallery as $g) {
+        if (!isset($seen_gallery[$g['url']])) {
+            $seen_gallery[$g['url']] = true;
+            $deduped_gallery[] = $g;
+        }
+    }
+    $gallery = $deduped_gallery;
 
     $int_or_null = fn(string $k) => ($meta($k) !== '' && (int) $meta($k) > 0) ? (int) $meta($k) : null;
 
@@ -198,31 +209,26 @@ function ask_rest_get_properties(WP_REST_Request $request): WP_REST_Response {
     }
 
     $sort = sanitize_text_field((string) $request->get_param('sort'));
+    $clauses_filter = null;
     if ($sort === 'harga_asc' || $sort === 'harga_desc') {
-        // Sort by price without dropping properties that have no _ask_harga meta yet.
-        $meta_query[] = [
-            'relation' => 'OR',
-            'ask_harga_sort' => [
-                'key' => '_ask_harga',
-                'type' => 'NUMERIC',
-                'compare' => 'EXISTS',
-            ],
-            'ask_harga_missing' => [
-                'key' => '_ask_harga',
-                'compare' => 'NOT EXISTS',
-            ],
-        ];
-        $args['meta_query'] = $meta_query;
-        $args['orderby'] = [
-            'ask_harga_sort' => $sort === 'harga_asc' ? 'ASC' : 'DESC',
-            'date' => 'DESC',
-        ];
+        $direction = $sort === 'harga_asc' ? 'ASC' : 'DESC';
+        $clauses_filter = function (array $clauses) use ($direction): array {
+            global $wpdb;
+            $clauses['join'] .= " LEFT JOIN {$wpdb->postmeta} AS ask_hp ON ({$wpdb->posts}.ID = ask_hp.post_id AND ask_hp.meta_key = '_ask_harga')";
+            $clauses['groupby'] = "{$wpdb->posts}.ID";
+            $clauses['orderby'] = "CASE WHEN ask_hp.meta_value IS NULL OR ask_hp.meta_value = '' OR CAST(ask_hp.meta_value AS UNSIGNED) = 0 THEN 1 ELSE 0 END ASC, CAST(ask_hp.meta_value AS UNSIGNED) {$direction}, {$wpdb->posts}.post_date DESC";
+            return $clauses;
+        };
+        add_filter('posts_clauses', $clauses_filter, 20);
     } else {
         $args['orderby'] = 'date';
         $args['order'] = 'DESC';
     }
 
     $query = new WP_Query($args);
+    if ($clauses_filter !== null) {
+        remove_filter('posts_clauses', $clauses_filter, 20);
+    }
     $items = array_map('ask_format_property', $query->posts);
 
     // Derive available filter facets strictly from published properties (cached + bulk meta load to avoid N+1).
@@ -409,116 +415,20 @@ function ask_rest_create_inquiry(WP_REST_Request $request): WP_REST_Response {
         return new WP_REST_Response(['error' => 'Format permintaan tidak valid.'], 400);
     }
 
-    // Honeypot anti-spam check
-    if (!empty($params['website'])) {
-        return new WP_REST_Response(['ok' => true, 'message' => 'Permintaan diterima.'], 200);
-    }
-
-    // Simple IP-based rate limit: max 5 submissions per 10 minutes
-    $ip = ask_client_ip();
-    $rate_key = 'ask_inq_rate_' . md5($ip);
-    $hits = (int) get_transient($rate_key);
-    if ($hits >= 5) {
+    $res = ask_public_inquiry_submit($params);
+    $status = (int) ($res['status'] ?? ($res['ok'] ? 201 : 422));
+    if (empty($res['ok'])) {
         return new WP_REST_Response([
-            'error' => 'Terlalu banyak permintaan dalam waktu singkat. Silakan coba lagi beberapa menit lagi.',
-        ], 429);
+            'error' => (string) ($res['message'] ?? 'Permintaan tidak valid.'),
+        ], $status);
     }
 
-    $jenis = sanitize_text_field((string) ($params['jenis'] ?? ''));
-    if (!in_array($jenis, ['titip_jual', 'survei', 'kontak', 'newsletter'], true)) {
-        return new WP_REST_Response(['error' => 'Jenis permintaan tidak valid.'], 422);
-    }
-
-    if ($jenis === 'newsletter') {
-        $email = sanitize_email((string) ($params['email'] ?? ''));
-        if ($email === '' || !is_email($email) || mb_strlen($email) > 200) {
-            return new WP_REST_Response(['error' => 'Masukkan alamat email yang valid.'], 422);
-        }
-        $post_id = wp_insert_post([
-            'post_type' => 'ask_inquiry',
-            'post_status' => 'private',
-            'post_title' => sprintf('[NEWSLETTER] %s', $email),
-            'post_content' => "Jenis: newsletter\nEmail: " . $email,
-        ], true);
-        if (is_wp_error($post_id)) {
-            return new WP_REST_Response(['error' => 'Gagal menyimpan langganan. Silakan coba lagi.'], 500);
-        }
-        set_transient($rate_key, $hits + 1, 10 * MINUTE_IN_SECONDS);
-        return new WP_REST_Response([
-            'ok' => true,
-            'id' => $post_id,
-            'message' => 'Terima kasih! Email Anda telah terdaftar untuk kabar properti.',
-        ], 201);
-    }
-
-    $nama = sanitize_text_field((string) ($params['nama'] ?? ''));
-    $whatsapp = sanitize_text_field((string) ($params['whatsapp'] ?? ''));
-    $lokasi = sanitize_text_field((string) ($params['lokasi'] ?? ''));
-    $tipe = sanitize_text_field((string) ($params['tipe'] ?? ''));
-    $tujuan = sanitize_text_field((string) ($params['tujuan'] ?? ''));
-    $properti_slug = sanitize_title((string) ($params['propertiSlug'] ?? ''));
-    $catatan = sanitize_textarea_field((string) ($params['catatan'] ?? ''));
-    $persetujuan = !empty($params['persetujuan']);
-
-    if (mb_strlen($nama) < 2 || mb_strlen($nama) > 120) {
-        return new WP_REST_Response(['error' => 'Nama wajib diisi (2 hingga 120 karakter).'], 422);
-    }
-    if (
-        mb_strlen($lokasi) > 160
-        || mb_strlen($tipe) > 60
-        || mb_strlen($tujuan) > 60
-        || mb_strlen($properti_slug) > 160
-        || mb_strlen($catatan) > 2000
-    ) {
-        return new WP_REST_Response(['error' => 'Isi formulir terlalu panjang. Ringkas data yang dikirim.'], 422);
-    }
-    if (mb_strlen($whatsapp) > 20 || !preg_match('/^[0-9+\-\s]{9,20}$/', $whatsapp)) {
-        return new WP_REST_Response(['error' => 'Format nomor WhatsApp tidak valid.'], 422);
-    }
-    if (!$persetujuan) {
-        return new WP_REST_Response(['error' => 'Persetujuan penggunaan data wajib dicentang.'], 422);
-    }
-    if ($jenis === 'titip_jual' && ($lokasi === '' || $tipe === '' || !in_array($tujuan, ['jual', 'sewa'], true))) {
-        return new WP_REST_Response(['error' => 'Lokasi, tipe properti, dan tujuan jual/sewa wajib diisi.'], 422);
-    }
-
-    $content_lines = [
-        'Jenis: ' . $jenis,
-        'Nama: ' . $nama,
-        'WhatsApp: ' . $whatsapp,
-    ];
-    if ($lokasi !== '') {
-        $content_lines[] = 'Lokasi: ' . $lokasi;
-    }
-    if ($tipe !== '') {
-        $content_lines[] = 'Tipe Properti: ' . $tipe;
-    }
-    if ($tujuan !== '') {
-        $content_lines[] = 'Tujuan: ' . $tujuan;
-    }
-    if ($properti_slug !== '') {
-        $content_lines[] = 'Properti: ' . $properti_slug;
-    }
-    if ($catatan !== '') {
-        $content_lines[] = 'Catatan: ' . $catatan;
-    }
-
-    $post_id = wp_insert_post([
-        'post_type' => 'ask_inquiry',
-        'post_status' => 'private',
-        'post_title' => sprintf('[%s] %s (%s)', strtoupper($jenis), $nama, $whatsapp),
-        'post_content' => implode("\n", $content_lines),
-    ], true);
-
-    if (is_wp_error($post_id)) {
-        return new WP_REST_Response(['error' => 'Gagal menyimpan permintaan. Silakan coba lagi.'], 500);
-    }
-
-    set_transient($rate_key, $hits + 1, 10 * MINUTE_IN_SECONDS);
-
-    return new WP_REST_Response([
+    $payload = [
         'ok' => true,
-        'id' => $post_id,
-        'message' => 'Permintaan Anda telah diterima. Tim Amanah Selaras Karya akan menghubungi Anda melalui WhatsApp.',
-    ], 201);
+        'message' => (string) ($res['message'] ?? 'Permintaan diterima.'),
+    ];
+    if (isset($res['id'])) {
+        $payload['id'] = (int) $res['id'];
+    }
+    return new WP_REST_Response($payload, $status);
 }

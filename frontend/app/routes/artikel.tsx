@@ -9,7 +9,7 @@ import {
   Search,
 } from "lucide-react";
 import { fetchArticles, type BusinessSettings } from "~/lib/wp-api";
-import { buildWhatsAppUrl } from "~/lib/utils";
+import { buildWhatsAppUrl, formatDateSafe } from "~/lib/utils";
 import { SlidingTabs } from "~/components/sliding-tabs";
 import { EmptyState } from "~/components/ui-states";
 
@@ -280,14 +280,11 @@ export default function ArtikelPage() {
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="mb-1 text-[11px] font-medium tabular-nums text-ask-muted">
-                        {new Date(article.publishedAt).toLocaleDateString(
-                          "id-ID",
-                          {
-                            day: "numeric",
-                            month: "long",
-                            year: "numeric",
-                          }
-                        )}
+                        {formatDateSafe(article.publishedAt, {
+                          day: "numeric",
+                          month: "long",
+                          year: "numeric",
+                        })}
                       </p>
                       <h2 className="font-display text-[17px] font-semibold leading-snug text-ask-ink transition-colors group-hover:text-petrol">
                         <Link

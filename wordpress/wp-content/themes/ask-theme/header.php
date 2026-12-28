@@ -28,12 +28,22 @@ $ask_canonical = home_url(ask_get_current_relative_path());
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <script>
-        window.__ASK_WP_CONFIG__ = <?php echo wp_json_encode($ask_config, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
+        window.__ASK_WP_CONFIG__ = <?php echo wp_json_encode($ask_config, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP); ?>;
     </script>
     <?php wp_head(); ?>
     <?php if (is_admin_bar_showing()) : ?>
     <style>
-        @media (min-width: 783px) { body.admin-bar header.sticky { top: 32px; } }
+        @media (min-width: 783px) {
+            body.admin-bar header.sticky { top: 32px; }
+            body.admin-bar [data-ask-mobile-drawer] { padding-top: 32px; }
+        }
+        @media (min-width: 601px) and (max-width: 782px) {
+            body.admin-bar header.sticky { top: 46px; }
+            body.admin-bar [data-ask-mobile-drawer] { padding-top: 46px; }
+        }
+        @media (max-width: 600px) {
+            body.admin-bar [data-ask-mobile-drawer] { padding-top: 46px; }
+        }
     </style>
     <?php endif; ?>
 </head>

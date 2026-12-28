@@ -43,6 +43,7 @@ import {
   formatRupiah,
   propertyTypeLabel,
   resolvePropertyWhatsAppNumber,
+  safeJsonLd,
   sanitizeMapsEmbedUrl,
   sanitizeRichHtml,
 } from "~/lib/utils";
@@ -116,7 +117,12 @@ export default function PropertyDetailPage() {
   // KPR Simulator state
   const [dpPercent, setDpPercent] = useState(20);
   const [tenorYears, setTenorYears] = useState(15);
-  const [interestRate, setInterestRate] = useState(7.5);
+  const [interestRateInput, setInterestRateInput] = useState("7.5");
+  const parsedRate = Number(interestRateInput);
+  const interestRate =
+    interestRateInput.trim() !== "" && Number.isFinite(parsedRate) && parsedRate >= 0
+      ? Math.min(50, parsedRate)
+      : 7.5;
 
   const [submitState, setSubmitState] = useState<{
     status: "idle" | "submitting" | "success" | "error";
@@ -388,14 +394,14 @@ export default function PropertyDetailPage() {
   };
 
   return (
-    <div className="overflow-x-clip bg-canvas pb-24 lg:pb-0">
+    <div className="overflow-x-clip bg-canvas">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(listingJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(listingJsonLd) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbJsonLd) }}
       />
 
       {/* Desktop Top Utility Strip */}
@@ -1084,8 +1090,9 @@ export default function PropertyDetailPage() {
                               <button
                                 key={yr}
                                 type="button"
+                                aria-pressed={tenorYears === yr}
                                 onClick={() => setTenorYears(yr)}
-                                className={`h-10 rounded-full text-xs font-semibold tabular-nums transition-all ask-press ${
+                                className={`h-11 rounded-full text-xs font-semibold tabular-nums transition-all ask-press ${
                                   tenorYears === yr
                                     ? "bg-surface text-petrol-dark"
                                     : "bg-white/14 text-white hover:bg-white/24"
@@ -1110,13 +1117,18 @@ export default function PropertyDetailPage() {
                             min={1}
                             max={20}
                             step={0.25}
-                            value={interestRate}
-                            onChange={(e) =>
-                              setInterestRate(
-                                Math.max(1, Number(e.target.value) || 7.5)
-                              )
-                            }
-                            className="h-10 w-full rounded-full border border-white/25 bg-white/12 px-4 tabular-nums text-white focus:border-seafoam"
+                            value={interestRateInput}
+                            onChange={(e) => setInterestRateInput(e.target.value)}
+                            onBlur={() => {
+                              const n = Number(interestRateInput);
+                              const clamped =
+                                interestRateInput.trim() === "" ||
+                                !Number.isFinite(n)
+                                  ? 7.5
+                                  : Math.max(1, Math.min(20, n));
+                              setInterestRateInput(String(clamped));
+                            }}
+                            className="h-11 w-full rounded-full border border-white/25 bg-white/12 px-4 tabular-nums text-white focus:border-seafoam"
                           />
                         </div>
                       </div>
@@ -1147,7 +1159,7 @@ export default function PropertyDetailPage() {
           </div>
 
           {/* Right Sticky Reservation & Survey Form Column (5 cols) */}
-          <aside id="form-survei" className="lg:sticky lg:top-24 lg:col-span-5">
+          <aside id="form-survei" className="scroll-mt-20 lg:sticky lg:top-24 lg:col-span-5">
             <div className="space-y-6 rounded-[28px] border border-[#EAE2DE] bg-surface p-6 shadow-xl shadow-ask-ink/8 sm:p-8">
               {/* Desktop Price Header */}
               <div className="hidden items-start justify-between gap-4 border-b border-[#EFE7E3] pb-5 lg:flex">
@@ -1365,33 +1377,35 @@ export default function PropertyDetailPage() {
       ) : null}
 
       {/* 4. Mobile Sticky Bottom Price & Action Dock (< lg) */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-ask-border bg-canvas/96 px-4 py-3 shadow-[0_-8px_28px_-16px_rgba(24,41,47,0.28)] lg:hidden">
-        <div className="flex items-center justify-between gap-3">
-          <div className="min-w-0">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-ask-border bg-canvas/96 px-3.5 py-2.5 shadow-[0_-8px_28px_-16px_rgba(24,41,47,0.28)] sm:px-4 sm:py-3 lg:hidden">
+        <div className="flex items-center justify-between gap-2.5">
+          <div className="min-w-0 flex-1">
             <p className="text-[10px] uppercase tracking-wider text-ask-muted">
               {property.tujuan === "sewa" ? "Harga Sewa" : "Harga Penawaran"}
             </p>
-            <p className="truncate font-display text-lg font-bold tabular-nums text-crimson">
+            <p className="truncate font-display text-base font-bold tabular-nums text-crimson sm:text-lg">
               {formatRupiah(property.harga)}
             </p>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <a
               href="#form-survei"
-              className="inline-flex h-11 items-center rounded-full bg-seafoam-soft px-4 text-xs font-semibold text-petrol-dark ask-press"
+              className="inline-flex h-11 items-center whitespace-nowrap rounded-full bg-seafoam-soft px-3.5 text-xs font-semibold text-petrol-dark sm:px-4 ask-press"
             >
-              Form Survei
+              <span className="sm:hidden">Survei</span>
+              <span className="hidden sm:inline">Form Survei</span>
             </a>
             {waUrl ? (
               <a
                 href={waUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full bg-crimson px-5 text-xs font-bold uppercase tracking-wider text-white shadow-sm hover:bg-crimson-hover ask-press"
+                className="inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full bg-crimson px-3.5 text-xs font-bold uppercase tracking-wider text-white shadow-sm hover:bg-crimson-hover sm:px-5 ask-press"
               >
                 <MessageCircle aria-hidden="true" className="h-3.5 w-3.5" />
-                <span>Survei WA</span>
+                <span className="sm:hidden">WA</span>
+                <span className="hidden sm:inline">Survei WA</span>
               </a>
             ) : null}
           </div>

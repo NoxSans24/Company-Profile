@@ -220,9 +220,9 @@ function ask_get_runtime_config(): array {
 function ask_get_current_relative_path(): string {
     $request_uri = isset($_SERVER['REQUEST_URI']) ? (string) wp_unslash($_SERVER['REQUEST_URI']) : '/';
     $req_path = (string) (wp_parse_url($request_uri, PHP_URL_PATH) ?: '/');
-    $base_path = (string) (wp_parse_url(home_url('/'), PHP_URL_PATH) ?: '/');
+    $base_path = rtrim((string) (wp_parse_url(home_url('/'), PHP_URL_PATH) ?: '/'), '/');
 
-    if ($base_path !== '/' && str_starts_with($req_path, $base_path)) {
+    if ($base_path !== '' && ($req_path === $base_path || str_starts_with($req_path, $base_path . '/'))) {
         $req_path = '/' . ltrim(substr($req_path, strlen($base_path)), '/');
     }
 
@@ -250,7 +250,7 @@ function ask_serve_theme_images(): void {
     }
 
     $target = realpath($base_dir . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $sub_path));
-    if ($target === false || !str_starts_with($target, $base_dir) || !is_file($target)) {
+    if ($target === false || !str_starts_with($target, $base_dir . DIRECTORY_SEPARATOR) || !is_file($target)) {
         return;
     }
 
@@ -264,10 +264,18 @@ function ask_serve_theme_images(): void {
         'svg' => 'image/svg+xml',
         'ico' => 'image/x-icon',
     ];
-    $mime = $mime_map[$ext] ?? 'application/octet-stream';
+    if (!isset($mime_map[$ext])) {
+        status_header(404);
+        exit;
+    }
+    $mime = $mime_map[$ext];
 
     status_header(200);
     header('Content-Type: ' . $mime);
+    header('X-Content-Type-Options: nosniff');
+    if ($ext === 'svg') {
+        header('Content-Security-Policy: sandbox');
+    }
     header('Content-Length: ' . (string) filesize($target));
     header('Cache-Control: public, max-age=31536000, immutable');
     readfile($target);
@@ -310,7 +318,7 @@ function ask_is_spa_route(string $rel_path): bool {
     }
 
     return (bool) preg_match('#^/(properti|artikel)/[^/]+$#', $trimmed)
-        || (bool) preg_match('#^/admin/properti/\d+$#', $trimmed);
+        || (bool) preg_match('#^/admin/properti/(?:baru|\d+)$#', $trimmed);
 }
 
 function ask_handle_spa_404(bool $preempt, WP_Query $wp_query): bool {
@@ -420,9 +428,19 @@ function ask_get_route_meta(): array {
     }
 
     if (preg_match('#^/properti/([^/]+)$#', $rel_path, $m)) {
-        $post = get_page_by_path($m[1], OBJECT, 'ask_properti');
-        if ($post instanceof WP_Post) {
+        $post = get_page_by_path($m[1], OBJECT, 'properti');
+        if ($post instanceof WP_Post && $post->post_status === 'publish') {
             $thumb = get_the_post_thumbnail_url($post->ID, 'large');
+            if (!$thumb) {
+                $raw_urls = (string) get_post_meta($post->ID, '_ask_image_urls', true);
+                foreach (preg_split('/\r\n|\r|\n/', $raw_urls) ?: [] as $line) {
+                    $clean = esc_url_raw(trim($line), ['http', 'https']);
+                    if ($clean !== '') {
+                        $thumb = $clean;
+                        break;
+                    }
+                }
+            }
             return [
                 'title' => $post->post_title . ' | Amanah Selaras Karya',
                 'description' => wp_trim_words(wp_strip_all_tags($post->post_excerpt ?: $post->post_content), 26, '...') ?: $default['description'],
@@ -434,8 +452,14 @@ function ask_get_route_meta(): array {
 
     if (preg_match('#^/artikel/([^/]+)$#', $rel_path, $m)) {
         $post = get_page_by_path($m[1], OBJECT, 'post');
-        if ($post instanceof WP_Post) {
+        if ($post instanceof WP_Post && $post->post_status === 'publish') {
             $thumb = get_the_post_thumbnail_url($post->ID, 'large');
+            if (!$thumb) {
+                $cover = esc_url_raw((string) get_post_meta($post->ID, '_ask_article_cover_url', true), ['http', 'https']);
+                if ($cover !== '') {
+                    $thumb = $cover;
+                }
+            }
             return [
                 'title' => $post->post_title . ' | Amanah Selaras Karya',
                 'description' => wp_trim_words(wp_strip_all_tags($post->post_excerpt ?: $post->post_content), 26, '...') ?: $default['description'],
@@ -447,3 +471,12 @@ function ask_get_route_meta(): array {
 
     return $default;
 }
+
+add_action('send_headers', function (): void {
+    if (is_admin() || headers_sent()) {
+        return;
+    }
+    header('X-Content-Type-Options: nosniff');
+    header('X-Frame-Options: SAMEORIGIN');
+    header('Referrer-Policy: strict-origin-when-cross-origin');
+});

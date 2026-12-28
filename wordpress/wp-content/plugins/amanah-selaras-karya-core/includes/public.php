@@ -187,7 +187,7 @@ function ask_public_inquiry_submit(array $data): array {
         update_post_meta($post_id, '_ask_inquiry_jenis', 'newsletter');
         set_transient($rate_key, $hits + 1, 10 * MINUTE_IN_SECONDS);
         ask_public_mail_inquiry($jenis, sprintf('[NEWSLETTER] %s', $email), "Email: " . $email);
-        return ['ok' => true, 'message' => 'Terima kasih! Email Anda telah terdaftar untuk kabar properti.', 'status' => 201, 'code' => 'newsletter_ok'];
+        return ['ok' => true, 'id' => $post_id, 'message' => 'Terima kasih! Email Anda telah terdaftar untuk kabar properti.', 'status' => 201, 'code' => 'newsletter_ok'];
     }
 
     $nama = sanitize_text_field((string) ($data['nama'] ?? ''));
@@ -241,6 +241,7 @@ function ask_public_inquiry_submit(array $data): array {
     ask_public_mail_inquiry($jenis, $title, implode("\n", $lines));
     return [
         'ok' => true,
+        'id' => $post_id,
         'message' => 'Permintaan Anda telah diterima. Tim Amanah Selaras Karya akan menghubungi Anda melalui WhatsApp.',
         'status' => 201,
         'code' => 'ok',

@@ -5,6 +5,8 @@ import {
   adminDeleteUser,
   adminListUsers,
   adminUpdateUserRole,
+  getAdminToken,
+  getAdminUser,
   type AdminManagedUser,
 } from "~/lib/admin-api";
 import { AdminLayout } from "~/components/admin/admin-layout";
@@ -54,6 +56,10 @@ export default function AdminUsersPage() {
   };
 
   useEffect(() => {
+    if (!getAdminToken() || !getAdminUser()?.canManage) {
+      setLoading(false);
+      return;
+    }
     void load();
   }, []);
 
