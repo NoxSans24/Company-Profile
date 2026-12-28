@@ -238,7 +238,7 @@ export function SiteHeader({
               <Dialog.Overlay className="fixed inset-0 z-50 bg-[#18292F]/45 backdrop-blur-sm ask-sheet-backdrop md:hidden" />
               <Dialog.Content
                 id="mobile-nav-sheet"
-                className="fixed inset-0 z-50 flex flex-col overflow-x-hidden overflow-y-auto bg-[#FFF7F5] focus:outline-none ask-sheet-panel md:hidden"
+                className="fixed inset-0 z-50 flex h-dvh max-h-dvh flex-col overflow-x-hidden overflow-y-auto overscroll-contain bg-[#FFF7F5] focus:outline-none ask-sheet-panel md:hidden"
               >
                 <Dialog.Title className="sr-only">
                   Menu navigasi Amanah Selaras Karya
@@ -258,7 +258,7 @@ export function SiteHeader({
                 />
 
                 {/* Sheet Header */}
-                <div className="relative z-10 flex h-16 shrink-0 items-center justify-between border-b border-[#ECE3DF] px-5">
+                <div className="relative z-10 flex h-[clamp(52px,7.5vh,64px)] shrink-0 items-center justify-between border-b border-[#ECE3DF] px-4 sm:px-5">
                   <Link
                     to="/"
                     onClick={() => setMobileOpen(false)}
@@ -270,7 +270,7 @@ export function SiteHeader({
                       alt="Logo PT Amanah Selaras Karya"
                       width={140}
                       height={40}
-                      className="h-9 w-auto select-none object-contain mix-blend-multiply"
+                      className="h-8 w-auto select-none object-contain mix-blend-multiply sm:h-9"
                     />
                   </Link>
 
@@ -278,7 +278,7 @@ export function SiteHeader({
                     <button
                       type="button"
                       aria-label="Tutup menu"
-                      className="flex h-11 w-11 items-center justify-center rounded-full bg-[#18292F] text-white shadow-sm hover:bg-[#DB1B1A] ask-arrow-btn"
+                      className="flex h-10 w-10 items-center justify-center rounded-full bg-[#18292F] text-white shadow-sm hover:bg-[#DB1B1A] ask-arrow-btn sm:h-11 sm:w-11"
                     >
                       <X
                         aria-hidden="true"
@@ -290,9 +290,9 @@ export function SiteHeader({
                 </div>
 
                 {/* Main Content */}
-                <div className="relative z-10 flex flex-1 flex-col justify-between gap-6 px-5 pb-7 pt-6">
+                <div className="relative z-10 flex flex-1 flex-col justify-between gap-[clamp(8px,1.6vh,24px)] px-4 pb-[clamp(10px,2vh,28px)] pt-[clamp(8px,1.6vh,24px)] sm:px-5">
                   <div>
-                    <p className="mb-2 font-editorial text-2xl text-[#2B687B]">
+                    <p className="mb-[clamp(4px,1.1vh,10px)] font-editorial text-[clamp(16px,2.4vh,22px)] leading-tight text-[#2B687B]">
                       Navigasi Utama
                     </p>
 
@@ -308,11 +308,11 @@ export function SiteHeader({
                             to={item.to}
                             onClick={() => setMobileOpen(false)}
                             style={{ animationDelay: `${60 + idx * 45}ms` }}
-                            className="group flex w-full items-center justify-between gap-4 py-3.5 text-left ask-menu-item-in ask-press"
+                            className="group flex w-full items-center justify-between gap-3 py-[clamp(5px,1.05vh,11px)] text-left ask-menu-item-in ask-press"
                           >
-                            <div className="flex min-w-0 items-baseline gap-3.5">
+                            <div className="flex min-w-0 items-baseline gap-3">
                               <span
-                                className={`text-[11px] font-bold tabular-nums tracking-wider ${
+                                className={`text-[10px] font-bold tabular-nums tracking-wider ${
                                   active ? "text-[#DB1B1A]" : "text-[#526770]"
                                 }`}
                               >
@@ -320,7 +320,7 @@ export function SiteHeader({
                               </span>
                               <div className="min-w-0">
                                 <span
-                                  className={`block font-display text-[22px] font-semibold leading-tight tracking-tight transition-colors ${
+                                  className={`block font-display text-[clamp(15px,2.1vh,18px)] font-semibold leading-tight tracking-tight transition-colors ${
                                     active
                                       ? "text-[#DB1B1A]"
                                       : "text-[#18292F] group-hover:text-[#2B687B]"
@@ -328,14 +328,14 @@ export function SiteHeader({
                                 >
                                   {item.label}
                                 </span>
-                                <span className="mt-0.5 block truncate text-[11px] text-[#526770]">
+                                <span className="block truncate text-[clamp(10px,1.35vh,11px)] leading-snug text-[#526770]">
                                   {item.subtitle}
                                 </span>
                               </div>
                             </div>
 
                             <span
-                              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-all duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                              className={`flex h-[clamp(30px,4.6vh,36px)] w-[clamp(30px,4.6vh,36px)] shrink-0 items-center justify-center rounded-full transition-all duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                                 active
                                   ? "bg-[#DB1B1A] text-white"
                                   : "border border-[#E3DAD6] bg-white text-[#18292F] group-hover:bg-[#18292F] group-hover:text-white"
@@ -343,7 +343,7 @@ export function SiteHeader({
                             >
                               <ArrowUpRight
                                 aria-hidden="true"
-                                className="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                                className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 sm:h-4 sm:w-4"
                               />
                             </span>
                           </Link>
@@ -353,13 +353,13 @@ export function SiteHeader({
 
                     {/* Quick Resource Cards */}
                     <div
-                      className="mt-5 grid grid-cols-2 gap-3 ask-menu-item-in"
+                      className="mt-[clamp(8px,1.6vh,20px)] grid grid-cols-2 gap-2 ask-menu-item-in sm:gap-3"
                       style={{ animationDelay: "300ms" }}
                     >
                       <Link
                         to="/artikel"
                         onClick={() => setMobileOpen(false)}
-                        className={`rounded-2xl border p-3.5 text-left transition-all ask-press ${
+                        className={`flex items-center gap-2 rounded-2xl border px-3 py-2.5 text-left transition-all ask-press sm:px-3.5 sm:py-3 ${
                           isArtikelActive
                             ? "border-[#8CC7C3] bg-[#E8F4F3] text-[#1C4856]"
                             : "border-[#EAE2DE] bg-white text-[#18292F] hover:border-[#8CC7C3]"
@@ -367,21 +367,23 @@ export function SiteHeader({
                       >
                         <BookOpen
                           aria-hidden="true"
-                          className="mb-2 h-4 w-4 text-[#2B687B]"
+                          className="h-4 w-4 shrink-0 text-[#2B687B]"
                           strokeWidth={1.9}
                         />
-                        <p className="text-xs font-bold leading-snug">
-                          Artikel & Tips
-                        </p>
-                        <p className="mt-0.5 text-[11px] text-[#526770]">
-                          Edukasi KPR & legal
-                        </p>
+                        <span className="min-w-0">
+                          <span className="block truncate text-[11px] font-bold leading-snug sm:text-xs">
+                            Artikel & Tips
+                          </span>
+                          <span className="mt-0.5 block truncate text-[10px] leading-snug text-[#526770] sm:text-[11px]">
+                            Edukasi KPR & legal
+                          </span>
+                        </span>
                       </Link>
 
                       <Link
                         to="/kontak#faq"
                         onClick={() => setMobileOpen(false)}
-                        className={`rounded-2xl border p-3.5 text-left transition-all ask-press ${
+                        className={`flex items-center gap-2 rounded-2xl border px-3 py-2.5 text-left transition-all ask-press sm:px-3.5 sm:py-3 ${
                           isFaqActive
                             ? "border-[#8CC7C3] bg-[#E8F4F3] text-[#1C4856]"
                             : "border-[#EAE2DE] bg-white text-[#18292F] hover:border-[#8CC7C3]"
@@ -389,27 +391,31 @@ export function SiteHeader({
                       >
                         <HelpCircle
                           aria-hidden="true"
-                          className="mb-2 h-4 w-4 text-[#DB1B1A]"
+                          className="h-4 w-4 shrink-0 text-[#DB1B1A]"
                           strokeWidth={1.9}
                         />
-                        <p className="text-xs font-bold leading-snug">FAQ</p>
-                        <p className="mt-0.5 text-[11px] text-[#526770]">
-                          Pertanyaan umum
-                        </p>
+                        <span className="min-w-0">
+                          <span className="block truncate text-[11px] font-bold leading-snug sm:text-xs">
+                            FAQ
+                          </span>
+                          <span className="mt-0.5 block truncate text-[10px] leading-snug text-[#526770] sm:text-[11px]">
+                            Pertanyaan umum
+                          </span>
+                        </span>
                       </Link>
                     </div>
                   </div>
 
                   {/* Bottom Editorial Deep-Teal CTA Card */}
                   <div
-                    className="space-y-4 rounded-[24px] bg-[#1C4856] p-5 text-white shadow-xl shadow-[#18292F]/18 ask-menu-item-in"
+                    className="space-y-[clamp(6px,1.3vh,14px)] rounded-[22px] bg-[#1C4856] p-[clamp(12px,2vh,20px)] text-white shadow-xl shadow-[#18292F]/18 ask-menu-item-in"
                     style={{ animationDelay: "340ms" }}
                   >
                     <div>
-                      <p className="font-editorial text-xl leading-none text-[#8CC7C3]">
+                      <p className="font-editorial text-[clamp(15px,2.2vh,20px)] leading-tight text-[#8CC7C3]">
                         Siap Survei Lokasi?
                       </p>
-                      <p className="mt-1.5 text-xs text-white/80">
+                      <p className="mt-1 text-[clamp(10px,1.35vh,12px)] leading-snug text-white/80">
                         {settings?.officeHours ||
                           "Jadwalkan survei lokasi & konsultasi properti bersama tim kami."}
                       </p>
@@ -421,30 +427,30 @@ export function SiteHeader({
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={() => setMobileOpen(false)}
-                        className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#DB1B1A] text-xs font-bold uppercase tracking-wider text-white shadow-md hover:bg-[#B51413] ask-press"
+                        className="inline-flex h-[clamp(40px,5.6vh,48px)] w-full items-center justify-center gap-2 rounded-full bg-[#DB1B1A] text-[clamp(10px,1.4vh,12px)] font-bold uppercase tracking-wider text-white shadow-md hover:bg-[#B51413] ask-press"
                       >
-                        <MessageCircle aria-hidden="true" className="h-4 w-4" />
+                        <MessageCircle aria-hidden="true" className="h-4 w-4 shrink-0" />
                         <span>Konsultasi via WhatsApp</span>
-                        <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
+                        <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
                       </a>
                     ) : (
                       <Link
                         to="/kontak"
                         onClick={() => setMobileOpen(false)}
-                        className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#DB1B1A] text-xs font-bold uppercase tracking-wider text-white shadow-md hover:bg-[#B51413] ask-press"
+                        className="inline-flex h-[clamp(40px,5.6vh,48px)] w-full items-center justify-center gap-2 rounded-full bg-[#DB1B1A] text-[clamp(10px,1.4vh,12px)] font-bold uppercase tracking-wider text-white shadow-md hover:bg-[#B51413] ask-press"
                       >
-                        <MessageCircle aria-hidden="true" className="h-4 w-4" />
+                        <MessageCircle aria-hidden="true" className="h-4 w-4 shrink-0" />
                         <span>Hubungi Tim Kami</span>
-                        <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
+                        <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
                       </Link>
                     )}
 
                     {settings?.whatsappNumber || settings?.address ? (
-                      <div className="flex items-center justify-between gap-3 border-t border-white/15 pt-2 text-[11px] text-white/85">
+                      <div className="flex items-center justify-between gap-2 border-t border-white/15 pt-[clamp(6px,1vh,10px)] text-[clamp(10px,1.3vh,11px)] text-white/85">
                         {settings?.whatsappNumber ? (
                           <a
                             href={`tel:+${settings.whatsappNumber.replace(/[^0-9]/g, "")}`}
-                            className="inline-flex items-center gap-1.5 tabular-nums hover:text-white"
+                            className="inline-flex shrink-0 items-center gap-1.5 tabular-nums hover:text-white"
                           >
                             <Phone
                               aria-hidden="true"
@@ -454,7 +460,7 @@ export function SiteHeader({
                           </a>
                         ) : null}
                         {settings?.address ? (
-                          <span className="truncate text-white/70">
+                          <span className="min-w-0 truncate text-white/70">
                             {settings.address}
                           </span>
                         ) : null}
