@@ -106,6 +106,7 @@ add_action('deleted_post', function (int $post_id) {
 function ask_register_property_meta(): void {
     $string_fields = [
         '_ask_tujuan',
+        '_ask_periode_sewa',
         '_ask_tipe',
         '_ask_status',
         '_ask_lokasi',
@@ -179,6 +180,16 @@ function ask_render_property_metabox(WP_Post $post): void {
                     <option value="jual" <?php selected($get('_ask_tujuan'), 'jual'); ?>>Dijual</option>
                     <option value="sewa" <?php selected($get('_ask_tujuan'), 'sewa'); ?>>Disewa</option>
                 </select>
+            </td>
+        </tr>
+        <tr>
+            <th><label for="ask_periode_sewa">Periode Sewa</label></th>
+            <td>
+                <select name="ask_periode_sewa" id="ask_periode_sewa">
+                    <option value="tahun" <?php selected($get('_ask_periode_sewa') ?: 'tahun', 'tahun'); ?>>Per Tahun</option>
+                    <option value="bulan" <?php selected($get('_ask_periode_sewa'), 'bulan'); ?>>Per Bulan</option>
+                </select>
+                <p class="description">Berlaku jika Tujuan Transaksi dipilih Disewa.</p>
             </td>
         </tr>
         <tr>
@@ -290,6 +301,10 @@ add_action('save_post_properti', function (int $post_id) {
     $allowed_tujuan = ['jual', 'sewa'];
     $tujuan = isset($_POST['ask_tujuan']) ? sanitize_text_field(wp_unslash($_POST['ask_tujuan'])) : 'jual';
     update_post_meta($post_id, '_ask_tujuan', in_array($tujuan, $allowed_tujuan, true) ? $tujuan : 'jual');
+
+    $allowed_periode = ['tahun', 'bulan'];
+    $periode_sewa = isset($_POST['ask_periode_sewa']) ? sanitize_text_field(wp_unslash($_POST['ask_periode_sewa'])) : 'tahun';
+    update_post_meta($post_id, '_ask_periode_sewa', in_array($periode_sewa, $allowed_periode, true) ? $periode_sewa : 'tahun');
 
     $allowed_status = ['tersedia', 'siap_huni', 'terjual', 'tersewa'];
     $status = isset($_POST['ask_status']) ? sanitize_text_field(wp_unslash($_POST['ask_status'])) : 'tersedia';

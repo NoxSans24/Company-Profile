@@ -122,6 +122,7 @@ function ask_format_property(WP_Post $post): array {
         'excerpt' => wp_strip_all_tags($post->post_excerpt),
         'description' => wp_kses_post(apply_filters('the_content', $post->post_content)),
         'tujuan' => (string) ($meta('_ask_tujuan') ?: 'jual'),
+        'periodeSewa' => (string) ($meta('_ask_periode_sewa') ?: 'tahun'),
         'status' => (string) ($meta('_ask_status') ?: 'tersedia'),
         'tipe' => (string) $meta('_ask_tipe'),
         'harga' => $int_or_null('_ask_harga'),

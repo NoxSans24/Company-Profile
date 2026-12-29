@@ -433,6 +433,10 @@ function ask_save_property_from_json(int $post_id, array $p, bool $is_update = f
         $tujuan = in_array(($p['tujuan'] ?? 'jual'), ['jual', 'sewa'], true) ? $p['tujuan'] : 'jual';
         update_post_meta($post_id, '_ask_tujuan', $tujuan);
     }
+    if (!$is_update || array_key_exists('periodeSewa', $p)) {
+        $periode_sewa = in_array(($p['periodeSewa'] ?? 'tahun'), ['tahun', 'bulan'], true) ? $p['periodeSewa'] : 'tahun';
+        update_post_meta($post_id, '_ask_periode_sewa', $periode_sewa);
+    }
     if (!$is_update || array_key_exists('status', $p)) {
         $status = in_array(($p['status'] ?? 'tersedia'), ['tersedia', 'siap_huni', 'terjual', 'tersewa'], true) ? $p['status'] : 'tersedia';
         update_post_meta($post_id, '_ask_status', $status);

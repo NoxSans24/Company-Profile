@@ -22,6 +22,17 @@ export function formatRupiah(amount: number | null | undefined): string {
   return `Rp ${amount.toLocaleString("id-ID")}`;
 }
 
+export function formatRentalPeriod(
+  periode: string | null | undefined,
+  variant: "slash" | "text" = "slash"
+): string {
+  const normalized = (periode || "tahun").toLowerCase();
+  if (normalized === "bulan") {
+    return variant === "text" ? "per bulan" : "/ bulan";
+  }
+  return variant === "text" ? "per tahun" : "/ tahun";
+}
+
 export function propertyTypeLabel(code: string): string {
   const map: Record<string, string> = {
     rumah_primary: "Rumah Primary",
@@ -52,11 +63,15 @@ export function formatPropertyDate(iso: string | null | undefined): string {
   }).format(date);
 }
 
+export const DEFAULT_WHATSAPP_NUMBER = "6281112345678";
+
 export function resolvePropertyWhatsAppNumber(
   propertyNumber: string | null | undefined,
   fallbackNumber: string
 ): string {
-  return propertyNumber?.trim() || fallbackNumber;
+  return (
+    propertyNumber?.trim() || fallbackNumber?.trim() || DEFAULT_WHATSAPP_NUMBER
+  );
 }
 
 export function buildPropertyInquiryUrl(

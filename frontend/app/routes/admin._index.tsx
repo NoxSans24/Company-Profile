@@ -20,7 +20,11 @@ import {
   type AdminStats,
 } from "~/lib/admin-api";
 import type { PropertyItem } from "~/lib/wp-api";
-import { formatRupiah, propertyTypeLabel } from "~/lib/utils";
+import {
+  formatRentalPeriod,
+  formatRupiah,
+  propertyTypeLabel,
+} from "~/lib/utils";
 import { AdminLayout } from "~/components/admin/admin-layout";
 import { Button } from "~/components/ui/button";
 import { ConfirmDialog } from "~/components/ui/confirm-dialog";
@@ -387,6 +391,11 @@ export default function AdminPropertiesPage() {
                     <div className="flex items-center gap-2">
                       <p className="font-display text-sm font-bold tabular-nums text-[#DB1B1A]">
                         {formatRupiah(item.harga)}
+                        {item.tujuan === "sewa" && item.harga ? (
+                          <span className="ml-1 whitespace-nowrap font-sans text-[11px] font-medium text-[#526770]">
+                            {formatRentalPeriod(item.periodeSewa, "slash")}
+                          </span>
+                        ) : null}
                       </p>
                       <button
                         type="button"
@@ -487,6 +496,11 @@ export default function AdminPropertiesPage() {
                         </td>
                         <td className="px-4 py-4 font-display font-bold tabular-nums text-[#DB1B1A]">
                           {formatRupiah(item.harga)}
+                          {item.tujuan === "sewa" && item.harga ? (
+                            <span className="ml-1 whitespace-nowrap font-sans text-[11px] font-medium text-[#526770]">
+                              {formatRentalPeriod(item.periodeSewa, "slash")}
+                            </span>
+                          ) : null}
                         </td>
                         <td className="px-4 py-4">
                           <button

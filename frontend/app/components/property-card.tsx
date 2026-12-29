@@ -13,6 +13,7 @@ import type { PropertyItem } from "~/lib/wp-api";
 import {
   buildPropertyInquiryUrl,
   formatPropertyDate,
+  formatRentalPeriod,
   formatRupiah,
   propertyTypeLabel,
   resolvePropertyWhatsAppNumber,
@@ -191,8 +192,8 @@ export function PropertyCard({
           <p className="min-w-0 font-display text-[17px] font-bold leading-tight tabular-nums text-crimson">
             {formatRupiah(property.harga)}
             {property.tujuan === "sewa" && property.harga ? (
-              <span className="ml-0.5 font-sans text-[10px] font-medium text-ask-muted">
-                /thn
+              <span className="ml-1 whitespace-nowrap font-sans text-xs font-semibold text-ask-muted">
+                {formatRentalPeriod(property.periodeSewa, "slash")}
               </span>
             ) : null}
           </p>

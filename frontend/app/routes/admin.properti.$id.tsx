@@ -18,7 +18,11 @@ import {
   adminUploadMedia,
   getAdminToken,
 } from "~/lib/admin-api";
-import { formatRupiah, htmlToEditableText } from "~/lib/utils";
+import {
+  formatRentalPeriod,
+  formatRupiah,
+  htmlToEditableText,
+} from "~/lib/utils";
 import { AdminLayout } from "~/components/admin/admin-layout";
 import { Button } from "~/components/ui/button";
 import { ConfirmDialog } from "~/components/ui/confirm-dialog";
@@ -54,6 +58,7 @@ export default function AdminEditPropertyPage() {
   const [title, setTitle] = useState("");
   const [lokasi, setLokasi] = useState("");
   const [tujuan, setTujuan] = useState<"jual" | "sewa">("jual");
+  const [periodeSewa, setPeriodeSewa] = useState<"tahun" | "bulan">("tahun");
   const [status, setStatus] = useState<
     "tersedia" | "siap_huni" | "terjual" | "tersewa"
   >("tersedia");
@@ -105,6 +110,7 @@ export default function AdminEditPropertyPage() {
         setTitle(p.title);
         setLokasi(p.lokasi);
         setTujuan(p.tujuan === "sewa" ? "sewa" : "jual");
+        setPeriodeSewa(p.periodeSewa === "bulan" ? "bulan" : "tahun");
         setStatus(
           p.status === "terjual" ||
             p.status === "tersewa" ||
@@ -246,6 +252,7 @@ export default function AdminEditPropertyPage() {
       title,
       lokasi,
       tujuan,
+      periodeSewa,
       status,
       tipe,
       harga: harga ? Number(harga) : null,
@@ -422,6 +429,30 @@ export default function AdminEditPropertyPage() {
                 </select>
               </div>
 
+              {tujuan === "sewa" ? (
+                <div>
+                  <label
+                    htmlFor="ep-periode-sewa"
+                    className="mb-1.5 block text-xs font-semibold text-[#18292F]"
+                  >
+                    Periode Sewa
+                  </label>
+                  <select
+                    id="ep-periode-sewa"
+                    value={periodeSewa}
+                    onChange={(e) =>
+                      setPeriodeSewa(
+                        e.target.value === "bulan" ? "bulan" : "tahun"
+                      )
+                    }
+                    className={INPUT_CLASS}
+                  >
+                    <option value="tahun">Per Tahun</option>
+                    <option value="bulan">Per Bulan</option>
+                  </select>
+                </div>
+              ) : null}
+
               <div>
                 <label
                   htmlFor="ep-tipe"
@@ -493,6 +524,9 @@ export default function AdminEditPropertyPage() {
                   {harga && Number(harga) > 0 ? (
                     <span className="font-display text-xs font-bold tabular-nums text-[#DB1B1A]">
                       Pratinjau: {formatRupiah(Number(harga))}
+                      {tujuan === "sewa"
+                        ? ` ${formatRentalPeriod(periodeSewa, "slash")}`
+                        : ""}
                     </span>
                   ) : null}
                 </div>

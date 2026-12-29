@@ -14,6 +14,7 @@ export interface PropertyItem {
   excerpt: string;
   description: string;
   tujuan: "jual" | "sewa" | string;
+  periodeSewa?: "tahun" | "bulan" | string;
   status: "tersedia" | "terjual" | "tersewa" | string;
   tipe: string;
   harga: number | null;

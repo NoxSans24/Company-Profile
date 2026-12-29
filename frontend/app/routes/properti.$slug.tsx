@@ -40,6 +40,7 @@ import { surveiSchema, type SurveiFormValues } from "~/lib/validation";
 import {
   buildWhatsAppUrl,
   calculateKprMonthly,
+  formatRentalPeriod,
   formatRupiah,
   propertyTypeLabel,
   resolvePropertyWhatsAppNumber,
@@ -820,10 +821,17 @@ export default function PropertyDetailPage() {
               <div className="mt-5 flex flex-wrap items-baseline justify-between gap-3 border-t border-[#E8DFDB] pt-4 lg:hidden">
                 <div>
                   <p className="text-[11px] uppercase tracking-wider text-ask-muted">
-                    Harga {property.tujuan === "sewa" ? "Sewa" : "Penawaran"}
+                    {property.tujuan === "sewa"
+                      ? `Harga Sewa (${formatRentalPeriod(property.periodeSewa, "text")})`
+                      : "Harga Penawaran"}
                   </p>
                   <p className="mt-0.5 font-display text-3xl font-bold tabular-nums text-crimson">
                     {formatRupiah(property.harga)}
+                    {property.tujuan === "sewa" && property.harga ? (
+                      <span className="ml-1.5 whitespace-nowrap font-sans text-sm font-semibold text-ask-muted">
+                        {formatRentalPeriod(property.periodeSewa, "slash")}
+                      </span>
+                    ) : null}
                   </p>
                 </div>
                 {property.brochureUrl ? (
@@ -1165,10 +1173,17 @@ export default function PropertyDetailPage() {
               <div className="hidden items-start justify-between gap-4 border-b border-[#EFE7E3] pb-5 lg:flex">
                 <div>
                   <p className="font-editorial text-xl text-petrol">
-                    Harga {property.tujuan === "sewa" ? "Sewa" : "Penawaran"}
+                    {property.tujuan === "sewa"
+                      ? `Harga Sewa (${formatRentalPeriod(property.periodeSewa, "text")})`
+                      : "Harga Penawaran"}
                   </p>
                   <p className="mt-1.5 font-display text-4xl font-bold leading-none tabular-nums text-crimson">
                     {formatRupiah(property.harga)}
+                    {property.tujuan === "sewa" && property.harga ? (
+                      <span className="ml-1.5 whitespace-nowrap font-sans text-sm font-semibold text-ask-muted">
+                        {formatRentalPeriod(property.periodeSewa, "slash")}
+                      </span>
+                    ) : null}
                   </p>
                 </div>
                 <span className="shrink-0 rounded-full border border-[#E6DDD9] bg-canvas px-3 py-1 text-xs font-semibold text-ask-muted">
@@ -1385,6 +1400,11 @@ export default function PropertyDetailPage() {
             </p>
             <p className="truncate font-display text-base font-bold tabular-nums text-crimson sm:text-lg">
               {formatRupiah(property.harga)}
+              {property.tujuan === "sewa" && property.harga ? (
+                <span className="ml-1 whitespace-nowrap font-sans text-[11px] font-semibold text-ask-muted">
+                  {formatRentalPeriod(property.periodeSewa, "slash")}
+                </span>
+              ) : null}
             </p>
           </div>
 

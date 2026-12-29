@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { ArrowUp, MessageCircle, Send, X } from "lucide-react";
 import type { BusinessSettings } from "~/lib/wp-api";
-import { buildWhatsAppUrl } from "~/lib/utils";
+import { buildWhatsAppUrl, DEFAULT_WHATSAPP_NUMBER } from "~/lib/utils";
 
 const QUICK_TOPICS = [
   {
@@ -77,7 +77,10 @@ export function FloatingActions({ settings }: { settings: BusinessSettings }) {
   const fullMessage = customNote.trim()
     ? `${baseText} Catatan: ${customNote.trim()}`
     : baseText;
-  const waUrl = buildWhatsAppUrl(settings.whatsappNumber, fullMessage);
+  const waUrl = buildWhatsAppUrl(
+    settings.whatsappNumber?.trim() || DEFAULT_WHATSAPP_NUMBER,
+    fullMessage
+  );
 
   return (
     <>
