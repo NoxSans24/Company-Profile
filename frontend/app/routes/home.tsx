@@ -20,8 +20,6 @@ import {
   Landmark,
   MapPin,
   MessageCircle,
-  Pause,
-  Play,
   Quote,
   Search,
   ShieldCheck,
@@ -189,7 +187,7 @@ export default function HomePage() {
   const [storyIdx, setStoryIdx] = useState(0);
   const [storyDir, setStoryDir] = useState<1 | -1>(1);
   const [storyPaused, setStoryPaused] = useState(false);
-  const [storyManuallyPaused, setStoryManuallyPaused] = useState(false);
+  const [storyTick, setStoryTick] = useState(0);
   const [visitState, setVisitState] = useState<{
     status: "idle" | "submitting" | "success" | "error";
     message?: string;
@@ -222,7 +220,7 @@ export default function HomePage() {
   const testimonials = settings.siteContent?.testimonials ?? [];
   const testimonialCount = testimonials.length;
   useEffect(() => {
-    if (testimonialCount < 2 || storyPaused || storyManuallyPaused) return;
+    if (testimonialCount < 2 || storyPaused) return;
     if (
       typeof window !== "undefined" &&
       window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
@@ -232,9 +230,10 @@ export default function HomePage() {
     const timer = setInterval(() => {
       setStoryDir(1);
       setStoryIdx((prev) => (prev + 1) % testimonialCount);
-    }, 6000);
+      setStoryTick((t) => t + 1);
+    }, 4000);
     return () => clearInterval(timer);
-  }, [testimonialCount, storyPaused, storyManuallyPaused]);
+  }, [testimonialCount, storyPaused, storyTick]);
   const availableLocations = result.data?.availableFilters.locations ?? [];
   const availableTypes =
     result.data?.availableFilters.types &&
@@ -283,6 +282,7 @@ export default function HomePage() {
     if (idx === storyIdx) return;
     setStoryDir(idx > storyIdx ? 1 : -1);
     setStoryIdx(idx);
+    setStoryTick((t) => t + 1);
   };
 
   const onVisitSubmit = async (values: SurveiFormValues) => {
@@ -951,10 +951,22 @@ export default function HomePage() {
           {testimonials.length > 0 && activeStory ? (
             <div
               className="relative flex min-h-[480px] flex-col justify-end overflow-hidden rounded-[24px] bg-ask-ink pt-32 sm:min-h-[540px] sm:rounded-[28px] sm:pt-36"
-              onMouseEnter={() => setStoryPaused(true)}
-              onMouseLeave={() => setStoryPaused(false)}
-              onFocusCapture={() => setStoryPaused(true)}
-              onBlurCapture={() => setStoryPaused(false)}
+              onPointerEnter={(e) => {
+                if (e.pointerType === "mouse") setStoryPaused(true);
+              }}
+              onPointerLeave={(e) => {
+                if (e.pointerType === "mouse") setStoryPaused(false);
+              }}
+              onFocusCapture={(e) => {
+                if ((e.target as HTMLElement)?.matches?.(":focus-visible")) {
+                  setStoryPaused(true);
+                }
+              }}
+              onBlurCapture={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                  setStoryPaused(false);
+                }
+              }}
             >
               {/* Full-bleed background image synced to the centered testimonial */}
               <div className="absolute inset-0" aria-hidden="true">
@@ -996,8 +1008,17 @@ export default function HomePage() {
                   </h3>
                 </div>
 
-                {/* 3 White testimonial cards (center highlighted, shifts left every 2s) */}
-                <div className="grid flex-1 grid-cols-1 gap-4 md:grid-cols-3">
+                {/* 3 White testimonial cards (center highlighted, shifts every 4s) */}
+                <div
+                  key={storyTick}
+                  className={`grid flex-1 grid-cols-1 gap-4 md:grid-cols-3 ${
+                    storyTick > 0
+                      ? storyDir === 1
+                        ? "ask-slide-next"
+                        : "ask-slide-prev"
+                      : ""
+                  }`}
+                >
                   {carouselSlots.map(({ item, idx, isCenter }) => {
                     const rating = Math.max(
                       1,
@@ -1030,9 +1051,7 @@ export default function HomePage() {
                         }}
                         className={`flex cursor-pointer flex-col justify-between rounded-[20px] bg-white p-5 text-center shadow-2xl transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                           isCenter
-                            ? `z-10 scale-100 opacity-100 ring-1 ring-white/80 ${
-                                storyDir === 1 ? "ask-slide-next" : "ask-slide-prev"
-                              }`
+                            ? "z-10 scale-100 opacity-100 ring-1 ring-white/80"
                             : "hidden scale-[0.94] opacity-90 hover:opacity-100 md:flex"
                         }`}
                       >
@@ -1102,23 +1121,6 @@ export default function HomePage() {
               <div className="relative z-10 flex items-center justify-between gap-2 px-4 pb-4 pt-1 sm:px-7 sm:pb-5 sm:pt-2">
                 {testimonials.length > 1 ? (
                   <div className="flex shrink-0 items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => setStoryManuallyPaused((v) => !v)}
-                      aria-label={
-                        storyManuallyPaused
-                          ? "Putar otomatis testimoni"
-                          : "Jeda otomatis testimoni"
-                      }
-                      aria-pressed={storyManuallyPaused}
-                      className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-black/40 text-white/90 backdrop-blur-sm transition-colors hover:bg-black/60"
-                    >
-                      {storyManuallyPaused ? (
-                        <Play aria-hidden="true" className="h-3.5 w-3.5" />
-                      ) : (
-                        <Pause aria-hidden="true" className="h-3.5 w-3.5" />
-                      )}
-                    </button>
                     {testimonials.map((t, i) => (
                       <button
                         key={`${t.name}-${i}`}
